@@ -24,6 +24,7 @@
     <a href="#enemies">敌人</a>
     <a href="#relics">纪念品</a>
     <a href="#augments">强化</a>
+    <a href="#planner">配装</a>
     <a href="#levels">关卡</a>
     <a href="#meta">成长</a>
   </nav>
@@ -260,6 +261,20 @@
     <div id="augItems" class="aug-grid"></div>
     <h4 class="sub-h aug-h4" data-reveal>事件NPC强化</h4>
     <div id="augEventNpc" class="aug-grid"></div>
+  </section>
+
+  <!-- ============ PLANNER ============ -->
+  <section class="section" id="planner">
+    <div class="section-head" data-reveal>
+      <span class="kicker">配装助手</span>
+      <h2>选英雄，看配装建议</h2>
+      <p class="section-sub">选择一个英雄，自动汇总它的风格标签、专属与推荐纪念品、可用技能强化和通用装备强化。<b>规则基于技能文本关键词与解包数据，仅供参考。</b></p>
+    </div>
+    <div class="planner-toolbar" data-reveal>
+      <label class="planner-label" for="planHero">选择英雄</label>
+      <select id="planHero" class="search" style="max-width:320px"></select>
+    </div>
+    <div id="plannerOut" data-reveal></div>
   </section>
 
   <!-- ============ LEVELS ============ -->

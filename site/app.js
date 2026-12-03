@@ -479,6 +479,143 @@
     document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeHero(); });
   }
 
+  /* ---------- 配装助手（协同推荐器） ---------- */
+  /* 关键词 → 标签规则：与纪念品标签一致，用正则匹配技能文本（技能名 + 描述 + lore） */
+  var PLANNER_RULES=[
+    {tag:"召唤/宠物", re:/召唤|信使|幻象|宠物|守卫|战鹰|炎魔|小精灵|精灵熊|summon|familiar|illusion|ward|bear|golem|spirit|pet/i},
+    {tag:"暴击", re:/暴击|致命一击|critical|crit\b/i},
+    {tag:"吸血/回复", re:/吸血|生命偷取|吸取生命|回复|治疗|恢复|回血|lifesteal|heal|regenerat|restore|life ?steal/i},
+    {tag:"护盾/减伤", re:/护盾|减伤|伤害减免|格挡|屏障|免疫|shield|damage reduction|reduce.{0,12}damage|barrier|block/i},
+    {tag:"弹射/多目标", re:/弹射|弹跳|分裂|连锁|多目标|弹射至|bounce|chain|split|ricochet|multi.?target/i},
+    {tag:"控制", re:/眩晕|减速|沉默|定身|束缚|恐惧|缠绕|击飞|嘲讽|致盲|冰冻|禁锢|缴械|stun|slow|silence|root|fear|taunt|hex|freeze|leash|disarm|berserk/i},
+    {tag:"移速", re:/移动速度|移速|加速|movement speed|move speed|haste/i},
+    {tag:"攻速/攻击", re:/攻击速度|攻速|攻击力|攻击间隔|攻击距离|基础攻击|attack speed|attack damage|attack range|attack rate/i},
+    {tag:"法术/施法", re:/法术|施法|技能伤害|魔法|法力|冷却|magic|spell|cast|mana|cooldown/i},
+    {tag:"经济/商店", re:/金币|经济|商店|购买|掉落物|gold|shop|store|buy\b|greed/i}
+  ];
+
+  /* 计算某英雄的风格标签集合 */
+  function computeHeroTags(key){
+    var h=(window.HERO_DATA||{})[key]||{};
+    var text=(h.abilities||[]).map(function(a){return [a.n||"",a.d||"",a.lore||""].join(" ");}).join(" ");
+    text=text.replace(/<[^>]+>/g," "); /* 去掉技能描述里的 HTML 标签 */
+    var tags=[];
+    PLANNER_RULES.forEach(function(rule){ if(rule.re.test(text)) tags.push(rule.tag); });
+    return tags;
+  }
+
+  /* 单张纪念品卡片（配装区复用） */
+  function plannerRelicCard(r){
+    var tags=(r.tags||[]).map(function(t){return '<span class="rtag">'+esc(t)+'</span>';}).join("");
+    var cost=r.cost?('¥'+r.cost):'—';
+    return '<article class="planner-relic">'+
+      '<div class="planner-relic-head"><b>'+esc(r.zh||r.en||"—")+'</b><span class="planner-cost">'+esc(cost)+'</span></div>'+
+      '<p class="planner-relic-desc">'+esc(r.desc||"（暂无描述）")+'</p>'+
+      (tags?'<div class="relic-tags">'+tags+'</div>':'')+
+    '</article>';
+  }
+
+  function renderPlannerFor(key){
+    var out=document.getElementById("plannerOut"); if(!out) return;
+    var HD=window.HERO_DATA||{};
+    var RD=window.RELIC_DATA||[];
+    var A=window.AUGMENT_DATA||{};
+    var hero=HD[key]||{};
+    var zh=hero.zh||key;
+    var tags=computeHeroTags(key);
+    var html="";
+
+    /* a. 头部：英雄名 + 风格标签 */
+    var chipHtml=tags.length
+      ? tags.map(function(t){return '<span class="chip">'+esc(t)+'</span>';}).join("")
+      : '<span class="muted">未从技能文本中识别到明显风格关键词</span>';
+    html+='<div class="planner-head"><h3 class="planner-hero">'+esc(zh)+'</h3>'+
+      '<div class="chips planner-tags">'+chipHtml+'</div></div>';
+
+    /* b. 专属纪念品 */
+    var dedicated=RD.filter(function(r){return r.hero && r.hero===zh;});
+    html+='<div class="planner-group"><h4 class="planner-group-title">专属纪念品</h4>';
+    if(dedicated.length){
+      html+='<div class="planner-relic-list">'+dedicated.map(plannerRelicCard).join("")+'</div>';
+    }else{
+      html+='<p class="muted">该英雄暂无专属纪念品。</p>';
+    }
+    html+='</div>';
+
+    /* c. 推荐通用纪念品：hero 为空且与 heroTags 有交集，按价格降序取前 12 */
+    var recs=RD.filter(function(r){
+      if(r.hero) return false;
+      return (r.tags||[]).some(function(t){return tags.indexOf(t)>=0;});
+    }).sort(function(a,b){return (b.cost||0)-(a.cost||0);}).slice(0,12);
+    html+='<div class="planner-group"><h4 class="planner-group-title">推荐通用纪念品'+
+      (recs.length?'<span class="planner-count">'+recs.length+'</span>':'')+'</h4>';
+    if(recs.length){
+      html+='<div class="planner-relic-list">'+recs.map(plannerRelicCard).join("")+'</div>';
+    }else{
+      html+='<p class="muted">未找到与该风格匹配的通用纪念品。</p>';
+    }
+    html+='</div>';
+
+    /* d. 可用技能强化：AUGMENT_DATA.skills[heroKey].skills 下每个技能的 augment 行 */
+    var hs=(A.skills||{})[key];
+    html+='<div class="planner-group"><h4 class="planner-group-title">可用技能强化</h4>';
+    var skillHtml="";
+    if(hs && hs.skills){
+      Object.keys(hs.skills).forEach(function(skillId){
+        var sk=hs.skills[skillId]||{};
+        var augs=sk.augments||[];
+        if(!augs.length) return;
+        var rows=augs.map(function(ag){
+          return '<div class="planner-aug-row"><span class="aug-label">'+esc(ag.label||ag.field||"强化")+'</span><span class="aug-v">'+esc((ag.v||[]).join(" / "))+'</span></div>';
+        }).join("");
+        skillHtml+='<div class="planner-skill"><div class="planner-skill-name">'+esc(sk.skillZh||skillId)+'</div>'+
+          '<div class="aug-rows">'+rows+'</div></div>';
+      });
+    }
+    html+=(skillHtml||'<p class="muted">该英雄暂无技能强化数据。</p>')+'</div>';
+
+    /* e. 装备强化（通用）：AUGMENT_DATA.items */
+    var items=A.items||[];
+    html+='<div class="planner-group"><h4 class="planner-group-title">装备强化（通用）'+
+      (items.length?'<span class="planner-count">'+items.length+'</span>':'')+'</h4>';
+    if(items.length){
+      html+='<div class="aug-grid">'+items.map(function(it){
+        var name=it.name||it.label||it.key||"—";
+        var pool=it.pool?'<span class="aug-pool">'+esc(it.pool)+'</span>':'';
+        var sub=(it.name&&it.label&&it.label!==it.name)?'<div class="aug-sub">'+esc(it.label)+'</div>':'';
+        var vals=(it.v||[]).join(" / ");
+        return '<div class="aug-card"><div class="aug-card-head"><b class="aug-name">'+esc(name)+'</b>'+pool+'</div>'+sub+
+          (vals?'<div class="aug-rows"><div class="aug-row"><span class="aug-label">四档数值</span><span class="aug-v">'+esc(vals)+'</span></div></div>':'')+'</div>';
+      }).join("")+'</div>';
+    }else{
+      html+='<p class="muted">暂无装备强化数据。</p>';
+    }
+    html+='</div>';
+
+    /* f. 结尾说明 */
+    html+='<p class="planner-note">以上推荐由规则化匹配生成，仅作参考，非官方最优解；请结合实战、队友与掉落自行取舍。</p>';
+
+    out.innerHTML=html;
+  }
+
+  function renderPlanner(){
+    var sel=document.getElementById("planHero");
+    var out=document.getElementById("plannerOut");
+    if(!sel||!out) return;
+    var HD=window.HERO_DATA||{};
+    var keys=Object.keys(HD);
+    if(!sel.options.length){
+      if(!keys.length){ out.innerHTML='<div class="empty">暂无英雄数据。</div>'; return; }
+      sel.innerHTML=keys.map(function(k){
+        return '<option value="'+esc(k)+'">'+esc((HD[k]&&HD[k].zh)||k)+'</option>';
+      }).join("");
+    }
+    var key=sel.value;
+    if(!key || !HD[key]){ key=keys[0]; if(key) sel.value=key; }
+    if(!key){ out.innerHTML='<div class="empty">暂无英雄数据。</div>'; return; }
+    renderPlannerFor(key);
+  }
+
   /* ---------- 启动 ---------- */
   function init(){
     renderHeroes(); renderBosses(); renderLadder(); renderEventNpcs(); renderTarot();
@@ -489,6 +626,9 @@
     renderEnemyGallery();
     setupEnemyControls();
     setupNav(); setupReveal(); setupRelicControls(); setupEnemyModal(); setupHeroModal();
+    renderPlanner();
+    var planSel=document.getElementById("planHero");
+    if(planSel) planSel.addEventListener("change",renderPlanner);
     setTimeout(function(){document.querySelectorAll("[data-reveal]").forEach(function(e){e.classList.add("in");});},1200);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
