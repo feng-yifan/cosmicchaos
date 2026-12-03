@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>迷乱奇境 · Midway of Madness｜机制手册</title>
+<meta name="description" content="Dota 2 暗黑狂欢最终幕「混乱寰宇」新四人合作 PvE 肉鸽「迷乱奇境 / Midway of Madness」玩法机制解包解析。" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="bg-decor" aria-hidden="true">
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+  <div class="grain"></div>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-mark">🎪</span>
+    <span class="brand-txt">迷乱奇境<em>Midway of Madness</em></span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#overview">总览</a>
+    <a href="#heroes">英雄</a>
+    <a href="#enemies">敌人</a>
+    <a href="#relics">纪念品</a>
+    <a href="#augments">强化</a>
+    <a href="#levels">关卡</a>
+    <a href="#meta">成长</a>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="菜单">☰</button>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">暗黑狂欢 · 最终幕「混乱寰宇」 · 2026-12-03</div>
+      <h1 class="hero-title"><span>迷乱奇境</span></h1>
+      <p class="hero-sub">MIDWAY&nbsp;OF&nbsp;MADNESS · 四人合作 PvE 肉鸽</p>
+      <p class="hero-lede">集结四名英雄，闯入暗黑狂欢扭曲的深处，对抗成群的机械怪物与邪恶自动机；<br class="br-desktop" />收集打破规则的纪念品、镶嵌随机的强化，一路杀穿光怪陆离的游乐设施，直面最终的木偶王。</p>
+      <div class="stats">
+        <div class="stat"><b>29</b><span>可选英雄</span></div>
+        <div class="stat"><b>178</b><span>纪念品</span></div>
+        <div class="stat"><b>6</b><span>难度阶梯</span></div>
+        <div class="stat"><b>7</b><span>自动机首领</span></div>
+        <div class="stat"><b>4</b><span>人合作</span></div>
+      </div>
+      <div class="hero-cta">
+        <a class="btn primary" href="#overview">开始了解玩法 ↓</a>
+        <a class="btn ghost" href="#relics">浏览 178 件纪念品</a>
+      </div>
+    </div>
+    <div class="scroll-hint">向下滚动</div>
+  </section>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="section" id="overview">
+    <div class="section-head" data-reveal>
+      <span class="kicker">01 · 核心循环</span>
+      <h2>一个循环，三种动词</h2>
+      <p class="section-sub">一局被拆成「战斗 → 撤离 → 购物」的三拍循环。每个房间都有必做目标与可选目标，按星级结算。</p>
+    </div>
+
+    <div class="cycle" data-reveal>
+      <article class="cycle-card">
+        <div class="cycle-no">FIGHT</div>
+        <div class="cycle-icon">⚔️</div>
+        <h3>战斗</h3>
+        <p>在每个关卡限时清怪，赚金币与经验。这是主要的成长来源。</p>
+      </article>
+      <div class="cycle-arrow">→</div>
+      <article class="cycle-card">
+        <div class="cycle-no">ESCAPE</div>
+        <div class="cycle-icon">🏃</div>
+        <h3>撤离</h3>
+        <p>在 Roshan 把你赶走前，从出口回到「后台」。</p>
+      </article>
+      <div class="cycle-arrow">→</div>
+      <article class="cycle-card">
+        <div class="cycle-no">SHOP</div>
+        <div class="cycle-icon">🛒</div>
+        <h3>购物</h3>
+        <p>在后台花金币买装备、合成、镶嵌强化，构建这一局。</p>
+      </article>
+    </div>
+
+    <div class="section-head" data-reveal>
+      <span class="kicker">关卡骨架</span>
+      <h2>一局要走多远</h2>
+      <p class="section-sub">3 大关 ×（3 个战斗房 + 1 个终章 Boss），穿插 2 场「杂耍表演」，最后是盛大终场与安可二阶段。</p>
+    </div>
+    <div class="stepper" data-reveal id="stepper">
+      <span class="step intro">开场</span>
+      <span class="step">1-1</span><span class="step">1-2</span><span class="step">1-3</span>
+      <span class="step boss">第1关·终章</span>
+      <span class="step side">杂耍 1</span>
+      <span class="step">2-1</span><span class="step">2-2</span><span class="step">2-3</span>
+      <span class="step boss">第2关·终章</span>
+      <span class="step side">杂耍 2</span>
+      <span class="step">3-1</span><span class="step">3-2</span><span class="step">3-3</span>
+      <span class="step boss">盛大终场</span>
+      <span class="step encore">安可</span>
+    </div>
+
+    <div class="two-col" data-reveal>
+      <article class="panel">
+        <h3>🎯 局内成长（每局重置）</h3>
+        <ul class="ticks">
+          <li>等级与经验，英雄技能随等级缩放</li>
+          <li>金币：跨关累积，用于商店与买命</li>
+          <li><b>纪念品</b>：打破规则的强力被动</li>
+          <li><b>强化</b>：镶嵌进物品的随机词缀</li>
+          <li>装备合成、商店刷新、属性书</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h3>🌐 局外成长（跨局累积）</h3>
+        <ul class="ticks">
+          <li><b>齿轮（Cogs）</b>：解锁英雄、提升升级点上限</li>
+          <li>赛前永久「祝福」升级</li>
+          <li>6 档逐级解锁的难度</li>
+          <li>生命可在战斗关买入，杂耍关死亡不计</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ HEROES ============ -->
+  <section class="section" id="heroes">
+    <div class="section-head" data-reveal>
+      <span class="kicker">02 · 英雄</span>
+      <h2>29 名英雄，只改技能不改属性</h2>
+      <p class="section-sub">该模式不调英雄基础数值，而是把技能重做成适配 PvE 肉鸽的版本（大量 <code>_dc</code> 技能与专属新技能）。<b>点击任意英雄查看其技能详情。</b></p>
+    </div>
+    <div class="hero-grid" id="heroGrid" data-reveal></div>
+    <div class="callout" data-reveal>
+      <span class="callout-icon">🕵️</span>
+      <p><b>隐藏英雄：斯拉克（Slark）</b>——文件里已配齐一整套专属技能，但不在可选名单中，疑为待解锁/未来内容（推断）。</p>
+    </div>
+  </section>
+
+  <!-- ============ ENEMIES ============ -->
+  <section class="section" id="enemies">
+    <div class="section-head" data-reveal>
+      <span class="kicker">03 · 敌人与首领</span>
+      <h2>从杂兵到自动机，再到木偶王</h2>
+      <p class="section-sub">七类威胁构成战斗关的血肉，自动机首领与最终 Boss 构成关卡的高潮。</p>
+    </div>
+
+    <div class="mini-grid" data-reveal>
+      <div class="mini"><span class="mini-ic">🤡</span><h4>小丑杂兵</h4><p>近战肉盾到巨型小丑，血量从 40 到 33000 跨度极大。</p></div>
+      <div class="mini"><span class="mini-ic">🐸</span><h4>两栖·虫群</h4><p>青蛙、毒蛙、虫群，成群出现、带控制。</p></div>
+      <div class="mini"><span class="mini-ic">📦</span><h4>机关物件</h4><p>木箱、爆桶、馅饼投石车、宝箱（内藏陷阱）。</p></div>
+      <div class="mini"><span class="mini-ic">💀</span><h4>精英怪</h4><p>宇宙恐魔、分裂恐魔、无面虚空、不朽小丑等。</p></div>
+      <div class="mini"><span class="mini-ic">🤖</span><h4>自动机首领</h4><p>七台机械复制体，各带英雄招牌技能。</p></div>
+      <div class="mini"><span class="mini-ic">☠️</span><h4>宇宙肉山</h4><p>HP 999999 的处决型存在，构成「撤离」压力。</p></div>
+    </div>
+
+    <div class="boss-spotlight" data-reveal>
+      <div class="boss-figure">
+        <div class="boss-emblem">🎭</div>
+        <div class="boss-hp"><span style="width:100%"></span></div>
+        <div class="boss-hp-label">最终首领 · 木偶王 Cogliacci · 150000 HP · 7 技能</div>
+      </div>
+      <div class="boss-body">
+        <h3>木偶王 · Cogliacci</h3>
+        <p class="boss-tag">高难度会变身二阶段「安可（The Encore）」，并可挑战可选强敌「阿哈利姆」。</p>
+        <div class="chips">
+          <span class="chip">鞭击 · 3 连鞭恐惧</span>
+          <span class="chip">独轮车冲撞 · 臭气云</span>
+          <span class="chip">穿刺艺术 · 4波×8匕首</span>
+          <span class="chip">装箱 · 打碎箱子救人</span>
+          <span class="chip">聚光灯 · 31~41% 最大血</span>
+          <span class="chip">奇迹轮盘 · 20轮×4波</span>
+          <span class="chip">弱男药剂 · 增伤减伤</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-h" data-reveal>自动机首领（按血量）</h3>
+    <div class="boss-grid" id="bossGrid" data-reveal></div>
+  </section>
+
+  <!-- ============ RELICS ============ -->
+  <section class="section" id="relics">
+    <div class="section-head" data-reveal>
+      <span class="kicker">04 · 纪念品（遗物）</span>
+      <h2>178 件打破规则的收集品</h2>
+      <p class="section-sub">纪念品是中立被动掉落、不可买卖的强力被动，能把英雄改造成完全不同的样子。每条配有图标、中文效果说明与详细参数；搜索、按标签筛选，<b>点击卡片展开完整效果与参数</b>。</p>
+    </div>
+
+    <div class="relic-toolbar" data-reveal>
+      <input id="relicSearch" class="search" type="search" placeholder="搜索纪念品名称 / 效果关键词…" autocomplete="off" />
+      <div class="tag-filters" id="tagFilters"></div>
+    </div>
+    <div class="relic-meta" data-reveal>
+      <span id="relicCount"></span>
+      <label class="switch"><input type="checkbox" id="hideDisabled" /> 隐藏已禁用</label>
+    </div>
+    <div class="relic-grid" id="relicGrid" data-reveal></div>
+    <div class="empty" id="relicEmpty" hidden>没有匹配的纪念品，换个关键词试试。</div>
+  </section>
+
+  <!-- ============ AUGMENTS ============ -->
+  <section class="section" id="augments">
+    <div class="section-head" data-reveal>
+      <span class="kicker">05 · 强化与物品</span>
+      <h2>把随机的「强化」镶进物品</h2>
+      <p class="section-sub">强化（Augment）是镶嵌进物品插槽的词缀，分技能 / 物品 / 纪念品三类；每条词缀有 4 个成长等级，并可分成四档稀有度。</p>
+    </div>
+
+    <div class="rarity-row" data-reveal>
+      <div class="rarity r-common"><b>普通</b><span>Common</span><em>基础数值提升</em></div>
+      <div class="rarity r-rare"><b>稀有</b><span>Rare</span><em>更强、更专精</em></div>
+      <div class="rarity r-legend"><b>传奇</b><span>Legendary</span><em>决定性强度</em></div>
+      <div class="rarity r-eldritch"><b>邪异</b><span>Eldritch</span><em>以负面换强度</em></div>
+    </div>
+
+    <div class="two-col" data-reveal>
+      <article class="panel">
+        <h3>🧩 强化怎么用</h3>
+        <ul class="ticks">
+          <li>把「附魔纸」词缀放进物品的空插槽</li>
+          <li>每条词缀 4 级，数值随等级成长</li>
+          <li>带强化的物品会<b>提高物品金价</b></li>
+          <li>“支援词缀”可放大其它词缀（乘算）</li>
+          <li>邪异词缀：以移速/攻击/属性的负面为代价</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h3>🧰 物品来源</h3>
+        <ul class="ticks">
+          <li>标准装备 → 专属配方装备（如三叉戟、祭品）</li>
+          <li><b>技能书</b>：购买即获得某英雄技能</li>
+          <li>商店可刷新（费用递增）、可锁定</li>
+          <li>189 件标准物品带「等级成长」标记</li>
+          <li>镶嵌工具：提取 / 升级 / 复制插槽</li>
+        </ul>
+      </article>
+    </div>
+
+    <h3 class="sub-h" data-reveal>欢乐屋的强化服务商</h3>
+    <div class="npc-grid" data-reveal>
+      <div class="npc"><b>希夫提 Shifty</b><p>强化铁匠：寄存物品，取回时附带一个强化。</p></div>
+      <div class="npc"><b>史密提 Smitty</b><p>强化调音师：把一批强化统一改为作用于同一技能/纪念品。</p></div>
+      <div class="npc"><b>复制哥 Ditto</b><p>复制你已有的某个强化。</p></div>
+      <div class="npc"><b>克伦皮 Crumpy</b><p>纪念品商：稀有/传奇纪念品强化、随机纪念品、以物换物。</p></div>
+    </div>
+  </section>
+
+  <!-- ============ LEVELS ============ -->
+  <section class="section" id="levels">
+    <div class="section-head" data-reveal>
+      <span class="kicker">06 · 关卡节奏</span>
+      <h2>杂耍、陷阱与欢乐屋</h2>
+      <p class="section-sub">战斗之间穿插大量随机元素：小游戏、机关走廊、以及会给你「交易/赌博」的欢乐屋 NPC。</p>
+    </div>
+
+    <h3 class="sub-h" data-reveal>🎡 杂耍表演（Sideshow 小游戏 · 死亡不计生命）</h3>
+    <div class="mini-grid" data-reveal>
+      <div class="mini"><span class="mini-ic">🤹</span><h4>走钢丝</h4><p>在钢索上跳跃前进，躲避投掷匕首；沿线收集金币与属性书。</p></div>
+      <div class="mini"><span class="mini-ic">🚲</span><h4>独轮车竞速</h4><p>绕赛道加速、转弯躲障碍；撞车与香蕉会短暂眩晕。</p></div>
+      <div class="mini"><span class="mini-ic">⚪</span><h4>滚球</h4><p>控制翻滚球体沿路径前进，躲避落下的炸弹。</p></div>
+      <div class="mini"><span class="mini-ic">💥</span><h4>人体炮弹</h4><p>把自己当炮弹打靶，普通/金色/红色靶分值不同。</p></div>
+      <div class="mini"><span class="mini-ic">🎁</span><h4>神秘箱</h4><p>开箱配对翻牌，翻到金币或陷阱地雷。</p></div>
+      <div class="mini"><span class="mini-ic">🤼</span><h4>大帐篷乱斗</h4><p>玩家互相乱斗竞速得分，最后一条命会持续流失。</p></div>
+    </div>
+
+    <h3 class="sub-h" data-reveal>🔥 陷阱房（靠走位与应急技能穿越）</h3>
+    <div class="mini-grid" data-reveal>
+      <div class="mini"><span class="mini-ic">🔥</span><h4>火焰陷阱</h4><p>直线喷火，造成约 35% 最大生命纯伤；四档循环冷却 1.5/2.0/2.5/3.9 秒。</p></div>
+      <div class="mini"><span class="mini-ic">🌵</span><h4>尖刺</h4><p>踏板触发、延迟 AOE 落刺。</p></div>
+      <div class="mini"><span class="mini-ic">🕰️</span><h4>摆锤</h4><p>接触即秒杀，只有在相位/无敌时免疫。</p></div>
+      <div class="mini"><span class="mini-ic">🏹</span><h4>箭矢</h4><p>直线投射物纯伤，随难度层数提升。</p></div>
+      <div class="mini"><span class="mini-ic">☣️</span><h4>喷毒</h4><p>直线毒弹，魔法伤害并减速持续伤。</p></div>
+      <div class="mini"><span class="mini-ic">🌀</span><h4>随机化</h4><p>每局机关按权重洗牌，冷却随机，越往上越密。</p></div>
+    </div>
+
+    <h3 class="sub-h" data-reveal>🎟️ 欢乐屋事件 NPC</h3>
+    <div class="npc-grid" data-reveal id="eventNpcGrid"></div>
+
+    <h3 class="sub-h" data-reveal>🔮 塔罗牌（22 张大阿卡纳）</h3>
+    <div class="tarot-grid" data-reveal id="tarotGrid"></div>
+  </section>
+
+  <!-- ============ META ============ -->
+  <section class="section" id="meta">
+    <div class="section-head" data-reveal>
+      <span class="kicker">07 · 成长与难度</span>
+      <h2>齿轮、祝福与六档难度</h2>
+      <p class="section-sub">局外靠「齿轮」稳定变强，难度逐档解锁，最高档会不断自我加压。</p>
+    </div>
+
+    <div class="two-col" data-reveal>
+      <article class="panel">
+        <h3>⚙️ 齿轮（Cogs）怎么赚</h3>
+        <table class="tbl">
+          <tr><td>每获得 1 颗关卡星</td><td>+1</td></tr>
+          <tr><td>每场胜利（难度越高越多）</td><td>+16</td></tr>
+          <tr><td>首次通关某个难度</td><td>+100</td></tr>
+          <tr><td>每多一名队友</td><td>+5%</td></tr>
+        </table>
+        <p class="muted">用途：解锁英雄、提升「最高升级点数」上限；赛前用点数解锁永久祝福。</p>
+      </article>
+      <article class="panel">
+        <h3>🏅 目标示例</h3>
+        <ul class="ticks">
+          <li>集齐所有纪念品</li>
+          <li>解锁全部英雄</li>
+          <li>逐档击败木偶王（6 档）</li>
+          <li>不买命通关、单局百万伤害</li>
+          <li>全房间三星通关</li>
+        </ul>
+      </article>
+    </div>
+
+    <h3 class="sub-h" data-reveal>🎚️ 难度阶梯 Ascension</h3>
+    <div class="ladder" data-reveal id="ladder"></div>
+    <div class="callout" data-reveal>
+      <span class="callout-icon">🔓</span>
+      <p>在任意难度击败木偶王即可解锁下一档；<b>5 级难度通关可拿满奖励</b>。难度越高，敌人越强，并会出现「邪异（Eldritch）」强化敌人。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="foot-inner">
+    <div class="foot-brand">🎪 迷乱奇境 · 机制手册</div>
+    <p class="foot-note">
+      本页内容整理自本机 Dota 2 客户端解包数据（插件 <code>dark_carnival</code> 的数值/脚本 + <code>pak01</code> 本地化字符串）。
+      数值来自实际文件（实测）；关卡流程、初始英雄数量等为游戏内文本与官方/社区资料互证（推断）。
+    </p>
+    <p class="foot-note small">配套资料：<code>../analysis/</code> 分析报告 · <code>../raw/</code> 原始数据 · <code>../tools/extract_vpk.py</code> 解包脚本。本页仅用于个人研究，非官方页面。</p>
+  </div>
+</footer>
+
+<a class="totop" id="toTop" href="#top" aria-label="回到顶部">↑</a>
+
+<div id="heroModal" class="modal" hidden></div>
+
+<script src="data.js"></script>
+<script src="data_heroes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
