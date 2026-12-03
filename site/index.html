@@ -180,6 +180,12 @@
 
     <h3 class="sub-h" data-reveal>自动机首领（按血量）</h3>
     <div class="boss-grid" id="bossGrid" data-reveal></div>
+
+    <h3 class="sub-h">敌人图鉴 · 全部单位</h3>
+    <div class="relic-toolbar"><input id="enemySearch" class="search" type="search" placeholder="搜索敌人名称…" autocomplete="off"><div class="tag-filters" id="enemyFilters"></div></div>
+    <div class="relic-meta"><span id="enemyCount"></span></div>
+    <div class="enemy-grid" id="enemyGrid"></div>
+    <div id="enemyModal" class="modal" hidden></div>
   </section>
 
   <!-- ============ RELICS ============ -->
@@ -247,6 +253,13 @@
       <div class="npc"><b>复制哥 Ditto</b><p>复制你已有的某个强化。</p></div>
       <div class="npc"><b>克伦皮 Crumpy</b><p>纪念品商：稀有/传奇纪念品强化、随机纪念品、以物换物。</p></div>
     </div>
+
+    <h3 class="sub-h" data-reveal>强化图鉴</h3>
+    <p class="section-sub">技能强化已并入「英雄」详情（每个技能下显示可用强化）；纪念品强化并入「纪念品」卡片；下方为装备强化（通用）与欢乐屋事件强化。</p>
+    <h4 class="sub-h aug-h4" data-reveal>装备强化（通用）</h4>
+    <div id="augItems" class="aug-grid"></div>
+    <h4 class="sub-h aug-h4" data-reveal>事件NPC强化</h4>
+    <div id="augEventNpc" class="aug-grid"></div>
   </section>
 
   <!-- ============ LEVELS ============ -->
@@ -281,6 +294,7 @@
     <div class="npc-grid" data-reveal id="eventNpcGrid"></div>
 
     <h3 class="sub-h" data-reveal>🔮 塔罗牌（22 张大阿卡纳）</h3>
+    <p class="section-sub" data-reveal>每张为「增益＋代价」的限时效果，具体数值随难度/阶段变化。</p>
     <div class="tarot-grid" data-reveal id="tarotGrid"></div>
   </section>
 
@@ -341,6 +355,9 @@
 <div id="heroModal" class="modal" hidden></div>
 
 <script src="data.js"></script>
+<script src="data_enemies.js"></script>
+<script src="data_augments.js"></script>
+<script src="data_tarot.js"></script>
 <script src="data_heroes.js"></script>
 <script src="app.js"></script>
 </body>

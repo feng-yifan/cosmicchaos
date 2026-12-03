@@ -118,12 +118,177 @@
     }).join("");
   }
 
+  /* ---------- 渲染强化图鉴（装备强化 + 事件NPC强化） ---------- */
+  function renderAugments(){
+    var A=window.AUGMENT_DATA||{};
+    var itemsWrap=document.getElementById("augItems");
+    if(itemsWrap){
+      var items=A.items||[];
+      if(!items.length){itemsWrap.innerHTML='<div class="empty">暂无装备强化数据。</div>';}
+      else itemsWrap.innerHTML=items.map(function(it){
+        var name=it.name||it.label||it.key||"—";
+        var pool=it.pool?'<span class="aug-pool">'+esc(it.pool)+'</span>':'';
+        var sub=(it.name&&it.label&&it.label!==it.name)?'<div class="aug-sub">'+esc(it.label)+'</div>':'';
+        var vals=(it.v||[]).join(" / ");
+        return '<div class="aug-card">'+
+          '<div class="aug-card-head"><b class="aug-name">'+esc(name)+'</b>'+pool+'</div>'+
+          sub+
+          (vals?'<div class="aug-rows"><div class="aug-row"><span class="aug-label">四档数值</span><span class="aug-v">'+esc(vals)+'</span></div></div>':'')+
+          '</div>';
+      }).join("");
+    }
+    var npcWrap=document.getElementById("augEventNpc");
+    if(npcWrap){
+      var npcs=A.eventNpcs||[];
+      if(!npcs.length){npcWrap.innerHTML='<div class="empty">暂无事件NPC强化数据。</div>';}
+      else npcWrap.innerHTML=npcs.map(function(n){
+        var desc=n.desc;
+        if(!desc && n.values){
+          desc=Object.keys(n.values).map(function(k){return k+"："+n.values[k].join("/");}).join("；");
+        }
+        return '<div class="aug-card">'+
+          '<div class="aug-card-head"><b class="aug-name">'+esc(n.name||n.key||"—")+'</b></div>'+
+          (desc?'<p class="aug-desc">'+esc(desc)+'</p>':'')+
+          '</div>';
+      }).join("");
+    }
+  }
+
   /* ---------- 渲染塔罗 ---------- */
   function renderTarot(){
     var wrap=document.getElementById("tarotGrid"); if(!wrap) return;
+    var data=(typeof window!=="undefined"&&window.TAROT_DATA)?window.TAROT_DATA:null;
+    if(data&&data.length){
+      wrap.innerHTML=data.map(function(t){
+        var eff=(t.hasEffect&&t.effect)
+          ? '<div class="t-eff">'+esc(t.effect)+'</div>'
+          : '<div class="t-eff t-eff-missing">效果数据缺失（游戏文本未提供）</div>';
+        return '<div class="tarot"><div class="tn">'+esc(t.zh)+'</div><div class="te">'+esc(t.en)+'</div>'+eff+'</div>';
+      }).join("");
+      return;
+    }
+    /* 回退：无 TAROT_DATA 时用内置名称列表 */
     wrap.innerHTML=TAROT.map(function(t){
       return '<div class="tarot"><div class="tn">'+esc(t[0])+'</div><div class="te">'+esc(t[1])+'</div></div>';
     }).join("");
+  }
+
+  /* ---------- 敌人图鉴（可筛选 · 详情弹窗） ---------- */
+  var ENEMY_CATS=["首领","精英","小兵","机关","召唤物","事件NPC"];
+  var ENEMY_EMOJI={"首领":"🎭","精英":"💀","小兵":"🤡","机关":"📦","召唤物":"🌀","事件NPC":"🎟️"};
+  var enemyState={q:"",cat:"全部"};
+
+  function enemyEmoji(cat){return ENEMY_EMOJI[cat]||"❓";}
+
+  function renderEnemyFilters(data){
+    var wrap=document.getElementById("enemyFilters"); if(!wrap) return;
+    var set={};
+    data.forEach(function(e){set[e.cat]=(set[e.cat]||0)+1;});
+    var cats=ENEMY_CATS.filter(function(c){return set[c];});
+    Object.keys(set).forEach(function(c){if(cats.indexOf(c)<0) cats.push(c);});
+    var items=[{cat:"全部",n:data.length}].concat(cats.map(function(c){return {cat:c,n:set[c]};}));
+    wrap.innerHTML=items.map(function(it){
+      return '<button class="tf'+(it.cat===enemyState.cat?" active":"")+'" data-cat="'+esc(it.cat)+'">'+esc(it.cat)+'<span class="tf-n">'+it.n+'</span></button>';
+    }).join("");
+    wrap.querySelectorAll(".tf").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        enemyState.cat=btn.getAttribute("data-cat");
+        wrap.querySelectorAll(".tf").forEach(function(b){b.classList.toggle("active",b===btn);});
+        renderEnemyGallery();
+      });
+    });
+  }
+
+  function renderEnemyGallery(){
+    var data=(window.ENEMY_DATA||[]);
+    var grid=document.getElementById("enemyGrid"); if(!grid) return;
+    var count=document.getElementById("enemyCount");
+    var q=enemyState.q.trim().toLowerCase();
+    var list=data.filter(function(e){
+      if(enemyState.cat!=="全部" && e.cat!==enemyState.cat) return false;
+      if(q){
+        var abis=(e.abilities||[]).map(function(a){return a.n;}).join(" ");
+        var hay=(e.n+" "+(e.cat||"")+" "+abis).toLowerCase();
+        if(hay.indexOf(q)<0) return false;
+      }
+      return true;
+    });
+    if(count) count.textContent="显示 "+list.length+" / "+data.length+" 个单位";
+    if(!list.length){grid.innerHTML='<div class="empty">没有匹配的敌人，换个关键词试试。</div>';return;}
+    grid.innerHTML=list.map(function(e){
+      var ico=e.icon
+        ? '<img class="e-ico" src="'+esc(e.icon)+'" alt="" loading="lazy" onerror="this.remove()">'
+        : '<div class="e-ico e-ico-ph" data-cat="'+esc(e.cat)+'">'+esc(enemyEmoji(e.cat))+'</div>';
+      var hptxt=(e.hp==null||e.hp==="")?"HP —":"HP "+Number(e.hp).toLocaleString();
+      return '<article class="enemy-card" data-key="'+esc(e.key)+'" role="button" tabindex="0">'+
+        ico+
+        '<div class="e-body"><h4 title="'+esc(e.n)+'">'+esc(e.n)+'</h4>'+
+          '<span class="e-badge" data-cat="'+esc(e.cat)+'">'+esc(e.cat)+'</span>'+
+          '<div class="e-hp">'+hptxt+'</div>'+
+        '</div></article>';
+    }).join("");
+    grid.querySelectorAll(".enemy-card").forEach(function(el){
+      var open=function(){openEnemy(el.getAttribute("data-key"));};
+      el.addEventListener("click",open);
+      el.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();open();}});
+    });
+  }
+
+  function findEnemy(key){
+    var data=window.ENEMY_DATA||[];
+    for(var i=0;i<data.length;i++){if(data[i].key===key) return data[i];}
+    return null;
+  }
+
+  function openEnemy(key){
+    var m=document.getElementById("enemyModal"); if(!m) return;
+    var e=findEnemy(key); if(!e) return;
+    var ico=e.icon
+      ? '<img class="em-ico" src="'+esc(e.icon)+'" alt="" onerror="this.remove()">'
+      : '<div class="em-ico em-ico-ph" data-cat="'+esc(e.cat)+'">'+esc(enemyEmoji(e.cat))+'</div>';
+    function stat(k,v){return '<div class="em-stat"><span class="em-k">'+k+'</span><span class="em-v">'+v+'</span></div>';}
+    var dmg=(e.dmgMin==null&&e.dmgMax==null)?"—":(esc(e.dmgMin)+" – "+esc(e.dmgMax));
+    var stats=stat("生命", e.hp==null?"—":Number(e.hp).toLocaleString())+
+      stat("攻击", dmg)+
+      stat("护甲", e.armor==null?"—":esc(e.armor))+
+      stat("移速", e.ms==null?"—":esc(e.ms))+
+      stat("攻击距离", e.rng==null?"—":esc(e.rng))+
+      stat("等级", e.level==null?"—":esc(e.level));
+    var abis=(e.abilities||[]);
+    var absHtml=abis.length
+      ? '<div class="hm-abis">'+abis.map(function(a){
+          return buildAbilityCard(a,{hero:false,escDesc:true,emptyText:"无可用数值"});
+        }).join("")+'</div>'
+      : '<p class="em-empty">无</p>';
+    var desc=e.desc?'<p class="em-desc">'+esc(e.desc)+'</p>':"";
+    m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
+      '<button class="modal-close" id="emClose" aria-label="关闭">✕</button>'+
+      '<div class="em-head"><div class="em-icowrap">'+ico+'</div>'+
+        '<div><h3>'+esc(e.n)+'</h3><span class="e-badge" data-cat="'+esc(e.cat)+'">'+esc(e.cat)+'</span></div></div>'+
+      desc+
+      '<div class="em-stats">'+stats+'</div>'+
+      '<div class="em-abi-block"><div class="rp-title">技能</div>'+absHtml+'</div>'+
+      '</div>';
+    m.hidden=false; document.body.classList.add("modal-open");
+    var c=document.getElementById("emClose"); if(c) c.addEventListener("click",closeEnemy);
+  }
+
+  function closeEnemy(){var m=document.getElementById("enemyModal"); if(m) m.hidden=true; document.body.classList.remove("modal-open");}
+
+  function setupEnemyModal(){
+    var m=document.getElementById("enemyModal"); if(!m) return;
+    m.addEventListener("click",function(e){ if(e.target===m) closeEnemy(); });
+    document.addEventListener("keydown",function(e){
+      if(e.key==="Escape"){
+        closeEnemy();
+        var hm=document.getElementById("heroModal"); if(hm && !hm.hidden) closeHero();
+      }
+    });
+  }
+
+  function setupEnemyControls(){
+    var search=document.getElementById("enemySearch");
+    if(search){search.addEventListener("input",function(){enemyState.q=search.value;renderEnemyGallery();});}
   }
 
   /* ---------- 渲染纪念品（可筛选） ---------- */
@@ -173,16 +338,26 @@
       var params=(r.params||[]).map(function(p){
         return '<span class="pv"><b>'+esc(p.l)+'</b>'+esc(p.v)+'</span>';
       }).join("");
+      var augBlock="";
+      var A=window.AUGMENT_DATA;
+      if(r.k && A && A.souvenirs && A.souvenirs[r.k] && A.souvenirs[r.k].augments && A.souvenirs[r.k].augments.length){
+        var sAugs=A.souvenirs[r.k].augments;
+        augBlock='<div class="relic-augs"><div class="rp-title">纪念品强化</div><div class="aug-rows">'+
+          sAugs.map(function(ag){
+            return '<div class="aug-row"><span class="aug-label">'+esc(ag.label||ag.field||"强化")+'</span><span class="aug-v">'+esc((ag.v||[]).join(" / "))+'</span></div>';
+          }).join("")+'</div></div>';
+      }
       return '<article class="relic" style="--accent:'+relicAccent(r.cost)+'">'+
         (r.disabled?'<span class="disabled-badge">已禁用</span>':'')+
         '<div class="relic-head">'+
           '<div class="relic-ico-wrap"><img class="relic-ico" src="'+esc(r.icon)+'" alt="" loading="lazy" onerror="this.remove()"></div>'+
           '<div class="relic-titlewrap"><h4>'+esc(r.zh)+'<small>'+esc(r.en)+'</small></h4>'+
-            '<div class="relic-tags">'+r.tags.map(function(t){return '<span class="rtag">'+esc(t)+'</span>';}).join("")+'</div></div>'+
+            '<div class="relic-tags">'+r.tags.map(function(t){return '<span class="rtag">'+esc(t)+'</span>';}).join("")+((r.hero||r.restrict)?('<span class="relic-limit">'+(r.hero?('限定：'+esc(r.hero)):((r.restrict==='Melee')?'近战限定':(r.restrict==='Ranged')?'远程限定':esc(r.restrict)))+'</span>'):'')+'</div></div>'+
           '<span class="cost" data-tier="'+esc(r.cost)+'">'+(r.cost?("¥"+r.cost):"—")+'</span>'+
         '</div>'+
         '<p class="relic-desc">'+esc(r.desc||"（暂无描述）")+'</p>'+
         (params?'<div class="relic-params"><div class="rp-title">详细参数</div><div class="rp-grid">'+params+'</div></div>':'')+
+        augBlock+
         '<div class="relic-more">▾ 点击展开详细参数</div>'+
         '</article>';
     }).join("");
@@ -222,7 +397,7 @@
     if(!("IntersectionObserver" in window)){els.forEach(function(e){e.classList.add("in");});return;}
     var obs=new IntersectionObserver(function(entries){
       entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");obs.unobserve(e.target);}});
-    },{threshold:0.12});
+    },{threshold:0,rootMargin:"0px 0px -5% 0px"});
     els.forEach(function(e){obs.observe(e);});
   }
 
@@ -241,20 +416,58 @@
     var zh=f?f[0]:(key==="slark"?"斯拉克":key), en=f?f[1]:(key==="slark"?"Slark":key);
     return {zh:zh,en:en,abilities:[],relics:[],portrait:"assets/heroes/"+key+".png"};
   }
+  /* 生成单张技能卡（英雄与敌人共用同一套 .hm-abi 结构与样式）
+     opts.hero     英雄模式：带 changed/innate 徽章、lore，描述按 HTML 直出
+     opts.escDesc  描述做 HTML 转义（敌人纯文本）
+     opts.emptyText params 为空时显示的灰字，默认「标准数值暂缺」 */
+  function buildAbilityCard(a, opts){
+    opts=opts||{};
+    var isHero=!!opts.hero;
+    var ic=a.icon?'<img src="'+a.icon+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+                  :'<span class="abi-l">'+esc((a.n||"?").charAt(0))+'</span>';
+    var namewrap='<span class="hm-abi-namewrap">'+
+      (isHero&&a.innate?'<img class="innate-ico" src="assets/ui/innate.png" alt="先天" title="先天技能">':'')+
+      '<b>'+esc(a.n)+'</b></span>';
+    var badge=isHero?(a.changed?'<span class="badge changed">改动/重做</span>':'<span class="badge same">沿用基础</span>'):'';
+    var params=(a.params||[]);
+    var paramHtml=params.length
+      ? '<div class="hm-params"><div class="rp-title">属性</div><div class="hm-params-grid">'+
+          params.map(function(p){return '<div class="hm-param"><span class="hm-param-k">'+esc(p.l)+'</span><span class="hm-param-dots"></span><span class="hm-param-v">'+esc(p.v)+'</span></div>';}).join("")+
+        '</div></div>'
+      : '<div class="hm-params-empty">'+esc(opts.emptyText||"标准数值暂缺")+'</div>';
+    var descHtml=isHero
+      ? '<p class="hm-abi-desc">'+(a.d||"")+'</p>'
+      : (a.d?'<p class="hm-abi-desc">'+(opts.escDesc?esc(a.d):a.d)+'</p>':'');
+    var lore=(isHero&&a.lore)?'<p class="hm-abi-lore">'+esc(a.lore)+'</p>':'';
+    /* 可用强化：仅英雄弹窗显示，按 技能 id 从 AUGMENT_DATA 取；敌人弹窗不传 heroKey */
+    var augHtml="";
+    if(isHero && opts.heroKey && window.AUGMENT_DATA && window.AUGMENT_DATA.skills){
+      var hs=window.AUGMENT_DATA.skills[opts.heroKey];
+      var sk=hs && hs.skills && hs.skills[a.id];
+      var augs=(sk && sk.augments)||[];
+      if(augs.length){
+        augHtml='<div class="hm-augs"><div class="rp-title">可用强化</div><div class="aug-rows">'+
+          augs.map(function(ag){
+            return '<div class="hm-aug aug-row"><span class="aug-label">'+esc(ag.label||ag.field||"强化")+'</span><span class="aug-v">'+esc((ag.v||[]).join(" / "))+'</span></div>';
+          }).join("")+'</div></div>';
+      }
+    }
+    return '<div class="hm-abi'+(isHero&&a.changed?' is-changed':'')+'">'+
+      '<div class="hm-abi-ic">'+ic+'</div>'+
+      '<div class="hm-abi-tx"><div class="hm-abi-head">'+namewrap+badge+'</div>'+
+      descHtml+lore+paramHtml+augHtml+'</div></div>';
+  }
+
   function openHero(key){
     var m=document.getElementById("heroModal"); if(!m) return;
     var d=heroMeta(key);
-    var abs=(d.abilities||[]).map(function(a){
-      var ic=a.icon?'<img src="'+a.icon+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
-                    :'<span class="abi-l">'+esc((a.n||"?").charAt(0))+'</span>';
-      return '<div class="hm-abi"><div class="hm-abi-ic">'+ic+'</div><div class="hm-abi-tx"><b>'+esc(a.n)+'</b><p>'+a.d+'</p></div></div>';
-    }).join("");
+    var abs=(d.abilities||[]).map(function(a){return buildAbilityCard(a,{hero:true,heroKey:key});}).join("");
     var note=(d.abilities&&d.abilities.length)?"":'<p class="hm-note">该英雄在本模式沿用基础技能，暂无专属改动记录。</p>';
     var rel=(d.relics&&d.relics.length)?'<div class="hm-relics"><div class="rp-title">专属纪念品</div>'+d.relics.map(function(r){return '<span class="pv"><b>'+esc(r)+'</b></span>';}).join("")+'</div>':"";
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="hmClose" aria-label="关闭">✕</button>'+
       '<div class="hm-head"><div class="hm-portraitwrap"><img class="hm-portrait" src="'+d.portrait+'" alt="" onerror="this.remove()"></div>'+
-        '<div><h3>'+esc(d.zh)+'</h3><div class="hm-en">'+esc(d.en)+'</div><div class="hm-sub">本模式中重做 / 使用的技能</div></div></div>'+
+        '<div><h3>'+esc(d.zh)+'</h3><div class="hm-en">'+esc(d.en)+'</div></div></div>'+
       note+'<div class="hm-abis">'+abs+'</div>'+rel+'</div>';
     m.hidden=false; document.body.classList.add("modal-open");
     var c=document.getElementById("hmClose"); if(c) c.addEventListener("click",closeHero);
@@ -269,9 +482,14 @@
   /* ---------- 启动 ---------- */
   function init(){
     renderHeroes(); renderBosses(); renderLadder(); renderEventNpcs(); renderTarot();
+    renderAugments();
     renderTagFilters(window.RELIC_DATA||[]);
     renderRelics();
-    setupNav(); setupReveal(); setupRelicControls(); setupHeroModal();
+    renderEnemyFilters(window.ENEMY_DATA||[]);
+    renderEnemyGallery();
+    setupEnemyControls();
+    setupNav(); setupReveal(); setupRelicControls(); setupEnemyModal(); setupHeroModal();
+    setTimeout(function(){document.querySelectorAll("[data-reveal]").forEach(function(e){e.classList.add("in");});},1200);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
   else init();

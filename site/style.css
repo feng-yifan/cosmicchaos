@@ -117,12 +117,15 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 
 /* hero grid */
 .hero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.hero-chip{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 13px;transition:.2s}
+.hero-chip{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 13px;transition:.2s;overflow:hidden}
 .hero-chip:hover{transform:translateY(-3px);border-color:var(--line-2);background:var(--panel-2)}
-.avatar{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:900;color:#fff;flex:0 0 auto;font-size:16px}
+.avatar{width:48px;height:auto;aspect-ratio:16/9;border-radius:9px;display:grid;place-items:center;font-weight:900;color:#fff;flex:0 0 auto;font-size:16px}
+.hero-chip>div:not(.avatar){min-width:0;flex:1 1 auto;overflow:hidden}
 .hero-chip b{display:block;font-size:14.5px;line-height:1.2}
 .hero-chip span{font-size:11px;color:var(--muted)}
-.hidden-tag{margin-left:auto;font-size:10px;color:var(--teal);border:1px solid rgba(62,224,207,.4);padding:1px 6px;border-radius:999px}
+.hero-chip>div:not(.avatar) b,
+.hero-chip>div:not(.avatar) span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.hidden-tag{margin-left:auto;font-size:10px;color:var(--teal);border:1px solid rgba(62,224,207,.4);padding:1px 6px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
 
 /* mini grid */
 .mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
@@ -200,10 +203,12 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .npc p{margin:5px 0 0;font-size:12.8px;color:var(--muted)}
 
 /* tarot */
-.tarot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.tarot{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
-.tarot .tn{font-size:13px;font-weight:700}
-.tarot .te{font-size:10.5px;color:var(--muted)}
+.tarot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tarot{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;display:flex;flex-direction:column}
+.tarot .tn{font-size:13.5px;font-weight:700;color:#fff}
+.tarot .te{font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+.tarot .t-eff{margin-top:8px;font-size:12px;line-height:1.55;color:#d9d2c5;flex:1}
+.tarot .t-eff-missing{color:var(--muted);font-style:italic}
 
 /* table */
 .tbl{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:14px}
@@ -265,7 +270,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 /* ===== 图标与参数（增强） ===== */
 .avatar{position:relative;overflow:hidden}
 .avatar .av-l{position:relative;z-index:0}
-.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
 .boss-name{display:inline-flex;align-items:center;gap:8px;min-width:0}
 .boss-ico{width:30px;height:30px;border-radius:8px;object-fit:cover;background:rgba(255,255,255,.06);flex:0 0 auto}
 .relic-head{display:flex;gap:12px;align-items:flex-start}
@@ -296,19 +301,108 @@ body.modal-open{overflow:hidden}
 .modal-close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-size:15px;line-height:1}
 .modal-close:hover{background:rgba(255,61,139,.25)}
 .hm-head{display:flex;gap:16px;align-items:center;margin-bottom:18px;padding-right:36px}
-.hm-portraitwrap{width:96px;height:96px;border-radius:16px;overflow:hidden;flex:0 0 auto;background:linear-gradient(135deg,rgba(255,61,139,.45),rgba(167,104,255,.45));border:1px solid var(--line-2)}
-.hm-portrait{width:100%;height:100%;object-fit:cover}
+.hm-portraitwrap{width:168px;height:auto;aspect-ratio:16/9;border-radius:14px;overflow:hidden;flex:0 0 auto;background:linear-gradient(135deg,rgba(255,61,139,.45),rgba(167,104,255,.45));border:1px solid var(--line-2)}
+.hm-portrait{width:100%;height:100%;object-fit:contain}
 .hm-head h3{margin:0;font-size:26px}
 .hm-en{color:var(--muted);font-size:13px;letter-spacing:1px}
 .hm-sub{color:var(--teal);font-size:12px;margin-top:6px}
 .hm-abis{display:flex;flex-direction:column;gap:12px}
-.hm-abi{display:flex;gap:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.hm-abi-ic{width:52px;height:52px;flex:0 0 auto;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.06);display:grid;place-items:center}
-.hm-abi-ic img{width:100%;height:100%;object-fit:cover}
-.abi-l{font-weight:900;color:#fff;font-size:20px}
+.hm-abi{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.hm-abi.is-changed{border-color:rgba(255,61,139,.42);background:linear-gradient(180deg,rgba(255,61,139,.08),rgba(255,255,255,.03))}
+.hm-abi-ic{width:72px;height:72px;flex:0 0 auto;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.06);display:grid;place-items:center}
+.hm-abi-ic img{width:100%;height:100%;object-fit:contain}
+.abi-l{font-weight:900;color:#fff;font-size:24px}
+.hm-abi-tx{flex:1;min-width:0}
+.hm-abi-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.hm-abi-namewrap{display:inline-flex;align-items:center;gap:2px}
 .hm-abi-tx b{font-size:15px}
 .hm-abi-tx p{margin:4px 0 0;font-size:13px;color:#cfc4e2;line-height:1.6}
+.hm-abi-tx p.hm-abi-lore{margin-top:6px;font-size:12px;color:var(--muted);font-style:italic;line-height:1.55;opacity:.9}
+/* 改动/沿用 徽章 */
+.badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;padding:2px 9px;border-radius:999px;line-height:1.4;white-space:nowrap;border:1px solid transparent}
+.badge.changed{color:#1a0d16;background:linear-gradient(135deg,#ffd76b,#ff5aa5);border-color:rgba(255,215,107,.7);box-shadow:0 0 12px rgba(255,90,165,.35)}
+.badge.same{color:#a99cc0;background:rgba(255,255,255,.05);border-color:var(--line)}
+/* 技能完整数值：标签 … 数值，两列（窄屏一列） */
+.hm-params{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.hm-params .rp-title{margin-bottom:6px}
+.hm-params-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 22px}
+.hm-param{display:flex;align-items:baseline;gap:6px;font-size:12.5px;min-width:0}
+.hm-param-k{color:#b9add0;white-space:nowrap;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.hm-param-dots{flex:1 1 auto;min-width:10px;border-bottom:1px dashed rgba(255,255,255,.18);transform:translateY(-3px)}
+.hm-param-v{color:#fff;font-weight:700;white-space:nowrap;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.hm-params-empty{margin-top:8px;font-size:12px;color:var(--muted);font-style:italic}
+@media (max-width:640px){.hm-params-grid{grid-template-columns:1fr}}
 .dcchg{color:var(--teal);font-weight:700}
 .hm-note{color:var(--muted);font-size:14px;padding:10px 0}
 .hm-relics{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
 @media (max-width:560px){.hm-head{flex-direction:column;align-items:flex-start}}
+.innate-ico{width:14px;height:14px;vertical-align:-2px;margin:0;opacity:.9;display:inline-block}
+
+/* ===== 敌人图鉴 ===== */
+.enemy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-top:4px}
+.enemy-card{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:.18s}
+.enemy-card:hover{border-color:var(--pink);transform:translateY(-2px);box-shadow:var(--shadow)}
+.enemy-card .e-ico{width:40px;height:40px;border-radius:10px;object-fit:contain;flex:0 0 auto;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:20px;line-height:1}
+.e-ico-ph{color:#fff}
+.e-body{min-width:0;display:flex;flex-direction:column;gap:4px}
+.e-body h4{margin:0;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e-hp{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.e-badge{display:inline-block;align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.4px;padding:1px 8px;border-radius:999px;line-height:1.5;border:1px solid transparent;white-space:nowrap}
+.e-badge[data-cat="首领"]{color:#ffd76b;background:rgba(255,207,107,.14);border-color:rgba(255,207,107,.45)}
+.e-badge[data-cat="精英"]{color:#c9b3ff;background:rgba(167,104,255,.16);border-color:rgba(167,104,255,.45)}
+.e-badge[data-cat="小兵"]{color:#3ee0cf;background:rgba(62,224,207,.14);border-color:rgba(62,224,207,.42)}
+.e-badge[data-cat="机关"]{color:#ffb27a;background:rgba(255,154,61,.15);border-color:rgba(255,154,61,.45)}
+.e-badge[data-cat="召唤物"]{color:#7fb6ff;background:rgba(127,182,255,.15);border-color:rgba(127,182,255,.45)}
+.e-badge[data-cat="事件NPC"]{color:#ff9ac1;background:rgba(255,122,182,.15);border-color:rgba(255,122,182,.45)}
+.e-ico-ph[data-cat="首领"]{background:rgba(255,207,107,.16)}
+.e-ico-ph[data-cat="精英"]{background:rgba(167,104,255,.18)}
+.e-ico-ph[data-cat="小兵"]{background:rgba(62,224,207,.14)}
+.e-ico-ph[data-cat="机关"]{background:rgba(255,154,61,.16)}
+.e-ico-ph[data-cat="召唤物"]{background:rgba(127,182,255,.16)}
+.e-ico-ph[data-cat="事件NPC"]{background:rgba(255,122,182,.16)}
+.tf-n{opacity:.7;font-weight:700;margin-left:5px;font-variant-numeric:tabular-nums}
+
+/* ===== 敌人详情弹窗 ===== */
+.em-head{display:flex;gap:16px;align-items:center;margin-bottom:16px;padding-right:36px}
+.em-icowrap{width:96px;height:96px;flex:0 0 auto;border-radius:16px;overflow:hidden;background:linear-gradient(135deg,rgba(255,61,139,.35),rgba(167,104,255,.35));border:1px solid var(--line-2);display:grid;place-items:center}
+.em-ico{width:100%;height:100%;object-fit:contain}
+.em-ico-ph{font-size:44px;line-height:1;display:grid;place-items:center;color:#fff}
+.em-head h3{margin:0 0 6px;font-size:24px}
+.em-desc{color:#cfc4e2;font-size:13px;line-height:1.6;margin:0 0 16px}
+.em-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.em-stat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:3px}
+.em-k{font-size:11px;color:var(--muted);letter-spacing:.4px}
+.em-v{font-size:15px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.em-abi-block{border-top:1px dashed var(--line);padding-top:14px}
+.em-abilities{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.em-abilities li{display:flex;align-items:baseline;gap:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.em-abilities li b{font-size:14px}
+.em-abi-id{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.em-empty{color:var(--muted);font-size:13px;font-style:italic;margin:8px 0 0}
+@media (max-width:640px){.em-stats{grid-template-columns:1fr 1fr}.em-head{flex-direction:column;align-items:flex-start}}
+
+/* 英雄限定标记 */
+.relic-limit{font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(255,154,61,.16);border:1px solid rgba(255,154,61,.5);color:#ffb877;font-weight:700;white-space:nowrap}
+
+/* ===== 强化图鉴（装备 / 事件NPC / 技能 / 纪念品） ===== */
+.aug-h4{margin-top:26px}
+.aug-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:10px}
+.aug-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:7px;transition:.18s}
+.aug-card:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
+.aug-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aug-name{font-size:14px;color:#fff;font-weight:800;line-height:1.35}
+.aug-pool{font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--teal);background:rgba(62,224,207,.13);border:1px solid rgba(62,224,207,.42);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.aug-sub{font-size:11.5px;color:var(--muted)}
+.aug-desc{margin:0;font-size:12px;color:#cfc4e2;line-height:1.55}
+.aug-rows{display:flex;flex-direction:column;gap:5px}
+.aug-row{display:flex;align-items:baseline;gap:8px;font-size:12.5px;min-width:0}
+.aug-label{color:#b9add0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aug-row .aug-label::after{content:"";display:inline-block;width:14px;margin-left:6px;border-bottom:1px dashed rgba(255,255,255,.18);transform:translateY(-3px)}
+.aug-v{color:#fff;font-weight:700;flex:0 0 auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto}
+/* 英雄弹窗内技能卡的可用强化 */
+.hm-augs{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.hm-augs .rp-title{margin-bottom:6px}
+.hm-aug{font-size:12px}
+/* 纪念品卡片展开区内的纪念品强化 */
+.relic-augs{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.relic.open .relic-augs{display:block}

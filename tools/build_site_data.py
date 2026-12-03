@@ -8,6 +8,9 @@ EN = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_english.
 ZH = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_schinese.txt")
 OUT = os.path.join(ROOT, "site", "data.js")
 
+# 限定英雄 key -> 中文名（仅少数遗物有 RelicHero）
+HERO_ZH = {"gyrocopter": "矮人直升机", "disruptor": "干扰者", "kunkka": "昆卡", "kez": "凯兹", "earthshaker": "撼地者"}
+
 # 结构性 / 非展示字段
 SKIP = {
     "affected_by_aoe_increase", "damagetypetooltip", "calculatespelldamagetooltip",
@@ -54,7 +57,7 @@ def parse_relics():
     for line in lines:
         m = re.match(r'^\t"item_dark_carnival_relic_([a-z0-9_]+)"\s*$', line)
         if m:
-            flush(); cur = {"key": m.group(1), "cost": None, "disabled": False}; buf = []
+            flush(); cur = {"key": m.group(1), "cost": None, "disabled": False, "hero": None, "restrict": None}; buf = []
             continue
         if cur is None:
             continue
@@ -62,6 +65,10 @@ def parse_relics():
         mc = re.match(r'^\s*"ItemCost"\s+"([0-9]+)"', line)
         if mc: cur["cost"] = int(mc.group(1))
         if re.match(r'^\s*"RelicDisabled"\s+"1"', line): cur["disabled"] = True
+        mh = re.match(r'^\s*"RelicHero"\s+"npc_dota_hero_([a-z_]+)"', line)
+        if mh: cur["hero"] = mh.group(1)
+        mr = re.match(r'^\s*"RelicRestriction"\s+"([^"]+)"', line)
+        if mr: cur["restrict"] = mr.group(1)
     flush()
     return out
 
@@ -191,6 +198,8 @@ def main():
             "k": k, "en": name_en, "zh": name_zh, "cost": r["cost"],
             "tags": tag_of(desc_en_raw), "desc": desc, "params": params,
             "icon": "assets/relics/" + k + ".png", "disabled": r["disabled"],
+            "hero": (HERO_ZH.get(r["hero"], r["hero"]) if r.get("hero") else ""),
+            "restrict": r.get("restrict") or "",
         })
     data.sort(key=lambda x: (-(x["cost"] or 0), x["zh"]))
     with open(OUT, "w", encoding="utf-8") as f:
