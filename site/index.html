@@ -195,7 +195,7 @@
     <div class="section-head" data-reveal>
       <span class="kicker">04 · 纪念品（遗物）</span>
       <h2>178 件打破规则的收集品</h2>
-      <p class="section-sub">纪念品是中立被动掉落、不可买卖的强力被动，能把英雄改造成完全不同的样子。简卡展示图标、名称、价格与真实属性；搜索、按类型筛选（<b>单击标签=包含，再点=排除，三点=清除</b>；可多标签组合），点击卡片查看结构化详情（基础效果、基础数值、1–4 级强化、来源）。</p>
+      <p class="section-sub">纪念品是门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池获得的强力被动（非购买、非中立怪掉落），能把英雄改造成完全不同的样子。简卡展示图标、名称、价格与真实属性；搜索、按类型筛选（<b>单击标签=包含，再点=排除，三点=清除</b>；可多标签组合），点击卡片查看结构化详情（基础效果、基础数值、1–4 级强化、来源）。</p>
     </div>
 
     <div class="relic-toolbar" data-reveal>
@@ -214,14 +214,14 @@
   <!-- ============ ITEMS ============ -->
   <section class="section" id="items">
     <div class="section-head" data-reveal>
-      <span class="kicker">装备 · 英雄物品池</span>
+      <span class="kicker">装备 · 三条获取渠道</span>
       <h2>装备图鉴</h2>
-      <p class="section-sub">本模式商店按「英雄物品池」加权随机刷新：可获得装备仅来自英雄池；其余为阿哈利姆天地迷宫残留（本模式不使用）。数据来自解包，供参考。</p>
+      <p class="section-sub">装备来源有三：①各英雄商店候选池（m_Items/m_Antiques，仅代表该英雄可刷出）；②全局限时特惠池（所有英雄）；③配方合成（全英雄）。图鉴同时收录标准物品与 DC 改版，二者同名时分别标注。数据来自解包，供参考。</p>
     </div>
 
     <div class="item-viewbar" data-reveal>
       <div class="view-switch" id="itemViewSwitch" role="tablist">
-        <button class="view-btn active" data-view="hero" role="tab" aria-selected="true">按英雄查看</button>
+        <button class="view-btn active" data-view="hero" role="tab" aria-selected="true">按英雄查看（商店候选）</button>
         <button class="view-btn" data-view="all" role="tab" aria-selected="false">全部图鉴</button>
       </div>
     </div>
@@ -241,12 +241,14 @@
         <input id="itemSearch" class="search" type="search" placeholder="搜索装备名称 / 标签 / 数值…" autocomplete="off" />
       </div>
       <div class="item-filters" id="itemPoolFilters" data-reveal>
-        <button class="item-filter active" data-filter="all">全部</button>
-        <button class="item-filter" data-filter="hero">英雄池可获得</button>
+        <button class="item-filter active" data-filter="all">全部可获得</button>
+        <button class="item-filter" data-filter="英雄商店候选">英雄商店候选</button>
+        <button class="item-filter" data-filter="限时特惠（全英雄）">限时特惠</button>
+        <button class="item-filter" data-filter="可合成">可合成</button>
       </div>
       <div class="relic-meta" data-reveal>
         <span id="itemCount"></span>
-        <label class="switch"><input type="checkbox" id="itemShowUnused" /> 显示遗留/未使用（<span id="itemUnusedCount">—</span>，天地迷宫残留）</label>
+        <label class="switch"><input type="checkbox" id="itemShowUnverified" /> 显示未验证（<span id="itemUnverifiedCount">—</span>，存疑）</label>
       </div>
       <div class="item-grid" id="itemGrid"></div>
       <div class="empty" id="itemEmpty" hidden>没有匹配的装备，换个关键词试试。</div>
@@ -341,11 +343,11 @@
       <div class="mini"><span class="mini-ic">🤼</span><h4>大帐篷乱斗</h4><p>玩家互相乱斗竞速得分，最后一条命会持续流失。</p></div>
     </div>
 
-    <h3 class="sub-h" data-reveal>⚠️ 陷阱房（天地迷宫残留 · 本模式并不使用）</h3>
+    <h3 class="sub-h" data-reveal>⚠️ 陷阱房（无独立遭遇 · 是否使用存疑）</h3>
     <div class="trap-note" data-reveal>
-      <p><b>结论（源码核实）：本模式没有"陷阱房"。</b>遭遇表 51 项全是 <code>arena_*</code> 战斗场地 + 小游戏 + 首领，回合结构为「各阶段 3 战斗 + 终章、Sideshow、GrandFinale、Encore」，均无陷阱房回合；地图 prefab 无陷阱房，本地化无"陷阱房"词条。</p>
-      <p>插件里的 <code>scripts/vscripts/traps/*.lua</code>（火焰/尖刺/摆锤/箭矢/喷毒）与引擎中的 <code>CDOTA_Modifier_AghsFort_TrapRoom_*</code> 均为<b>阿哈利姆的天地迷宫（AghsFort）遗留代码</b>（脚本里还用的是 <code>GameRules.Aghanim:</code> 命名空间），本模式不参与。</p>
-      <p class="muted">（早前本节据残留脚本写成"陷阱房机制"，属误判，已更正。）</p>
+      <p><b>结论（对抗复核）：本模式没有"独立的陷阱房遭遇"。</b>遭遇表 44+ 项全是 <code>arena_*</code> 战斗场地 + 小游戏 + 首领，回合结构为「各阶段 3 战斗 + 终章、Sideshow、GrandFinale、Encore」，均无陷阱房回合；地图 prefab 无陷阱房 prefab。</p>
+      <p>插件里的 <code>scripts/vscripts/traps/*.lua</code>（火焰/尖刺/摆锤/箭矢/喷毒）多数用 <b>DarkCarnival</b> 命名空间，另有 <code>maps/fire_traps.vpk</code>（火焰机关图）存在但<b>未被任何遭遇/竞技场引用</b>；引擎侧 <code>CDOTA_Modifier_AghsFort_TrapRoom_*</code> 属天地迷宫遗留。<b>整体判定：可能未使用（存疑），不能确认为正式机制，也不宜断言"全是残留"。</b></p>
+      <p class="muted">（早前据残留脚本写成"陷阱房机制"、后又断言"全是天地迷宫残留"，均为过度推断，现按证据降为存疑。）</p>
     </div>
 
     <h3 class="sub-h" data-reveal>🎟️ 欢乐屋事件 NPC</h3>

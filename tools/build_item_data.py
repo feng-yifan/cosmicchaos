@@ -108,10 +108,11 @@ def clean(s):
 
 def main():
     zh = load_tokens(ZH); en = load_tokens(EN)
-    il = {}
+    il = {}; il_en = {}
     if os.path.exists(ITEMLIST):
         for it in json.load(open(ITEMLIST, encoding="utf-8"))["result"]["data"]["itemabilities"]:
             il[it["name"]] = it.get("name_loc") or it.get("name_english_loc") or ""
+            il_en[it["name"]] = it.get("name_english_loc") or ""
     blocks = parse_blocks(NLP)
     # 物品池（权威：dark_carnival_game_mode_item_pool.vdata 解包）与英雄中文名
     POOL_JSON = os.path.join(ROOT, "raw", "npc", "dark_carnival_item_pool.json")
@@ -207,6 +208,19 @@ def main():
             rc = get_field(buf, "ItemCost")
             if rc is not None and rc.isdigit(): recipe_cost[res] = int(rc)
 
+    # 配方组件集合（用于判定"被引用"，非孤儿）
+    recipe_components = set()
+    for _alts in recipes.values():
+        for _alt in _alts:
+            for _c in _alt: recipe_components.add(_c)
+
+    # 全局限时特惠池（对所有英雄开放；/tmp 解包 dark_carnival_game_mode.vdata 的 m_LimitedTimeOfferItems）
+    LIMITED_JSON = os.path.join(ROOT, "raw", "npc", "dark_carnival_limited_time_items.json")
+    limited = set()
+    if os.path.exists(LIMITED_JSON):
+        try: limited = set(json.load(open(LIMITED_JSON, encoding="utf-8")))
+        except Exception: limited = set()
+
     # 装备集合
     equip = []
     for k in blocks:
@@ -276,13 +290,12 @@ def main():
             rec.append(grp)
         manifest[k] = icon_vtex(k)
         _heroes_here = item2heroes.get(k, [])
-        if _heroes_here:
-            _poolkind = "hero"; _offkind = ""
-        else:
-            _poolkind = "offpool"
-            if antique and purch: _offkind = "可购买古董"
-            elif has_recipe: _offkind = "可合成件"
-            else: _offkind = "其他"
+        _in_roster = (k in ROSTER)
+        _srcs = []
+        if _heroes_here: _srcs.append("英雄商店候选")
+        if k in limited: _srcs.append("限时特惠（全英雄）")
+        if has_recipe: _srcs.append("可合成")
+        _unverified = (len(_srcs) == 0) and (not _in_roster) and (k not in recipe_components)
         data.append({
             "key": k, "zh": name_of(k), "en": en.get(f"dota_tooltip_ability_{k}".lower(), "") or k,
             "cost": cost, "category": cat, "quality": quality or "",
@@ -291,9 +304,57 @@ def main():
             "charges": charges or "", "desc": desc_of(k),
             "icon": "assets/items/" + safe(k) + ".png",
             "upgrade": "可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。",
-            "source": " · ".join([x for x in [("商店购买" if purch else ""), ("可合成" if has_recipe else ""), ("古董·打造" if antique else "")] if x]) or "未知",
-            "pool": _poolkind, "offKind": _offkind, "heroPool": _heroes_here, "inRoster": (k in ROSTER),
+            "source": (" · ".join(_srcs) if _srcs else ("未验证" if _unverified else "—")),
+            "sources": _srcs, "heroPool": _heroes_here, "inRoster": _in_roster, "unverified": _unverified,
         })
+
+    # ---- 补收标准物品：全局限时特惠池 27 件 + item_boots_of_bearing / item_tranquil_boots ----
+    _have = set(e["key"] for e in data)
+    _std_keys = [k for k in limited if k not in _have]
+    for k in ("item_boots_of_bearing", "item_tranquil_boots"):
+        if k not in _have and k not in _std_keys:
+            _std_keys.append(k)
+    for k in _std_keys:
+        _in_roster = (k in ROSTER)
+        _srcs = []
+        if item2heroes.get(k): _srcs.append("英雄商店候选")
+        if k in limited: _srcs.append("限时特惠（全英雄）")
+        if k in recipes: _srcs.append("可合成")
+        if not _srcs and _in_roster:
+            # 名册内的标准物品，无池/限时/自定义配方渠道：按"标准商店 / 合成"获得
+            _srcs.append("标准商店")
+        rec = []
+        for alt in recipes.get(k, []):
+            grp = []
+            for comp in alt:
+                grp.append({"key": comp, "zh": name_of(comp), "icon": "assets/items/" + safe(comp) + ".png"})
+                manifest[comp] = icon_vtex(comp)
+            rec.append(grp)
+        manifest[k] = icon_vtex(k)
+        _unverified = (len(_srcs) == 0)
+        data.append({
+            "key": k, "zh": il.get(k) or NAME_ZH.get(k) or k, "en": il_en.get(k) or "",
+            "cost": 0, "category": "标准物品", "quality": "",
+            "active": False, "activeInfo": [], "stats": [], "recipe": rec,
+            "disassemble": False, "excludeCraftable": False, "charges": "", "desc": "",
+            "icon": "assets/items/" + safe(k) + ".png",
+            "upgrade": ("可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。" if _in_roster else ""),
+            "source": (" · ".join(_srcs) if _srcs else "未验证"),
+            "sources": _srcs, "heroPool": (item2heroes.get(k, []) or []), "inRoster": _in_roster, "unverified": _unverified,
+        })
+
+    # ---- 同名分列：DC 改版与标准版同名时加后缀 ----
+    from collections import defaultdict as _dd
+    _byname = _dd(list)
+    for e in data: _byname[e["zh"]].append(e)
+    for _zh, _grp in _byname.items():
+        if len(_grp) < 2: continue
+        _has_dc = any(e["key"].startswith("item_dc_") for e in _grp)
+        _has_std = any(not e["key"].startswith("item_dc_") for e in _grp)
+        if _has_dc and _has_std:
+            for e in _grp:
+                e["zh"] = e["zh"] + ("（DC改版）" if e["key"].startswith("item_dc_") else "（标准）")
+
     data.sort(key=lambda x: (-x["cost"], x["category"], x["zh"]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
@@ -320,7 +381,15 @@ def main():
         json.dump(pools_out, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
     from collections import Counter as _C
-    print("装备:", len(data), "| 图标:", len(manifest), "| pool:", dict(_C(x["pool"] for x in data)), "| 英雄池:", len(pools_out))
+    _srcc = _C()
+    for _e in data:
+        for _s in _e.get("sources", []): _srcc[_s] += 1
+        if _e.get("unverified"): _srcc["未验证"] += 1
+    print("装备:", len(data), "| 图标:", len(manifest), "| 来源:", dict(_srcc), "| unverified:", sum(1 for x in data if x.get("unverified")), "| 英雄池:", len(pools_out))
+    for _k in ("item_boots_of_bearing", "item_dc_boots_of_bearing", "item_tranquil_boots", "item_dc_tranquil_boots"):
+        for _e in data:
+            if _e["key"] == _k:
+                print("  ", _k, "| zh=", _e["zh"], "| sources=", _e["sources"], "| heroPool=", len(_e["heroPool"]), "| inRoster=", _e["inRoster"])
 
 
 if __name__ == "__main__":

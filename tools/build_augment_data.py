@@ -2,6 +2,12 @@
 # -*- coding: utf-8 -*-
 """解析「迷乱奇境」强化(Augment)数据，生成前端可用的 site/data_augments.js。
 
+数据模型（见 docs/机制对抗复核.md 的 C.6 / D.2）：
+  **一条强化 = 一个 affix 块 = 一张卡**。一个块可在 AbilityValues 下按"目标(技能id/纪念品key)"
+  分组，每个目标可含多个字段，每字段带 1–4 级数值；少数块有多个目标。
+  因此按 affix 块的 `key` 聚合为卡片 CARD = {key,name,pool,targets,effects:[{field,label,v,kind}]}，
+  不再把字段拆成多条独立强化。为兼容旧读取，同时保留由 effects 展平得到的 `augments:[{label,v}]`。
+
 数据源（Valve KeyValues）：
   raw/npc/npc_items_affixes.txt           技能/通用/邪异强化
   raw/npc/npc_items_souvenir_affixes.txt  纪念品强化
@@ -10,6 +16,10 @@
   site/data_heroes.js / site/data.js      英雄技能名、纪念品名
 
 输出：window.AUGMENT_DATA = { skills, items, souvenirs, eventNpcs, counts }
+  skills:    { heroKey:{ heroZh, skills:{ abilityId:{ skillZh, cards:[CARD], augments:[...] }}}}
+  souvenirs: { relicKey:{ relicZh, cards:[CARD], augments:[...] }}
+  items:     [CARD]（装备强化）
+  eventNpcs: [ {key,name,desc,values} ]（保持原结构）
 """
 
 import json
@@ -38,6 +48,21 @@ GENERIC_FIELD_LABELS = {
     "abilitychargerestoretime": "充能恢复时间",
     "abilitydamage": "伤害",
     "additional_levels": "额外等级",
+}
+
+# 邪异（Eldritch）强化无 AbilityValues，只有 EldritchModifier；从后缀取中文属性名做卡名
+ELDRITCH_STAT_LABELS = {
+    "move_speed": "移动速度",
+    "attack_damage": "攻击力",
+    "spell_amplification": "法术增幅",
+    "attack_speed": "攻击速度",
+    "max_health": "最大生命值",
+    "max_mana": "最大魔法值",
+    "item_gold_cost": "物品价格",
+    "strength": "力量",
+    "agility": "敏捷",
+    "intellect": "智力",
+    "all_stats": "全属性",
 }
 
 
@@ -206,31 +231,69 @@ def humanize(field):
     return field.replace("_", " ").strip().lower()
 
 
+def classify_kind(field, label, pct_reduce=False):
+    """数值语义分类：pct_reduce（百分比降低）/ pct（百分比）/ flat（数值）。"""
+    if pct_reduce:
+        return "pct_reduce"
+    f = (field or "").lower()
+    l = label or ""
+    if "%" in l or "percent" in f or "pct" in f:
+        return "pct"
+    return "flat"
+
+
+def summarize_name(effects, fallback):
+    """卡名：取卡内各效果标签的去重拼接；无标签时用兜底名。"""
+    labels = []
+    for e in effects:
+        lab = e.get("label") or e.get("field") or ""
+        if lab and lab not in labels:
+            labels.append(lab)
+    if labels:
+        return " + ".join(labels)
+    return fallback
+
+
 # ---------------------------------------------------------------------------
 # 主构建
 # ---------------------------------------------------------------------------
 
 def pct_reduce_fields(relic_file):
-    """返回 {(relicKey, field) }：遗物 AbilityValues 中带 affix_percent_reduction=1 的字段（其强化为“百分比降低”）。"""
-    import re as _re
-    out=set(); cur=None; inav=False; depth=0; pending=None
+    """返回 {(relicKey, field)}：遗物 AbilityValues 中带 affix_percent_reduction=1 的字段（其强化为“百分比降低”）。"""
+    out = set()
+    cur = None
+    inav = False
+    depth = 0
+    pending = None
     try:
-        lines=open(relic_file,encoding="utf-8",errors="replace").read().splitlines()
+        lines = open(relic_file, encoding="utf-8", errors="replace").read().splitlines()
     except Exception:
         return out
-    for i,ln in enumerate(lines):
-        m=_re.match(r'^\t"item_dark_carnival_relic_([a-z0-9_]+)"\s*$',ln)
-        if m: cur=m.group(1); inav=False; pending=None; continue
-        s=ln.strip()
-        if s.lower()=='"abilityvalues"': inav=True; depth=0; pending=None; continue
-        if not inav: continue
-        pm=_re.match(r'^"([A-Za-z0-9_]+)"$', s)
-        if pm: pending=pm.group(1)
+    for ln in lines:
+        m = re.match(r'^\t"item_dark_carnival_relic_([a-z0-9_]+)"\s*$', ln)
+        if m:
+            cur = m.group(1)
+            inav = False
+            pending = None
+            continue
+        s = ln.strip()
+        if s.lower() == '"abilityvalues"':
+            inav = True
+            depth = 0
+            pending = None
+            continue
+        if not inav:
+            continue
+        pm = re.match(r'^"([A-Za-z0-9_]+)"$', s)
+        if pm:
+            pending = pm.group(1)
         if 'affix_percent_reduction' in s and cur and pending:
             out.add((cur, pending.lower()))
-        depth+=s.count('{')-s.count('}')
-        if depth<0: inav=False
+        depth += s.count('{') - s.count('}')
+        if depth < 0:
+            inav = False
     return out
+
 
 def build():
     heroes = load_js_json(os.path.join(SITE, "data_heroes.js"), "window.HERO_DATA")
@@ -252,7 +315,6 @@ def build():
     ab2info = {}
     ab_param_labels = {}
     hero_order = list(heroes.keys())
-    bonus_levels = set()
     for hk, h in heroes.items():
         for ab in h.get("abilities", []):
             ab2info[ab["id"]] = {
@@ -263,8 +325,6 @@ def build():
             ab_param_labels[ab["id"]] = {
                 (p.get("k") or "").lower(): p.get("l") for p in ab.get("params", [])
             }
-            for p in ab.get("params", []):
-                bonus_levels.add((p.get("k") or "").lower())
 
     def match_ability(target):
         """把 AbilityValues 目标技能 id 映射到 HERO_DATA 里的技能 id。"""
@@ -326,17 +386,39 @@ def build():
             return GENERIC_FIELD_LABELS[field.lower()], "generic"
         return humanize(field), "humanize"
 
+    def block_zh_name(block_name):
+        return loc_lookup("dota_tooltip_ability_%s" % block_name)
+
+    def block_fallback_name(block_name):
+        name = block_name
+        for pref in ("item_dark_carnival_affix_", "item_dark_carnival_"):
+            if name.startswith(pref):
+                name = name[len(pref):]
+                break
+        return name.replace("_", " ").strip()
+
+    def block_desc(block_name):
+        return loc_lookup("dota_tooltip_ability_%s_Description" % block_name)
+
+    def infer_pool(block_name, body):
+        p = body.get("AffixPool")
+        if p:
+            return p
+        if "eldritch" in block_name:
+            return "Eldritch"
+        return None
+
     # 输出容器
-    skill_groups = {}   # heroKey -> {heroZh, skills:{abilityId:{skillZh, augments:[]}}}
-    souvenirs = {}      # relicKey -> {relicZh, augments:[]}
-    items = []
+    skill_hero_cards = {}   # heroKey -> {cardKey: CARD}（同英雄内按 key 唯一）
+    skill_index = {}        # heroKey -> {abilityId: [cardKey,...]}（渲染顺序）
+    skill_compat = {}       # heroKey -> {abilityId: [augment,...]}（旧读取兼容，逐技能展平）
+    souvenirs = {}          # relicKey -> {relicZh, cards:[], augments:[]}
+    items = []              # [CARD]
     event_npcs = []
 
     stats = {
-        "skillAugments": 0,
-        "itemAugments": 0,
-        "souvenirAugments": 0,
-        "eventNpcCount": 0,
+        "skillFieldRows": 0,
+        "souvenirFieldRows": 0,
         "labelSource": {},
         "fallback_skill_targets": [],
         "unmatched_souvenir_targets": [],
@@ -347,184 +429,220 @@ def build():
     def bump_label(src):
         stats["labelSource"][src] = stats["labelSource"].get(src, 0) + 1
 
-    def add_skill_augment(target, field, vstr, pool, block_name):
-        matched = match_ability(target)
-        if matched is None:
-            return False
-        label, src = skill_field_label(target, field, matched)
-        bump_label(src)
-        info = ab2info[matched]
-        hk = info["heroKey"]
-        grp = skill_groups.setdefault(hk, {"heroZh": info["heroZh"], "skills": {}})
-        sk = grp["skills"].setdefault(
-            matched, {"skillZh": info["skillZh"], "augments": []}
-        )
-        sk["augments"].append(
-            {
-                "field": field,
-                "label": label,
-                "v": parse_values(vstr),
-                "pool": pool,
-                "key": block_name,
-            }
-        )
-        stats["skillAugments"] += 1
-        return True
+    def add_skill_card(block_name, pool, groups):
+        """groups: [{'target','matched','fields'}]，同一 affix 块映射到英雄技能的一组目标。"""
+        effects = []
+        targets = []
+        compat = {}  # (hk, aid) -> [augment]
+        multi = len(groups) > 1
+        for g in groups:
+            matched = g["matched"]
+            info = ab2info[matched]
+            target = g["target"]
+            if matched not in targets:
+                targets.append(matched)
+            lst = compat.setdefault((info["heroKey"], matched), [])
+            for field, vstr in g["fields"]:
+                label, src = skill_field_label(target, field, matched)
+                bump_label(src)
+                kind = classify_kind(field, label)
+                vals = parse_values(vstr)
+                eff = {"field": field, "label": label, "v": vals, "kind": kind}
+                if multi:
+                    eff["target"] = matched
+                effects.append(eff)
+                stats["skillFieldRows"] += 1
+                lst.append(
+                    {
+                        "field": field,
+                        "label": label,
+                        "v": vals,
+                        "pool": pool,
+                        "key": block_name,
+                        "kind": kind,
+                    }
+                )
+        if not effects:
+            return
+        name = summarize_name(effects, block_fallback_name(block_name))
+        card = {
+            "key": block_name,
+            "name": name,
+            "pool": pool,
+            "targets": targets,
+            "effects": effects,
+        }
+        for (hk, aid), lst in compat.items():
+            skill_hero_cards.setdefault(hk, {}).setdefault(block_name, card)
+            idx = skill_index.setdefault(hk, {}).setdefault(aid, [])
+            if block_name not in idx:
+                idx.append(block_name)
+            skill_compat.setdefault(hk, {}).setdefault(aid, []).extend(lst)
 
-    def add_souvenir_augment(relic_key, target, field, vstr, block_name):
+    def add_souvenir_card(block_name, pool, relic_key, target, fields):
+        if not fields:
+            return  # 空目标（如 warped_saw 的 range 块）不生成空卡
         if relic_key not in relic_map:
             stats["souvenir_missing_relic_name"].append(relic_key)
-        label, src = relic_field_label(relic_key, target, field)
-        bump_label(src)
+        effects = []
+        for field, vstr in fields:
+            label, src = relic_field_label(relic_key, target, field)
+            bump_label(src)
+            pct_reduce = (relic_key, (field or "").lower()) in PCT_REDUCE
+            kind = classify_kind(field, label, pct_reduce)
+            eff = {"field": field, "label": label, "v": parse_values(vstr), "kind": kind}
+            effects.append(eff)
+            stats["souvenirFieldRows"] += 1
+        name = summarize_name(effects, relic_map.get(relic_key) or block_fallback_name(block_name))
+        card = {
+            "key": block_name,
+            "name": name,
+            "pool": pool,
+            "targets": [relic_key],
+            "effects": effects,
+        }
         grp = souvenirs.setdefault(
             relic_key,
-            {"relicZh": relic_map.get(relic_key) or relic_key, "augments": []},
+            {"relicZh": relic_map.get(relic_key) or relic_key, "cards": [], "augments": []},
         )
-        grp["augments"].append(
-            {
-                "field": field,
-                "label": label,
-                "v": parse_values(vstr),
-                "key": block_name,
-                "pct": (relic_key, (field or "").lower()) in PCT_REDUCE,
-            }
-        )
-        stats["souvenirAugments"] += 1
+        grp["cards"].append(card)
+        for e in effects:
+            grp["augments"].append(
+                {
+                    "field": e["field"],
+                    "label": e["label"],
+                    "v": e["v"],
+                    "key": block_name,
+                    "pct": e["kind"] == "pct_reduce",
+                    "kind": e["kind"],
+                }
+            )
 
-    def add_item(name, label, vstr, pool, desc, block_name, field):
-        items.append(
-            {
-                "name": name,
-                "label": label,
-                "v": parse_values(vstr),
-                "pool": pool,
-                "desc": desc,
-                "key": block_name,
-                "field": field,
-            }
-        )
-        stats["itemAugments"] += 1
+    def add_item_card(block_name, name, pool, effects, desc, targets=None):
+        card = {
+            "key": block_name,
+            "name": name or block_fallback_name(block_name),
+            "pool": pool,
+            "targets": targets or [],
+            "effects": effects,
+        }
+        if desc:
+            card["desc"] = desc
+        items.append(card)
 
-    def block_zh_name(block_name):
-        return loc_lookup("dota_tooltip_ability_%s" % block_name)
+    def build_flat_item_effects(pairs, label_target):
+        effects = []
+        for field, vstr in pairs:
+            label, src = skill_field_label(label_target, field, None)
+            bump_label(src)
+            kind = classify_kind(field, label)
+            effects.append(
+                {"field": field, "label": label, "v": parse_values(vstr), "kind": kind}
+            )
+        return effects
 
-    def block_fallback_name(block_name):
-        name = block_name
-        for pref in ("item_dark_carnival_affix_", "item_dark_carnival_"):
-            if name.startswith(pref):
-                name = name[len(pref):]
+    def eldritch_card_name(block_name, body):
+        mod = body.get("EldritchModifier") or block_name
+        stat = None
+        for pref in ("eldritch_augment_", "modifier_eldritch_augment_"):
+            if mod.startswith(pref):
+                stat = mod[len(pref):]
                 break
-        return humanize(name)
-
-    def block_desc(block_name):
-        return loc_lookup("dota_tooltip_ability_%s_Description" % block_name)
+        if stat is None:
+            stat = block_name.rsplit("_", 1)[-1]
+        stat_zh = ELDRITCH_STAT_LABELS.get(stat, humanize(stat))
+        return "邪异 · " + stat_zh
 
     # ---- 1. 技能 / 通用 / 邪异强化 ----
     skill_blocks = load_blocks(SKILL_FILE)
     stats["raw_blocks"]["npc_items_affixes"] = len(skill_blocks)
     for block_name, body_pairs in skill_blocks:
         body = as_dict(body_pairs)
-        pool = body.get("AffixPool")
-        adjective = body.get("AffixAdjective")
-        noun = body.get("AffixNoun")
+        pool = infer_pool(block_name, body)
         av = body.get("AbilityValues")
         if av is None:
-            # 例如 Eldritch：无 AbilityValues，只有 EldritchModifier
-            mod = body.get("EldritchModifier") or block_name
-            label = mod
-            for pref in ("eldritch_augment_", "modifier_"):
-                if label.startswith(pref):
-                    label = label[len(pref):]
-            add_item(
-                block_zh_name(block_name) or block_fallback_name(block_name),
-                humanize(label),
-                "",
-                pool,
-                block_desc(block_name),
+            # 邪异：无 AbilityValues，只有 EldritchModifier
+            add_item_card(
                 block_name,
-                mod,
+                eldritch_card_name(block_name, body),
+                pool,
+                [],
+                block_desc(block_name),
             )
             continue
 
         nested = bool(av) and all(isinstance(v, list) for _, v in av)
-        if nested:
-            for target, fields in av:
-                for field, vstr in fields:
-                    if target.startswith(RELIC_PREFIX):
-                        add_souvenir_augment(
-                            target[len(RELIC_PREFIX):], target, field, vstr, block_name
-                        )
-                    else:
-                        if not add_skill_augment(target, field, vstr, pool, block_name):
-                            # 目标技能不在 data_heroes 中 -> 归入 items
-                            label, src = skill_field_label(target, field, None)
-                            bump_label(src)
-                            add_item(
-                                target, label, vstr, pool, block_desc(block_name),
-                                block_name, field,
-                            )
-                            stats["fallback_skill_targets"].append(target)
-        else:
+        if not nested:
             # 扁平 AbilityValues：通用 / Item 池强化（直接改某字段，无目标技能）
-            for field, vstr in av:
-                label, src = skill_field_label(block_name, field, None)
-                bump_label(src)
-                add_item(
-                    block_zh_name(block_name) or block_fallback_name(block_name),
-                    label,
-                    vstr,
-                    pool,
-                    block_desc(block_name),
-                    block_name,
-                    field,
-                )
+            effects = build_flat_item_effects(av, block_name)
+            name = block_zh_name(block_name) or block_fallback_name(block_name)
+            add_item_card(block_name, name, pool, effects, block_desc(block_name))
+            continue
+
+        skill_groups = []
+        unmatched = []
+        for target, fields in av:
+            if target.startswith(RELIC_PREFIX):
+                add_souvenir_card(block_name, pool, target[len(RELIC_PREFIX):], target, fields)
+                continue
+            matched = match_ability(target)
+            if matched:
+                skill_groups.append({"target": target, "matched": matched, "fields": fields})
+            else:
+                unmatched.append((target, fields))
+        if skill_groups:
+            add_skill_card(block_name, pool, skill_groups)
+        for target, fields in unmatched:
+            effects = build_flat_item_effects(fields, target)
+            add_item_card(
+                block_name, target, pool, effects, block_desc(block_name), targets=[target]
+            )
+            stats["fallback_skill_targets"].append(target)
 
     # ---- 2. 纪念品强化 ----
     souvenir_blocks = load_blocks(SOUVENIR_FILE)
     stats["raw_blocks"]["npc_items_souvenir_affixes"] = len(souvenir_blocks)
     for block_name, body_pairs in souvenir_blocks:
         body = as_dict(body_pairs)
-        pool = body.get("AffixPool")
+        pool = infer_pool(block_name, body)
         av = body.get("AbilityValues")
         if av is None:
-            add_item(
-                block_zh_name(block_name) or block_fallback_name(block_name),
-                humanize(block_name),
-                "",
-                pool,
-                block_desc(block_name),
+            add_item_card(
                 block_name,
-                None,
+                block_zh_name(block_name) or block_fallback_name(block_name),
+                pool,
+                [],
+                block_desc(block_name),
             )
             continue
         nested = bool(av) and all(isinstance(v, list) for _, v in av)
         if not nested:
-            for field, vstr in av:
-                label, src = skill_field_label(block_name, field, None)
-                bump_label(src)
-                add_item(
-                    block_zh_name(block_name) or block_fallback_name(block_name),
-                    label, vstr, pool, block_desc(block_name), block_name, field,
-                )
+            effects = build_flat_item_effects(av, block_name)
+            add_item_card(
+                block_name,
+                block_zh_name(block_name) or block_fallback_name(block_name),
+                pool,
+                effects,
+                block_desc(block_name),
+            )
             continue
         for target, fields in av:
             if target.startswith(RELIC_PREFIX):
-                for field, vstr in fields:
-                    add_souvenir_augment(
-                        target[len(RELIC_PREFIX):], target, field, vstr, block_name
-                    )
+                add_souvenir_card(block_name, pool, target[len(RELIC_PREFIX):], target, fields)
             else:
                 # 个别纪念品文件里的强化实际指向技能（数据归位偏差）
                 stats["unmatched_souvenir_targets"].append(target)
-                for field, vstr in fields:
-                    if not add_skill_augment(target, field, vstr, pool, block_name):
-                        label, src = skill_field_label(target, field, None)
-                        bump_label(src)
-                        add_item(
-                            target, label, vstr, pool, block_desc(block_name),
-                            block_name, field,
-                        )
-                        stats["fallback_skill_targets"].append(target)
+                matched = match_ability(target)
+                if matched:
+                    add_skill_card(
+                        block_name, pool, [{"target": target, "matched": matched, "fields": fields}]
+                    )
+                else:
+                    effects = build_flat_item_effects(fields, target)
+                    add_item_card(
+                        block_name, target, pool, effects, block_desc(block_name), targets=[target]
+                    )
+                    stats["fallback_skill_targets"].append(target)
 
     # ---- 3. 事件NPC强化 ----
     event_blocks = load_blocks(EVENT_FILE)
@@ -533,11 +651,13 @@ def build():
     def subst_desc(desc, values):
         if not desc:
             return desc
+
         def repl(m):
             key = m.group(1).strip().lower()
             if key in values and values[key]:
                 return str(values[key][0])
             return ""
+
         desc = re.sub(r"\{s:([^}]+)\}", repl, desc)
         return desc
 
@@ -556,73 +676,84 @@ def build():
                 "key": block_name,
                 "name": name,
                 "desc": desc,
-                "values": {f: parse_values(v) for f, v in body.get("AbilityValues", []) if not isinstance(v, list)},
+                "values": {
+                    f: parse_values(v)
+                    for f, v in body.get("AbilityValues", [])
+                    if not isinstance(v, list)
+                },
             }
         )
-        stats["eventNpcCount"] += 1
 
-    # ---- 组装 skills（按 HERO_DATA 顺序输出，稳定） ----
+    # ---- 组装 skills（按 HERO_DATA 顺序输出，稳定）----
     skills_out = {}
     for hk in hero_order:
-        if hk not in skill_groups:
+        if hk not in skill_hero_cards:
             continue
-        grp = skill_groups[hk]
+        cards_by_key = skill_hero_cards[hk]
+        idx = skill_index.get(hk, {})
         ab_order = [ab["id"] for ab in heroes[hk].get("abilities", [])]
         skills_map = {}
         for aid in ab_order:
-            if aid in grp["skills"]:
-                sk = grp["skills"][aid]
-                skills_map[aid] = {
-                    "skillZh": sk["skillZh"],
-                    "augments": sk["augments"],
-                }
-        # 追加不在英雄技能顺序里的（理论上不会发生）
-        for aid, sk in grp["skills"].items():
-            if aid not in skills_map:
-                skills_map[aid] = {"skillZh": sk["skillZh"], "augments": sk["augments"]}
-        skills_out[hk] = {"heroZh": grp["heroZh"], "skills": skills_map}
+            if aid not in idx:
+                continue
+            cards = [cards_by_key[k] for k in idx[aid] if k in cards_by_key]
+            skills_map[aid] = {
+                "skillZh": ab2info[aid]["skillZh"],
+                "cards": cards,
+                "augments": skill_compat.get(hk, {}).get(aid, []),
+            }
+        for aid in idx:
+            if aid in skills_map:
+                continue
+            cards = [cards_by_key[k] for k in idx[aid] if k in cards_by_key]
+            skills_map[aid] = {
+                "skillZh": ab2info.get(aid, {}).get("skillZh", aid),
+                "cards": cards,
+                "augments": skill_compat.get(hk, {}).get(aid, []),
+            }
+        if skills_map:
+            skills_out[hk] = {"heroZh": heroes[hk].get("zh"), "skills": skills_map}
 
     # 去重 fallback 统计
     stats["fallback_skill_targets"] = sorted(set(stats["fallback_skill_targets"]))
     stats["unmatched_souvenir_targets"] = sorted(set(stats["unmatched_souvenir_targets"]))
     stats["souvenir_missing_relic_name"] = sorted(set(stats["souvenir_missing_relic_name"]))
 
-    def _kind(field, label, pct):
-        if pct: return "pct_reduce"
-        f = (field or "").lower(); l = label or ""
-        if "%" in l or "percent" in f or "pct" in f: return "pct"
-        return "flat"
-    def _norm(aug):
-        if isinstance(aug, dict) and "kind" not in aug:
-            aug["kind"] = _kind(aug.get("field") or aug.get("name"), aug.get("label"), aug.get("pct"))
-    for _g in souvenirs.values():
-        for _a in _g.get("augments", []): _norm(_a)
-    for _hk, _v in skills_out.items():
-        for _sk in _v.get("skills", {}).values():
-            for _a in _sk.get("augments", []): _norm(_a)
-    for _a in items: _norm(_a)
-    for _n in event_npcs:
-        for _a in (_n.get("augments", []) if isinstance(_n, dict) else []): _norm(_a)
-
+    # 补全 item 描述里的占位符（如 %affix_bonus_pct%%）
     def _fill_item_desc(it):
         d = it.get("desc")
-        if not d: return
-        vv = it.get("v") or []
-        joined = "/".join(str(x) for x in vv)
-        d2 = re.sub(r'%[A-Za-z][A-Za-z0-9_]*%', joined, d)
+        if not d:
+            return
+        effs = it.get("effects") or []
+        vals = effs[0]["v"] if effs else []
+        joined = "/".join(str(x) for x in vals)
+        d2 = re.sub(r"%[A-Za-z][A-Za-z0-9_]*%", joined, d)
         d2 = d2.replace("%%", "%")
         it["desc"] = d2
-    for _it in items: _fill_item_desc(_it)
+
+    for _it in items:
+        _fill_item_desc(_it)
+
+    # ---- 统计 ----
+    unique_skill_keys = set()
+    for hk, cards_by_key in skill_hero_cards.items():
+        unique_skill_keys.update(cards_by_key.keys())
+    souvenir_card_count = sum(len(g["cards"]) for g in souvenirs.values())
 
     counts = {
         "rawBlocks": stats["raw_blocks"],
-        "skillAugments": stats["skillAugments"],
+        # 卡片口径（主展示）
+        "skillCards": len(unique_skill_keys),
+        "souvenirCards": souvenir_card_count,
+        "itemCards": len(items),
+        "eventNpcCount": len(event_npcs),
+        # 旧口径（保留，便于对比）
+        "skillAugments": stats["skillFieldRows"],
+        "souvenirAugments": stats["souvenirFieldRows"],
         "heroCount": len(skills_out),
         "skillCount": sum(len(v["skills"]) for v in skills_out.values()),
-        "itemAugments": len(items),
-        "souvenirAugments": stats["souvenirAugments"],
+        "itemAugments": sum(max(1, len(it.get("effects") or [])) for it in items),
         "souvenirCount": len(souvenirs),
-        "eventNpcCount": len(event_npcs),
         "labelSource": stats["labelSource"],
         "fallbackSkillTargets": stats["fallback_skill_targets"],
         "unmatchedSouvenirTargets": stats["unmatched_souvenir_targets"],
@@ -643,6 +774,7 @@ def main():
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     header = (
         "// 自动生成：强化(Augment)数据（技能/通用/纪念品/事件NPC）。"
+        "一条强化=一张卡(cards)，并保留展平的 augments 兼容旧读取。"
         "请勿手改，运行 tools/build_augment_data.py 重新生成。\n"
     )
     with open(OUT_FILE, "w", encoding="utf-8") as f:
@@ -652,7 +784,10 @@ def main():
     # 自检：Python json 解析
     with open(OUT_FILE, encoding="utf-8") as f:
         text = f.read()
-    body = text[text.index("=") + 1:].strip().rstrip(";").strip()
+    marker = "window.AUGMENT_DATA"
+    body = text[text.index(marker) + len(marker):].lstrip()
+    body = body[1:].lstrip() if body.startswith("=") else body
+    body = body.strip().rstrip(";").strip()
     json.loads(body)
 
     c = data["counts"]

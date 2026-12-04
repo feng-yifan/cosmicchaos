@@ -457,6 +457,22 @@ body.modal-open{overflow:hidden}
 .aug-label{color:#b9add0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aug-row .aug-label::after{content:"";display:inline-block;width:14px;margin-left:6px;border-bottom:1px dashed rgba(255,255,255,.18);transform:translateY(-3px)}
 .aug-v{color:#fff;font-weight:700;flex:0 0 auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;margin-left:auto}
+/* 卡片列表（一条强化=一张卡，卡内多行效果）：用于技能弹窗/配装助手/图鉴 */
+.aug-cards{display:flex;flex-direction:column;gap:8px}
+.aug-card--compact{padding:10px 12px;border-radius:12px;gap:6px;background:rgba(255,255,255,.02)}
+.aug-card--compact .aug-name{font-size:12.8px}
+/* 纪念品升级：按卡分组的小标题 */
+.aug-cardgroup{margin-bottom:12px}
+.aug-cardgroup:last-child{margin-bottom:0}
+.aug-cardgroup-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:800;color:var(--teal);margin:0 0 6px;letter-spacing:.3px}
+.aug-cardgroup .augtable{margin-top:0}
+/* 英雄弹窗「相关纪念品」内的按卡分组 */
+.hm-relic-cardgroup{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.08)}
+.hm-relic-cardgroup:first-of-type{margin-top:4px;padding-top:0;border-top:0}
+.hm-relic-cardtitle{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:800;color:var(--teal);margin-bottom:4px}
+/* 配装助手：技能强化卡列表稍微收紧 */
+.planner-skill .aug-cards{margin-top:2px}
+.planner-skill .aug-card{background:rgba(255,255,255,.02)}
 /* 英雄弹窗内技能卡的可用强化 */
 .hm-augs{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
 .hm-augs .rp-title{margin-bottom:6px}
@@ -598,6 +614,14 @@ body.modal-open{overflow:hidden}
 .pool-badge[data-pool="hero"]{background:rgba(62,224,207,.14);border:1px solid rgba(62,224,207,.5);color:var(--teal)}
 .pool-badge[data-pool="offpool"]{background:rgba(255,120,120,.13);border:1px solid rgba(255,120,120,.42);color:#ffb0b0}
 .pool-kind-badge{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;border:1px dashed var(--line-2);background:rgba(255,255,255,.04);color:var(--muted);white-space:nowrap;letter-spacing:.3px}
+/* 来源徽章（三渠道模型） */
+.src-badge{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.3px;border:1px solid var(--line-2);background:rgba(255,255,255,.05);color:var(--muted)}
+.src-badge[data-src="hero"]{background:rgba(62,224,207,.14);border-color:rgba(62,224,207,.5);color:var(--teal)}
+.src-badge[data-src="limited"]{background:rgba(255,207,107,.16);border-color:rgba(255,207,107,.5);color:var(--gold)}
+.src-badge[data-src="recipe"]{background:rgba(167,104,255,.18);border-color:rgba(167,104,255,.55);color:#d9c2ff}
+.src-badge[data-src="std"]{background:rgba(255,255,255,.06);border-color:var(--line-2);color:#cfc4e2}
+.src-badge[data-src="unverified"]{background:rgba(255,120,120,.13);border-color:rgba(255,120,120,.42);color:#ffb0b0}
+.cat-badge[data-cat="标准物品"]{background:rgba(255,255,255,.06);border:1px solid var(--line-2);color:#cfc4e2;}
 .item-card-static{cursor:default}
 .item-card-static:hover{transform:none;border-color:var(--line);background:var(--panel)}
 
@@ -605,6 +629,13 @@ body.modal-open{overflow:hidden}
 .modal-acquire .acq-lead{font-size:15px;font-weight:800;margin:0 0 4px}
 .acq-hero{color:var(--teal)}
 .acq-neutral{color:#d9c2ff}
+.acq-limited{color:var(--gold)}
+.acq-recipe{color:#d9c2ff}
+.acq-block{margin:0 0 12px;padding-bottom:10px;border-bottom:1px dashed rgba(255,255,255,.10)}
+.acq-block:last-of-type{border-bottom:0}
+.acq-recipe-parts{margin-top:4px}
+.acq-alt{margin-top:6px}
+.acq-plus{color:#6b7280;font-weight:700;margin:0 5px}
 .acq-note{margin:0 0 8px;font-size:12.5px;color:var(--muted);line-height:1.6}
 .acq-warn{margin:0 0 8px;font-size:13.5px;font-weight:700;color:#ffb0b0;background:rgba(255,80,80,.12);border:1px solid rgba(255,80,80,.4);border-radius:10px;padding:9px 13px;line-height:1.6}
 .acq-group{margin-top:10px}
