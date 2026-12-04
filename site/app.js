@@ -797,7 +797,7 @@
             return (rec.length>1?'<div class="acq-alt"><span class="acq-group-label">方案 '+(idx+1)+'</span>'+chips+'</div>':'<div>'+chips+'</div>');
           }).join("")+'</div>';
         }else{
-          h+='<p class="acq-note">可由配方合成（组件见「合成」区）。</p>';
+          h+='<p class="acq-note">该物品为合成材料，作为「合成树」中上级物品的组件参与合成。</p>';
         }
         h+='</div>';
       }
@@ -811,6 +811,48 @@
         : "无等级成长。")+'</p>';
     h+='</div>';
     return h;
+  }
+  /* 合成树（上级/下级）：结构化三行——上级（可合成为）/ 本品 / 下级（合成材料） */
+  function recipeTreeSection(it){
+    var idx=itemIndex();
+    function chip(o){
+      var has=!!idx[o.key];
+      var inner='<img class="rt-ico" src="'+esc(o.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="rt-name">'+esc(o.zh||o.key||"")+'</span>';
+      if(has){ return '<button type="button" class="rt-item" data-rtkey="'+esc(o.key)+'">'+inner+'</button>'; }
+      return '<span class="rt-item rt-disabled" title="图鉴未收录：'+esc(o.zh||o.key||"")+'">'+inner+'</span>';
+    }
+    function joinChips(arr){ return arr.map(chip).join('<span class="rt-arrow">+</span>'); }
+    // 上级（可合成为）
+    var parents=it.parents||[];
+    var up=parents.length
+      ? '<div class="rt-chips">'+joinChips(parents)+'</div>'
+      : '<div class="rt-empty">（无上级，最终装备）</div>';
+    // 本品（高亮）
+    var self='<div class="rt-chips"><span class="rt-item rt-self" title="当前物品">'+
+      '<img class="rt-ico" src="'+esc(it.icon||"")+'" alt="" onerror="this.style.visibility=\'hidden\'">'+
+      '<span class="rt-name">'+esc(it.zh||it.key||"")+'</span></span></div>';
+    // 下级（合成材料）：多套配方按"方案N"分组，否则单行
+    var rec=it.recipe||[];
+    var children=it.children||[];
+    var down;
+    if(rec.length>1){
+      down='<div class="rt-down rt-down-alts">'+rec.map(function(alt,i2){
+        var arr=(Array.isArray(alt)?alt:[alt]);
+        return '<div class="rt-alt"><span class="rt-alt-label">方案 '+(i2+1)+'</span><span class="rt-chips">'+joinChips(arr)+'</span></div>';
+      }).join("")+'</div>';
+    }else if(rec.length===1){
+      down='<div class="rt-down"><div class="rt-chips">'+joinChips((Array.isArray(rec[0])?rec[0]:[rec[0]]))+'</div></div>';
+    }else if(children.length){
+      down='<div class="rt-down"><div class="rt-chips">'+joinChips(children)+'</div></div>';
+    }else{
+      down='<div class="rt-down"><div class="rt-empty">（无下级，基础物品）</div></div>';
+    }
+    return '<div class="modal-sec"><div class="modal-sec-title">合成树（上级/下级）</div>'+
+      '<div class="recipe-tree">'+
+        '<div class="rt-row"><span class="rt-label">上级<br><em>可合成为</em></span>'+up+'</div>'+
+        '<div class="rt-row"><span class="rt-label">本品</span>'+self+'</div>'+
+        '<div class="rt-row"><span class="rt-label">下级<br><em>合成材料</em></span>'+down+'</div>'+
+      '</div></div>';
   }
   function openItem(key, override){
     var it=override||null;
@@ -868,12 +910,16 @@
       upParts.push('<p class="up-line"><b>充能：</b>初始充能 '+esc(it.charges)+'</p>');
     }
     var upgrade='<div class="modal-sec"><div class="modal-sec-title">升级</div>'+(upParts.length?upParts.join(""):('<p class="modal-empty">'+(it.inRoster===false?'无等级成长（未在物品强化名册内）':'无')+'</p>'))+'</div>';
+    var tree=recipeTreeSection(it);
     var source='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">'+esc(it.source||"无")+'</p></div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="itemClose" aria-label="关闭">✕</button>'+
-      head+acquire+desc+stats+active+recipe+upgrade+source+'</div>';
+      head+acquire+desc+stats+active+recipe+upgrade+tree+source+'</div>';
     m.hidden=false; document.body.classList.add("modal-open");
     var c=document.getElementById("itemClose"); if(c) c.addEventListener("click",closeItem);
+    m.querySelectorAll('[data-rtkey]').forEach(function(el){
+      el.addEventListener('click',function(){ openItem(el.getAttribute('data-rtkey')); });
+    });
   }
   function closeItem(){var m=document.getElementById("itemModal"); if(m) m.hidden=true; if(!anyModalVisible()) document.body.classList.remove("modal-open");}
   function setupItemModal(){

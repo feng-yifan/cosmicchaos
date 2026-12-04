@@ -288,11 +288,29 @@ def load_official(k, idmap):
 def main():
     zh = load_tokens(ZH); en = load_tokens(EN)
     il = {}; il_en = {}; il_id = {}
+    _id2name = {}; _itemabil = []
     if os.path.exists(ITEMLIST):
-        for it in json.load(open(ITEMLIST, encoding="utf-8"))["result"]["data"]["itemabilities"]:
+        _itemabil = json.load(open(ITEMLIST, encoding="utf-8"))["result"]["data"]["itemabilities"]
+        for it in _itemabil:
             il[it["name"]] = it.get("name_loc") or it.get("name_english_loc") or ""
             il_en[it["name"]] = it.get("name_english_loc") or ""
             il_id[it["name"]] = it.get("id")
+            _id2name[it.get("id")] = it["name"]
+    # 标准物品官方配方：item_recipe_<base>.recipes → 成品 item_<base> 的备选组件集（id→name）
+    std_recipe_groups = {}
+    for it in _itemabil:
+        nm = it["name"]
+        if not nm.startswith("item_recipe_") or not it.get("recipes"):
+            continue
+        result = "item_" + nm[len("item_recipe_"):]
+        groups = []
+        for r in it["recipes"]:
+            comps = [ _id2name.get(x) for x in (r.get("items") or []) ]
+            comps = [c for c in comps if c]
+            if comps:
+                groups.append(comps)
+        if groups:
+            std_recipe_groups[result] = groups
     blocks = parse_blocks(NLP)
     # 物品池（权威：dark_carnival_game_mode_item_pool.vdata 解包）与英雄中文名
     POOL_JSON = os.path.join(ROOT, "raw", "npc", "dark_carnival_item_pool.json")
@@ -381,6 +399,8 @@ def main():
             m = re.match(r'^"[0-9]{2}"\s+"([^"]+)"$', s)
             if m:
                 comps = [part.strip() for part in re.split(r'[;,]', m.group(1)) if part.strip()]
+                # 组件名尾部 "*"（如 item_necronomicon_3* = 3 级及以上）归一为物品基本名
+                comps = [(c[:-1] if c.endswith("*") else c) for c in comps]
                 if comps: alts.append(comps)   # 每个编号=一套备选配方（多选一）
             if depth < 0: inreq = False
         if alts:
@@ -393,6 +413,39 @@ def main():
     for _alts in recipes.values():
         for _alt in _alts:
             for _c in _alt: recipe_components.add(_c)
+
+    # 合成树：统一备选组件集（DC 自定义配方优先，其次官方标准配方）
+    tree_groups = {}
+    for _k, _g in recipes.items():
+        tree_groups.setdefault(_k, _g)
+    for _k, _g in std_recipe_groups.items():
+        if _k not in tree_groups:
+            tree_groups[_k] = _g
+    # 反向父级：材料 -> 成品集合（遍历所有成品的全部备选方案）
+    from collections import defaultdict as _dd0
+    _parent_map = _dd0(set)
+    for _prod, _groups in tree_groups.items():
+        for _grp in _groups:
+            for _comp in _grp:
+                _parent_map[_comp].add(_prod)
+
+    def _chip(k):
+        return {"key": k, "zh": name_of(k), "icon": "assets/items/" + safe(k) + ".png"}
+
+    def children_of(k):
+        """下级/合成材料：取首套备选方案的组件（多套由 recipe 分组展示）。"""
+        groups = tree_groups.get(k) or []
+        if not groups:
+            return []
+        seen = set(); out = []
+        for comp in groups[0]:
+            if comp in seen: continue
+            seen.add(comp); out.append(_chip(comp))
+        return out
+
+    def parents_of(k):
+        """上级/可合成为：反向得到哪些成品把它当材料。"""
+        return [_chip(p) for p in sorted(_parent_map.get(k, []))]
 
     # 全局限时特惠池（对所有英雄开放；/tmp 解包 dark_carnival_game_mode.vdata 的 m_LimitedTimeOfferItems）
     LIMITED_JSON = os.path.join(ROOT, "raw", "npc", "dark_carnival_limited_time_items.json")
@@ -483,6 +536,7 @@ def main():
             "recipe": rec, "disassemble": disassemble, "excludeCraftable": exclude_craft,
             "charges": charges or "", "desc": desc_of(k),
             "icon": "assets/items/" + safe(k) + ".png",
+            "children": children_of(k), "parents": parents_of(k),
             "upgrade": ("可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。" if _in_roster else ""),
             "source": (" · ".join(_srcs) if _srcs else ("未验证" if _unverified else "—")),
             "sources": _srcs, "heroPool": _heroes_here, "inRoster": _in_roster, "unverified": _unverified,
@@ -534,9 +588,50 @@ def main():
             "recipe": rec, "disassemble": False, "excludeCraftable": False,
             "charges": _off["charges"], "desc": _off["desc"],
             "icon": "assets/items/" + safe(k) + ".png",
+            "children": children_of(k), "parents": parents_of(k),
             "upgrade": ("可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。" if _in_roster else ""),
             "source": (" · ".join(_srcs) if _srcs else "未验证"),
             "sources": _srcs, "heroPool": (item2heroes.get(k, []) or []), "inRoster": _in_roster, "unverified": _unverified,
+        })
+
+    # ---- 补收模式名册（levels_override）其余标准物品 ----
+    #   差集 = 名册 − 现有图鉴；全部为标准物品（itemlist 可查）。zh=官方 name_loc，
+    #   category=标准物品；sources：英雄池候选 / 否则标准商店；参与合成树则加"可合成"。
+    _have2 = set(e["key"] for e in data)
+    _roster_missing = [k for k in sorted(ROSTER) if k not in _have2]
+    _miss_missing_itemdata = []
+    for k in _roster_missing:
+        _ch = children_of(k); _pa = parents_of(k)
+        _has_tree = bool(_ch) or bool(_pa) or (k in recipes) or (k in std_recipe_groups)
+        _srcs = []
+        if item2heroes.get(k):
+            _srcs.append("英雄商店候选")
+        else:
+            _srcs.append("标准商店")
+        if _has_tree:
+            _srcs.append("可合成")
+        rec = []
+        for alt in (std_recipe_groups.get(k) or []):
+            grp = []
+            for comp in alt:
+                grp.append(_chip(comp))
+                manifest.setdefault(comp, icon_vtex(comp))
+            rec.append(grp)
+        manifest[k] = icon_vtex(k)
+        _off = load_official(k, il_id)
+        if not _off["ok"]:
+            _miss_missing_itemdata.append(k)
+        data.append({
+            "key": k, "zh": il.get(k) or NAME_ZH.get(k) or k, "en": il_en.get(k) or "",
+            "cost": _off["cost"], "category": "标准物品", "quality": "",
+            "active": _off["active"], "activeInfo": _off["activeInfo"], "stats": _off["stats"],
+            "recipe": rec, "disassemble": False, "excludeCraftable": False,
+            "charges": _off["charges"], "desc": _off["desc"],
+            "icon": "assets/items/" + safe(k) + ".png",
+            "children": _ch, "parents": _pa,
+            "upgrade": "可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。",
+            "source": " · ".join(_srcs), "sources": _srcs,
+            "heroPool": (item2heroes.get(k, []) or []), "inRoster": True, "unverified": False,
         })
 
     # ---- 同名分列：DC 改版与标准版同名时加后缀 ----
@@ -551,7 +646,30 @@ def main():
             for e in _grp:
                 e["zh"] = e["zh"] + ("（DC改版）" if e["key"].startswith("item_dc_") else "（标准）")
 
+    # 芯片显示名与图鉴最终名对齐（DC/标准同名分列后，children/parents 芯片同步后缀）
+    _zh_by_key = {e["key"]: e["zh"] for e in data}
+    for _e in data:
+        for _grp in _e.get("recipe", []):
+            for _c in _grp:
+                if _c["key"] in _zh_by_key: _c["zh"] = _zh_by_key[_c["key"]]
+        for _c in _e.get("children", []):
+            if _c["key"] in _zh_by_key: _c["zh"] = _zh_by_key[_c["key"]]
+        for _c in _e.get("parents", []):
+            if _c["key"] in _zh_by_key: _c["zh"] = _zh_by_key[_c["key"]]
+
     data.sort(key=lambda x: (-(x["cost"] or 0), x["category"], x["zh"]))
+
+    # 确保合成树 / 配方引用的所有图标都纳入待解码清单
+    for _e in data:
+        manifest.setdefault(_e["key"], icon_vtex(_e["key"]))
+        for _r in _e.get("recipe", []):
+            for _c in _r:
+                manifest.setdefault(_c["key"], icon_vtex(_c["key"]))
+        for _c in _e.get("children", []):
+            manifest.setdefault(_c["key"], icon_vtex(_c["key"]))
+        for _p in _e.get("parents", []):
+            manifest.setdefault(_p["key"], icon_vtex(_p["key"]))
+
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("// 自动生成：装备图鉴（真实字段+官方中文名；图标见 assets/items）。\n")
@@ -590,6 +708,18 @@ def main():
     print("补收名单:", _added_union)
     if _missing_itemdata:
         print("无 itemdata（留空）:", _missing_itemdata)
+    if _miss_missing_itemdata:
+        print("名册补收 无 itemdata（留空）:", _miss_missing_itemdata)
+    print("名册补收:", len(_roster_missing), "| 有 children:", sum(1 for e in data if e.get("children")),
+          "| 有 parents:", sum(1 for e in data if e.get("parents")))
+    _mm = [e for e in data if e["key"] == "item_mask_of_madness"]
+    if _mm:
+        _m = _mm[0]
+        print("疯狂面具:", _m["zh"], "| children:", [c["zh"] for c in _m.get("children", [])],
+              "| parents:", [p["zh"] for p in _m.get("parents", [])], "| cost:", _m["cost"], "| sources:", _m["sources"])
+    _boots = [e for e in data if e["key"] == "item_boots"]
+    if _boots:
+        print("靴子 parents:", [p["zh"] for p in _boots[0].get("parents", [])][:15])
     for _k in ("item_boots_of_bearing", "item_dc_boots_of_bearing", "item_tranquil_boots", "item_dc_tranquil_boots"):
         for _e in data:
             if _e["key"] == _k:
