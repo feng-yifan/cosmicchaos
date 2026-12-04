@@ -638,6 +638,22 @@ def main():
             "heroPool": (item2heroes.get(k, []) or []), "inRoster": True, "unverified": False,
         })
 
+    # ---- 剔除“仅配方代码、未进任何英雄商店池/限时特惠池”的自定义(DC)物品 ----
+    #   这类物品在本模式实际刷不出（早期版本切剩内容），不计入装备图鉴；
+    #   标准(official)物品不受影响；无任何来源(未验证孤儿)保留为“未验证”。
+    _official = set(il.keys())
+    def _offered(e):
+        return (e["key"] in _official) or bool(e.get("heroPool")) or ("限时特惠（全英雄）" in (e.get("sources") or []))
+    _drop = set(e["key"] for e in data if (e["key"] not in _official) and (not _offered(e)) and (e.get("sources")))
+    if _drop:
+        data = [e for e in data if e["key"] not in _drop]
+        for _e in data:
+            _e["recipe"] = [[c for c in alt if c["key"] not in _drop] for alt in (_e.get("recipe") or [])]
+            _e["recipe"] = [alt for alt in _e["recipe"] if alt]
+            _e["children"] = [c for c in (_e.get("children") or []) if c["key"] not in _drop]
+            _e["parents"]  = [c for c in (_e.get("parents")  or []) if c["key"] not in _drop]
+    print("剔除自定义未收录(DC切剩)物品:", len(_drop), sorted(_drop))
+
     # ---- 同名分列：DC 改版与标准版同名时加后缀 ----
     from collections import defaultdict as _dd
     _byname = _dd(list)
