@@ -606,7 +606,7 @@
     var idx=relicPoolCard._idx||(relicPoolCard._idx=relicIndex());
     var r=idx[relicFromPoolKey(raw)];
     if(!r) return "";
-    var chips=(r.tags||[]).filter(function(t){return t!=="被动";}).slice(0,3).map(function(t){
+    var chips=(r.tags||[]).filter(function(t){return t!=="被动" && t!=="纪念品";}).slice(0,3).map(function(t){
       return '<span class="rtag'+(t==="已禁用"?" rtag-disabled":"")+'">'+esc(t)+'</span>';
     }).join("");
     return '<article class="relic relic--compact" data-relic="'+esc(r.k)+'" style="--accent:'+relicAccent(r.cost)+'">'+
