@@ -730,3 +730,5 @@ body.modal-open{overflow:hidden}
 .hm-panel{padding-top:4px}
 .item-card--icononly .ic-fig{aspect-ratio:1/1}
 .item-card--icononly{padding:3px}
+/* 装备图鉴：图标垂直排列（每类目内自上而下填列，多列） */
+#itemGrid .item-grid.item-grid--dense{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(8,auto);grid-auto-columns:56px;justify-content:start;align-content:start;gap:6px}
