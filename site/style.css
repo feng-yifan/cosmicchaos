@@ -649,3 +649,13 @@ body.modal-open{overflow:hidden}
 .trap-note{border:1px solid var(--line-2);border-left:3px solid #ffcf6b;background:rgba(255,207,107,.05);border-radius:10px;padding:14px 18px;margin:8px 0 4px;line-height:1.7;color:#d7dbe8;}
 .trap-note code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:12.5px;color:#ffcf9a;}
 .trap-note .muted{color:#9aa0b5;font-size:12.5px;margin-top:6px;}
+
+/* P0 修复新增：硬绑定/存疑提示、无尽档标识、纪念品卡片硬绑定行与来源备注 */
+.relic .warn-badge{position:absolute;top:10px;left:10px;font-size:10px;color:#ffd9a8;background:rgba(255,154,61,.16);border:1px solid rgba(255,154,61,.5);padding:1px 7px;border-radius:6px;white-space:nowrap}
+.warn-bind{color:#ffc46b;font-weight:700;white-space:normal}
+.modal-related .warn-bind{display:inline-block;margin-top:4px;font-size:12px;background:rgba(255,154,61,.12);border:1px solid rgba(255,154,61,.45);border-radius:8px;padding:3px 9px}
+.hm-relic-hard{margin-top:4px;font-size:12px;color:#ffd9a8}
+.hm-relic-hard b{color:#fff}
+.hm-relic-note{margin:10px 0 0;padding-top:9px;border-top:1px dotted rgba(255,255,255,.14);font-size:12px;color:#c9bede;line-height:1.65;font-style:italic}
+.rung--infinite{border-left-style:dashed}
+.rung--infinite .tier b{color:#ff8fbe}

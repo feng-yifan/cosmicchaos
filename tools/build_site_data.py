@@ -302,12 +302,18 @@ def main():
         bind_zh = hero_zh(bind)
         # 归属：优先 RelicHero，否则用专属英雄（bindHeroZh）
         hero = hero_zh(r["hero"]) if r.get("hero") else bind_zh
+        # 硬绑定（RelicHero 真实字段，仅 6 件）与描述推断分开存储：
+        #   relicHero = RelicHero 的原始 hero key（如 earthshaker），空串表示非硬绑定；
+        #   hardHero  = 对应中文显示名（如 撼地者）。
+        _relic_hero = r.get("hero") or ""
         data.append({
             "k": k, "en": name_en, "zh": name_zh, "cost": r["cost"],
             "tags": real_types(r), "desc": desc, "params": params,
             "active": bool(r.get("active")), "activatable": bool(r.get("activatable")), "neutralDrop": True,
             "icon": "assets/relics/" + k + ".png", "disabled": r["disabled"],
             "hero": hero,
+            "relicHero": _relic_hero,
+            "hardHero": hero_zh(_relic_hero) if _relic_hero else "",
             "bindHero": bind, "bindHeroZh": bind_zh,
             "restrict": r.get("restrict") or "",
         })

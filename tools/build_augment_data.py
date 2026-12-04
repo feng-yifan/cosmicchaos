@@ -65,6 +65,11 @@ ELDRITCH_STAT_LABELS = {
     "all_stats": "全属性",
 }
 
+# Splashy（浅溅/水花）三维互换类事件NPC强化：属性 key -> 中文名。
+# 该类的本地化描述里，图标与中文文字偶有错配（例如 str_int 的 intelligence 图标写成"敏捷"），
+# 因此以源字段 SplashyAttributeGain / SplashyAttributeLoss 为准重建描述，不采信本地化文字。
+SPLASHY_ATTR_CN = {"str": "力量", "agi": "敏捷", "int": "智力"}
+
 
 # ---------------------------------------------------------------------------
 # KeyValues 解析器（保留键的原始顺序与重复键）
@@ -671,6 +676,14 @@ def build():
                 continue
             values[field.lower()] = parse_values(vstr)
         desc = subst_desc(raw_desc, values)
+        # Splashy 三维互换类：本地化图标/文字可能错配（如 str_int 的 int 写成"敏捷"），
+        # 以源字段为准重建描述（+{量} {增益属性} -{量} {损失属性}）。
+        _gain = body.get("SplashyAttributeGain")
+        _loss = body.get("SplashyAttributeLoss")
+        if _gain and _loss and _gain in SPLASHY_ATTR_CN and _loss in SPLASHY_ATTR_CN:
+            _amt = (values.get("attribute_amount") or [None])[0]
+            if _amt is not None:
+                desc = "+%s %s -%s %s" % (_amt, SPLASHY_ATTR_CN[_gain], _amt, SPLASHY_ATTR_CN[_loss])
         event_npcs.append(
             {
                 "key": block_name,

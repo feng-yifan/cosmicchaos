@@ -222,6 +222,8 @@ def load_datafeed():
                 aid = (ab.get("name") or "").strip()
                 if not aid:
                     continue
+                entry = out.setdefault(aid, {"params": [], "innate": False, "render": {}})
+                entry.setdefault("render", {})
                 params = []
                 for sv in ab.get("special_values") or []:
                     vals = sv.get("values_float")
@@ -230,6 +232,11 @@ def load_datafeed():
                     vstr = "/".join(fmt_num(x) for x in vals)
                     if not vstr:
                         continue
+                    # 描述字符替换用的全量数值：无论该 special_value 有没有显示标签，
+                    # 都按 name（小写）登记，供 render_html 代入 %token%。
+                    _nm = (sv.get("name") or "").strip()
+                    if _nm:
+                        entry["render"][_nm.lower()] = vstr
                     if sv.get("is_percentage"):
                         vstr += "%"
                     label = clean_heading(sv.get("heading_loc") or "")
@@ -238,7 +245,6 @@ def load_datafeed():
                     if not label:
                         continue
                     params.append({"k": (sv.get("name") or "").strip(), "l": label, "v": vstr})
-                entry = out.setdefault(aid, {"params": [], "innate": False})
                 if params and not entry["params"]:
                     entry["params"] = params
                 if ab.get("ability_is_innate"):
@@ -374,16 +380,27 @@ def build_params(vals, display, zh_gm, zh_ab):
 
 
 def render_html(desc, vals):
-    """描述渲染：%var% 代入（未知 → ?），%% → %，保留 dcchg 高亮，清掉其它 HTML 标签。"""
+    """描述渲染：%var% 代入，%% → %，保留 dcchg 高亮，清掉其它 HTML 标签。
+
+    未知 token 不再写 "?"（会留下"附近?范围内"这类残句），改为明确的"（数值缺失）"标注；
+    正常情况下 vals 已由自定义 AbilityValues 与官方 datafeed 数值合并，不会再缺失。
+    """
     if not desc:
         return ""
+
+    def lookup(key):
+        v = vals.get(key)
+        if v is None:
+            v = vals.get(key.lower())
+        return v
+
     s = desc.replace("\\n", " ").replace("\\r", " ").replace("\n", " ")
     s = s.replace("<br>", " ").replace("<br/>", " ").replace("<br />", " ")
     s = (s.replace("<span class='DarkCarnivalChange'>", "\x01")
           .replace('<span class="DarkCarnivalChange">', "\x01")
           .replace("</span>", "\x02"))
     s = re.sub(r"%([A-Za-z0-9_]+)%",
-               lambda m: (fmt_val(vals.get(m.group(1))) if vals.get(m.group(1)) is not None else "?"), s)
+               lambda m: (fmt_val(lookup(m.group(1))) if lookup(m.group(1)) is not None else "（数值缺失）"), s)
     s = s.replace("%%", "%")
     s = re.sub(r"<[^>]+>", "", s)
     s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -473,6 +490,7 @@ def main():
     df = load_datafeed()
     base_ability_values = {k: v["params"] for k, v in df.items()}
     base_innate = {k: v["innate"] for k, v in df.items()}
+    base_render = {k: v.get("render", {}) for k, v in df.items()}
 
     def ability_info(name):
         """返回 (vals, tex, found)：优先 custom 块，其次 override 块；两者都取以补全数值。"""
@@ -542,7 +560,13 @@ def main():
                 desc_src = TRANS[display]
             else:
                 desc_src = den or ""
-            html = render_html(desc_src, vals)
+            # 描述字符替换的数值：自定义 AbilityValues 为主，官方 datafeed 数值回填缺失 token
+            # （与 :523-529 的 params 回填同源；key 统一小写以便大小写不敏感匹配）。
+            render_vals = {k.lower(): v for k, v in vals.items()}
+            _extra = base_render.get(display) or base_render.get(norm_ability_id(display)) or {}
+            for _k, _v in _extra.items():
+                render_vals.setdefault(_k.lower(), _v)
+            html = render_html(desc_src, render_vals)
             # 背景(lore)：取本地化 dota_tooltip_ability_<id>_lore 中文，缺失则留空
             lore_raw = zh_gm.get(base_tok + "_lore") or zh_ab.get(base_tok + "_lore")
             lore = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", (lore_raw or "").replace("\\n", " "))).strip()

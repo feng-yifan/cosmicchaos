@@ -303,7 +303,7 @@ def main():
             "recipe": rec, "disassemble": disassemble, "excludeCraftable": exclude_craft,
             "charges": charges or "", "desc": desc_of(k),
             "icon": "assets/items/" + safe(k) + ".png",
-            "upgrade": "可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。",
+            "upgrade": ("可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。" if _in_roster else ""),
             "source": (" · ".join(_srcs) if _srcs else ("未验证" if _unverified else "—")),
             "sources": _srcs, "heroPool": _heroes_here, "inRoster": _in_roster, "unverified": _unverified,
         })

@@ -44,7 +44,7 @@
       <div class="stats">
         <div class="stat"><b>29</b><span>可选英雄</span></div>
         <div class="stat"><b>178</b><span>纪念品</span></div>
-        <div class="stat"><b>6</b><span>难度阶梯</span></div>
+        <div class="stat"><b>5+∞</b><span>难度阶梯（5 档 + 无尽）</span></div>
         <div class="stat"><b>7</b><span>自动机首领</span></div>
         <div class="stat"><b>4</b><span>人合作</span></div>
       </div>
@@ -121,7 +121,7 @@
         <ul class="ticks">
           <li><b>齿轮（Cogs）</b>：解锁英雄、提升升级点上限</li>
           <li>赛前永久「祝福」升级</li>
-          <li>6 档逐级解锁的难度</li>
+          <li>5 档逐级解锁 + Insanity 无尽的难度</li>
           <li>生命可在战斗关买入，杂耍关死亡不计</li>
         </ul>
       </article>
@@ -345,9 +345,8 @@
 
     <h3 class="sub-h" data-reveal>⚠️ 陷阱房（无独立遭遇 · 是否使用存疑）</h3>
     <div class="trap-note" data-reveal>
-      <p><b>结论（对抗复核）：本模式没有"独立的陷阱房遭遇"。</b>遭遇表 44+ 项全是 <code>arena_*</code> 战斗场地 + 小游戏 + 首领，回合结构为「各阶段 3 战斗 + 终章、Sideshow、GrandFinale、Encore」，均无陷阱房回合；地图 prefab 无陷阱房 prefab。</p>
-      <p>插件里的 <code>scripts/vscripts/traps/*.lua</code>（火焰/尖刺/摆锤/箭矢/喷毒）多数用 <b>DarkCarnival</b> 命名空间，另有 <code>maps/fire_traps.vpk</code>（火焰机关图）存在但<b>未被任何遭遇/竞技场引用</b>；引擎侧 <code>CDOTA_Modifier_AghsFort_TrapRoom_*</code> 属天地迷宫遗留。<b>整体判定：可能未使用（存疑），不能确认为正式机制，也不宜断言"全是残留"。</b></p>
-      <p class="muted">（早前据残留脚本写成"陷阱房机制"、后又断言"全是天地迷宫残留"，均为过度推断，现按证据降为存疑。）</p>
+      <p><b>结论（对抗复核）：本模式没有"独立的陷阱房遭遇"。</b>回合表共 15 项、遭遇表 <code>trap</code> 出现 0 次，全是 <code>arena_*</code> 战斗场地 + 小游戏 + 首领，回合结构为「各阶段 3 战斗 + 终章、Sideshow、GrandFinale、Encore」，均无陷阱房回合。</p>
+      <p>插件里的 <code>scripts/vscripts/traps/*.lua</code>（火焰/尖刺/摆锤/箭矢/喷毒）多数用 <b>DarkCarnival</b> 命名空间，另有 <code>maps/fire_traps.vpk</code>（火焰机关图）存在但<b>未被任何遭遇/竞技场引用</b>；引擎侧存在 <code>CDOTA_Modifier_AghsFort_TrapRoom_*</code> 等 AghsFort 命名类，未在本模式引用（存疑），不把前缀当作残留的唯一判据。<b>整体判定：可能未使用（存疑），不能确认为正式机制，也不宜断言"全是残留"。</b></p>
     </div>
 
     <h3 class="sub-h" data-reveal>🎟️ 欢乐屋事件 NPC</h3>
@@ -362,8 +361,8 @@
   <section class="section" id="meta">
     <div class="section-head" data-reveal>
       <span class="kicker">07 · 成长与难度</span>
-      <h2>齿轮、祝福与六档难度</h2>
-      <p class="section-sub">局外靠「齿轮」稳定变强，难度逐档解锁，最高档会不断自我加压。</p>
+      <h2>齿轮、祝福与难度阶梯（5 档可选 + Insanity 无尽）</h2>
+      <p class="section-sub">局外靠「齿轮」稳定变强，5 档难度逐级解锁；Insanity 为无尽模式，最高档会不断自我加压。</p>
     </div>
 
     <div class="two-col" data-reveal>
@@ -382,7 +381,7 @@
         <ul class="ticks">
           <li>集齐所有纪念品</li>
           <li>解锁全部英雄</li>
-          <li>逐档击败木偶王（6 档）</li>
+          <li>打通 5 档固定难度并挑战 Insanity 无尽</li>
           <li>不买命通关、单局百万伤害</li>
           <li>全房间三星通关</li>
         </ul>
@@ -393,7 +392,8 @@
     <div class="ladder" data-reveal id="ladder"></div>
     <div class="callout" data-reveal>
       <span class="callout-icon">🔓</span>
-      <p>在任意难度击败木偶王即可解锁下一档；<b>5 级难度通关可拿满奖励</b>。难度越高，敌人越强，并会出现「邪异（Eldritch）」强化敌人。</p>
+      <p>在任意固定难度击败木偶王即可解锁下一档；<b>5 档难度通关可拿满奖励</b>。难度越高，敌人越强，并会出现「邪异（Eldritch）」强化敌人。<br>
+      <b>解锁依赖服务端账号进度（GC）</b>：官方匹配会校验难度是否已解锁，本地控制台无法解锁官方匹配；Insanity 的解锁条件文件未写明（存疑）。</p>
     </div>
   </section>
 

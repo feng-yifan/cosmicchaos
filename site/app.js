@@ -26,11 +26,11 @@
 
   var LADDER = [
     {tier:"Clown", cn:"小丑", color:"#3ee0cf", mod:"入门档，欢迎来到迷乱奇境！"},
-    {tier:"Joker", cn:"鬼牌", color:"#66d0ff", mod:"关卡结束后冷却不再刷新、神龛不回满血；敌人更强，邪异敌人更常见。"},
-    {tier:"Jester", cn:"弄臣", color:"#a768ff", mod:"开始出现负面邪异强化；敌人更强，邪异敌人更常见。"},
-    {tier:"Harlequin", cn:"丑角", color:"#ff7ab6", mod:"木偶王更强；敌人极强，邪异敌人极常见。"},
+    {tier:"Joker", cn:"王牌小丑", color:"#66d0ff", mod:"关卡结束后冷却不再刷新、神龛不回满血；敌人更强，邪异敌人更常见。"},
+    {tier:"Jester", cn:"宫廷小丑", color:"#a768ff", mod:"开始出现负面邪异强化；敌人更强，邪异敌人更常见。"},
+    {tier:"Harlequin", cn:"花衣小丑", color:"#ff7ab6", mod:"木偶王更强；敌人极强，邪异敌人极常见。"},
     {tier:"Puppet King", cn:"木偶王", color:"#ff9a3d", mod:"邪异敌人出现频率翻倍；敌人异常强大。"},
-    {tier:"Insanity", cn:"疯狂", color:"#ff3d8b", mod:"每次胜利后难度无限递增，敌人强到无法理解。"}
+    {tier:"Insanity", cn:"疯魔", color:"#ff3d8b", infinite:true, mod:"每次胜利后难度无限递增，敌人强到无法理解。"}
   ];
 
   var EVENT_NPCS = [
@@ -42,7 +42,9 @@
     ["拉比克 Rubick","出售阿哈利姆神杖 / 卷轴。"],
     ["波戈 Pogo","卷轴商：随机强化 / 强化升级工具。"],
     ["回收商 Recycleseus","卖废品 / 回收装备。"],
-    ["克伦皮 Crumpy","纪念品商：稀有/传奇纪念品强化、随机纪念品、以物换物。"],
+    ["克伦皮 Crumpy（纪念品商）","纪念品商（crumpy_souvenir）：稀有/传奇纪念品强化、随机纪念品、以物换物。"],
+    ["克伦皮 Crumpy（门奖）","通关门奖（door_prize）：免费选择一件纪念品（Choose your free souvenir）。"],
+    ["纪念品商（Souvenir Dealer）","纪念品商单位（souvenir_dealer）：显示名疑与 Crumpy 同源，具体功能待核实（存疑）。"],
     ["希夫提 Shifty","强化铁匠：寄存物品，取回附带强化。"],
     ["史密提 Smitty","强化调音师：统一改为作用于同一技能/纪念品。"],
     ["复制哥 Ditto","复制已有的某个强化。"],
@@ -65,11 +67,13 @@
 
   /* ---------- 工具 ---------- */
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  /* 是否为本模式 29 名可选英雄（隐藏 slark 不计入） */
+  function isSelectableHero(hk){ return !!hk && HEROES.some(function(h){return h[2]===hk;}); }
 
   function augKind(a){return a.kind||(a.pct?"pct_reduce":"flat");}
   function augSuffix(a){var k=augKind(a); if(k==="pct_reduce")return "（百分比降低）"; if(k==="pct")return "（百分比）"; return "（数值）";}
   function augLabel(a){var l=(a.label||a.field||a.name||"强化"); return l+augSuffix(a);}
-  function augVal(a,j){var v=(a.v||[])[j]; if(v==null||v===""){return "—";} var k=augKind(a); if(k==="pct_reduce"){ if(v===0||v==="0")return "0"; return "-"+v+"%"; } if(k==="pct"){ if(v===0||v==="0")return "0"; return v+"%"; } return String(v);}
+  function augVal(a,j){var v=(a.v||[])[j]; if(v==null||v===""){return "—";} var k=augKind(a); if(k==="pct_reduce"){ var n=Number(v); if(!isFinite(n)||n===0)return "0"; return (n<0?String(n):"-"+n)+"%"; } if(k==="pct"){ if(v===0||v==="0")return "0"; return v+"%"; } return String(v);}
   function augValJoin(a){var v=a.v||[]; return v.map(function(x,i){return augVal(a,i);}).join(" / ");}
 
   /* ---------- 强化卡（一条强化=一张卡，卡内多行效果） ---------- */
@@ -137,10 +141,20 @@
   /* ---------- 渲染难度 ---------- */
   function renderLadder(){
     var wrap=document.getElementById("ladder"); if(!wrap) return;
-    wrap.innerHTML=LADDER.map(function(r,i){
-      return '<div class="rung" style="--accent:'+r.color+'">'+
-        '<div class="tier"><b>'+(i+1)+' · '+esc(r.cn)+'</b><span>'+esc(r.tier)+'</span></div>'+
-        '<p class="mod">'+esc(r.mod)+'</p></div>';
+    var n=0; /* 固定可选档序号：仅 5 档递增，Insanity 不计入固定档 */
+    wrap.innerHTML=LADDER.map(function(r){
+      var badge;
+      if(r.infinite){
+        /* Insanity 是无尽模式，不当作固定第 6 档；显示「疯魔：N 级 / 无尽」 */
+        badge='<b>∞ · '+esc(r.cn)+'</b><span>'+esc(r.tier)+'</span>';
+      }else{
+        n++;
+        badge='<b>'+n+' · '+esc(r.cn)+'</b><span>'+esc(r.tier)+'</span>';
+      }
+      var cls='rung'+(r.infinite?' rung--infinite':'');
+      return '<div class="'+cls+'" style="--accent:'+r.color+'">'+
+        '<div class="tier">'+badge+'</div>'+
+        '<p class="mod">'+(r.infinite?'<b>疯魔：N 级 / 无尽</b> · ':'')+esc(r.mod)+'</p></div>';
     }).join("");
   }
 
@@ -395,9 +409,13 @@
     if(count) count.textContent="显示 "+list.length+" / "+data.length+" 件纪念品";
     if(empty) empty.hidden=list.length>0;
     grid.innerHTML=list.map(function(r){
-      var chips=(r.tags||[]).slice(0,3).map(function(t){return '<span class="rtag">'+esc(t)+'</span>';}).join("");
+      var chips=(r.tags||[]).slice(0,3).map(function(t){
+        if(t==="英雄限定" && r.hardHero) return '<span class="rtag">英雄限定：'+esc(r.hardHero)+'</span>';
+        return '<span class="rtag">'+esc(t)+'</span>';
+      }).join("");
       return '<article class="relic" data-key="'+esc(r.k)+'" style="--accent:'+relicAccent(r.cost)+'">'+
         (r.disabled?'<span class="disabled-badge">已禁用</span>':'')+
+        (r.relicHero&&!isSelectableHero(r.relicHero)?'<span class="warn-badge" title="绑定英雄（'+(r.hardHero||r.relicHero)+'）不在本模式可选名单，存疑/可能残留">⚠ 绑定不可选英雄</span>':'')+
         '<div class="relic-head">'+
           '<div class="relic-ico-wrap"><img class="relic-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
           '<div class="relic-titlewrap"><h4>'+esc(r.zh)+(r.en?'<small>'+esc(r.en)+'</small>':'')+'</h4>'+
@@ -460,8 +478,16 @@
       augHtml='<p class="modal-empty">无强化条目</p>';
     }
     var augSec='<div class="modal-sec"><div class="modal-sec-title">升级（纪念品强化 1–4 级）</div>'+augHtml+'<p class="aug-note">※ 四个数值依次为强化 1/2/3/4 级；0 表示该级不生效；「百分比」按比例增减、「百分比降低」为按比例降低。</p></div>';
-    var src='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池 获得（非购买、非中立怪掉落）</p>'+
-      (r.bindHero?'<p class="modal-related">相关（推断）：据描述可能强化：<b>'+esc(r.bindHeroZh||r.hero||r.bindHero)+'</b>（非游戏硬绑定）</p>':'')+'</div>';
+    var bindParts='';
+    if(r.relicHero){
+      /* 硬绑定：来自真实字段 RelicHero，不是描述推断 */
+      bindParts+='<p class="modal-related">英雄绑定（RelicHero）：<b>'+esc(r.hardHero||r.hero||r.relicHero)+'</b>';
+      if(!isSelectableHero(r.relicHero)) bindParts+=' <span class="warn-bind">⚠ 绑定到本模式不可选英雄，存疑（可能为旧框架残留）</span>';
+      bindParts+='</p>';
+    }else if(r.bindHero){
+      bindParts+='<p class="modal-related">相关（推断，据描述，非游戏硬绑定）：<b>'+esc(r.bindHeroZh||r.hero||r.bindHero)+'</b></p>';
+    }
+    var src='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池 获得（非购买、非中立怪掉落）</p>'+bindParts+'</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="relicClose" aria-label="关闭">✕</button>'+
       head+effect+base+augSec+src+'</div>';
@@ -783,7 +809,7 @@
     } else if(it.charges){
       upParts.push('<p class="up-line"><b>充能：</b>初始充能 '+esc(it.charges)+'</p>');
     }
-    var upgrade='<div class="modal-sec"><div class="modal-sec-title">升级</div>'+(upParts.length?upParts.join(""):'<p class="modal-empty">无</p>')+'</div>';
+    var upgrade='<div class="modal-sec"><div class="modal-sec-title">升级</div>'+(upParts.length?upParts.join(""):('<p class="modal-empty">'+(it.inRoster===false?'无等级成长（未在物品强化名册内）':'无')+'</p>'))+'</div>';
     var source='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">'+esc(it.source||"无")+'</p></div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="itemClose" aria-label="关闭">✕</button>'+
@@ -918,73 +944,85 @@
     var d=heroMeta(key);
     var abs=(d.abilities||[]).map(function(a){return buildAbilityCard(a,{hero:true,heroKey:key});}).join("");
     var note=(d.abilities&&d.abilities.length)?"":'<p class="hm-note">该英雄在本模式沿用基础技能，暂无专属改动记录。</p>';
-    /* 专属纪念品：优先按 RELIC_DATA.bindHero 匹配；无 bindHero 时回退 hero 中文名 */
+    /* 纪念品分组：硬绑定（RelicHero 真实字段）与描述推断分开，避免把硬事实降级成推断 */
     var RD=window.RELIC_DATA||[];
-    var heroRelics=RD.filter(function(r){
-      if(r.bindHero) return r.bindHero===key;
-      return r.hero===d.zh;
-    });
+    var hardRelics=RD.filter(function(r){ return r.relicHero && r.relicHero===key; });
+    var inferredRelics=RD.filter(function(r){ return !r.relicHero && r.bindHero===key; });
+    var unavailHard=RD.filter(function(r){ return r.relicHero && !isSelectableHero(r.relicHero); });
     var souv=(window.AUGMENT_DATA&&window.AUGMENT_DATA.souvenirs)||{};
     var abilNames=(d.abilities||[]).map(function(a){return a.n;}).filter(function(n){return !!n;});
-    var rel='<div class="hm-relics"><div class="rp-title">相关纪念品（据技能描述推断，非游戏硬绑定）</div>'+
-      (heroRelics.length
-        ? heroRelics.map(function(r){
-            /* 标签 chips + 限定 */
-            var tagBits=(r.tags||[]).map(function(t){return '<span class="chip">'+esc(t)+'</span>';});
-            if(r.restrict==="Melee") tagBits.push('<span class="hm-relic-limit">近战限定</span>');
-            else if(r.restrict==="Ranged") tagBits.push('<span class="hm-relic-limit">远程限定</span>');
-            var tagsHtml=tagBits.length?'<div class="hm-relic-tags">'+tagBits.join("")+'</div>':'';
-            /* 强化的英雄技能：本英雄技能名出现在 r.desc 中 */
-            var hitSkills=(r.desc&&abilNames.length)?abilNames.filter(function(n){return r.desc.indexOf(n)>=0;}):[];
-            var skillHtml=hitSkills.length?'<div class="hm-relic-skill">强化技能：'+hitSkills.map(function(n){return '<b>'+esc(n)+'</b>';}).join("、")+'</div>':'';
-            /* 基础数值：r.params（label：v） */
-            var paramsHtml='';
-            if(r.params&&r.params.length){
-              paramsHtml='<div class="hm-relic-params"><div class="rp-title">基础数值</div>'+
-                r.params.map(function(p){
-                  return '<div class="hm-relic-uprow"><span class="hm-relic-upk">'+esc(p.l||p.k||"数值")+'</span>'+
-                    '<span class="hm-relic-upv">'+esc(p.v)+'</span></div>';
-                }).join("")+'</div>';
-            }
-            /* 升级信息：按卡分组展示（AUGMENT_DATA.souvenirs[r.k].cards，纪念品强化 1-4 级） */
-            var sv=souv[r.k], upHtml;
-            if(sv&&sv.cards&&sv.cards.length){
-              upHtml='<div class="hm-relic-up"><div class="rp-title">升级信息（纪念品强化 1-4 级）</div>'+
-                sv.cards.map(function(c){
-                  var pool=c.pool?'<span class="aug-pool">'+esc(c.pool)+'</span>':'';
-                  var rows=(c.effects||[]).map(function(e){
-                    return '<div class="hm-relic-uprow"><span class="hm-relic-upk">'+esc(augLabel(e))+'</span>'+
-                      '<span class="hm-relic-upv">'+esc(augValJoin(e))+'</span></div>';
-                  }).join("");
-                  return '<div class="hm-relic-cardgroup"><div class="hm-relic-cardtitle">'+esc(c.name||c.key||"强化")+pool+'</div>'+rows+'</div>';
-                }).join("")+'</div>';
-            }else if(sv&&sv.augments&&sv.augments.length){
-              upHtml='<div class="hm-relic-up"><div class="rp-title">升级信息（纪念品强化 1-4 级）</div>'+
-                sv.augments.map(function(a){
-                  return '<div class="hm-relic-uprow"><span class="hm-relic-upk">'+esc(augLabel(a))+'</span>'+
-                    '<span class="hm-relic-upv">'+esc(augValJoin(a))+'</span></div>';
-                }).join("")+'</div>';
-            }else{
-              upHtml='<p class="hm-relic-up-empty">该纪念品无强化（升级）条目</p>';
-            }
-            /* 来源与主动使用标记 */
-            var metaBits=['中立掉落'];
-            if(r.activatable) metaBits.push('可主动使用');
-            var metaHtml='<div class="hm-relic-meta">'+esc(metaBits.join(" · "))+'</div>';
-            return '<div class="hm-relic">'+
-              '<img class="hm-relic-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
-              '<div class="hm-relic-body">'+
-                '<div class="hm-relic-top"><b>'+esc(r.zh)+'</b>'+
-                  (r.en?'<span class="hm-relic-en">'+esc(r.en)+'</span>':'')+
-                  (r.cost?'<span class="hm-relic-cost">¥'+esc(r.cost)+'</span>':'')+'</div>'+
-                tagsHtml+skillHtml+
-                (r.desc?'<p class="hm-relic-desc">'+esc(r.desc)+'</p>':'')+
-                paramsHtml+upHtml+metaHtml+
-              '</div>'+
-            '</div>';
-          }).join("")
-        : '<p class="hm-relic-empty">该英雄暂无专属纪念品</p>')+
+    function oneRelic(r){
+      var tagBits=(r.tags||[]).map(function(t){return '<span class="chip">'+esc(t)+'</span>';});
+      if(r.restrict==="Melee") tagBits.push('<span class="hm-relic-limit">近战限定</span>');
+      else if(r.restrict==="Ranged") tagBits.push('<span class="hm-relic-limit">远程限定</span>');
+      var tagsHtml=tagBits.length?'<div class="hm-relic-tags">'+tagBits.join("")+'</div>':'';
+      /* 硬绑定英雄（来自真实字段 RelicHero）：显示"英雄限定：<英雄名>"，不标推断 */
+      var hardHtml='';
+      if(r.relicHero){
+        hardHtml='<div class="hm-relic-hard">英雄限定（RelicHero）：<b>'+esc(r.hardHero||r.hero||r.relicHero)+'</b>';
+        if(!isSelectableHero(r.relicHero)) hardHtml+=' <span class="warn-bind">⚠ 绑定到本模式不可选英雄，存疑（可能为旧框架残留）</span>';
+        hardHtml+='</div>';
+      }
+      /* 强化的英雄技能：本英雄技能名出现在 r.desc 中 */
+      var hitSkills=(r.desc&&abilNames.length)?abilNames.filter(function(n){return r.desc.indexOf(n)>=0;}):[];
+      var skillHtml=hitSkills.length?'<div class="hm-relic-skill">强化技能：'+hitSkills.map(function(n){return '<b>'+esc(n)+'</b>';}).join("、")+'</div>':'';
+      /* 基础数值：r.params（label：v） */
+      var paramsHtml='';
+      if(r.params&&r.params.length){
+        paramsHtml='<div class="hm-relic-params"><div class="rp-title">基础数值</div>'+
+          r.params.map(function(p){
+            return '<div class="hm-relic-uprow"><span class="hm-relic-upk">'+esc(p.l||p.k||"数值")+'</span>'+
+              '<span class="hm-relic-upv">'+esc(p.v)+'</span></div>';
+          }).join("")+'</div>';
+      }
+      /* 升级信息：按卡分组展示（AUGMENT_DATA.souvenirs[r.k].cards，纪念品强化 1-4 级） */
+      var sv=souv[r.k], upHtml;
+      if(sv&&sv.cards&&sv.cards.length){
+        upHtml='<div class="hm-relic-up"><div class="rp-title">升级信息（纪念品强化 1-4 级）</div>'+
+          sv.cards.map(function(c){
+            var pool=c.pool?'<span class="aug-pool">'+esc(c.pool)+'</span>':'';
+            var rows=(c.effects||[]).map(function(e){
+              return '<div class="hm-relic-uprow"><span class="hm-relic-upk">'+esc(augLabel(e))+'</span>'+
+                '<span class="hm-relic-upv">'+esc(augValJoin(e))+'</span></div>';
+            }).join("");
+            return '<div class="hm-relic-cardgroup"><div class="hm-relic-cardtitle">'+esc(c.name||c.key||"强化")+pool+'</div>'+rows+'</div>';
+          }).join("")+'</div>';
+      }else if(sv&&sv.augments&&sv.augments.length){
+        upHtml='<div class="hm-relic-up"><div class="rp-title">升级信息（纪念品强化 1-4 级）</div>'+
+          sv.augments.map(function(a){
+            return '<div class="hm-relic-uprow"><span class="hm-relic-upk">'+esc(augLabel(a))+'</span>'+
+              '<span class="hm-relic-upv">'+esc(augValJoin(a))+'</span></div>';
+          }).join("")+'</div>';
+      }else{
+        upHtml='<p class="hm-relic-up-empty">该纪念品无强化（升级）条目</p>';
+      }
+      /* 来源（与纪念品详情弹窗 openRelic 一致，非中立怪掉落）与主动使用标记 */
+      var metaBits=['来源：门奖 / Crumpy / 限时特惠 / 英雄纪念品池'];
+      if(r.activatable) metaBits.push('可主动使用');
+      var metaHtml='<div class="hm-relic-meta">'+esc(metaBits.join(" · "))+'</div>';
+      return '<div class="hm-relic">'+
+        '<img class="hm-relic-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
+        '<div class="hm-relic-body">'+
+          '<div class="hm-relic-top"><b>'+esc(r.zh)+'</b>'+
+            (r.en?'<span class="hm-relic-en">'+esc(r.en)+'</span>':'')+
+            (r.cost?'<span class="hm-relic-cost">¥'+esc(r.cost)+'</span>':'')+'</div>'+
+          tagsHtml+hardHtml+skillHtml+
+          (r.desc?'<p class="hm-relic-desc">'+esc(r.desc)+'</p>':'')+
+          paramsHtml+upHtml+metaHtml+
+        '</div>'+
       '</div>';
+    }
+    var rel='<div class="hm-relics">';
+    if(hardRelics.length){
+      rel+='<div class="rp-title">英雄限定纪念品（RelicHero 硬绑定）</div>'+hardRelics.map(oneRelic).join("");
+    }
+    rel+='<div class="rp-title">相关纪念品（【推断】，据技能描述，非游戏硬绑定）</div>'+
+      (inferredRelics.length?inferredRelics.map(oneRelic).join(""):'<p class="hm-relic-empty">该英雄暂无（推断）相关纪念品</p>');
+    if(unavailHard.length){
+      rel+='<p class="hm-relic-note">注：'+unavailHard.map(function(r){return esc(r.zh)+'（RelicHero：'+esc(r.hardHero||r.relicHero)+'）';}).join("、")+
+        ' 绑定到本模式不可选英雄，未在此列出，存疑/可能残留（可在纪念品图鉴查看）。</p>';
+    }
+    rel+='</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="hmClose" aria-label="关闭">✕</button>'+
       '<div class="hm-head"><div class="hm-portraitwrap"><img class="hm-portrait" src="'+d.portrait+'" alt="" onerror="this.remove()"></div>'+
@@ -1050,16 +1088,18 @@
     html+='<div class="planner-head"><h3 class="planner-hero">'+esc(zh)+'</h3>'+
       '<div class="muted" style="font-size:13px">以下依据游戏数据与技能描述整理，仅供参考。</div></div>';
 
-    /* b. 专属纪念品：优先按 bindHero 判定；无 bindHero 字段/值为空时回退 r.hero===中文名 */
-    var dedicated=RD.filter(function(r){
-      if(r.bindHero) return r.bindHero===key;
-      return r.hero && r.hero===zh;
-    });
-    html+='<div class="planner-group"><h4 class="planner-group-title">相关纪念品（据技能描述推断）</h4>';
-    if(dedicated.length){
-      html+='<div class="planner-relic-list">'+dedicated.map(plannerRelicCard).join("")+'</div>';
+    /* b. 纪念品：硬绑定（RelicHero 真实字段）与描述推断分开，避免把硬事实当推断 */
+    var hardDedicated=RD.filter(function(r){ return r.relicHero && r.relicHero===key; });
+    var inferredDedicated=RD.filter(function(r){ return !r.relicHero && r.bindHero===key; });
+    if(hardDedicated.length){
+      html+='<div class="planner-group"><h4 class="planner-group-title">英雄限定纪念品（RelicHero 硬绑定）</h4>'+
+        '<div class="planner-relic-list">'+hardDedicated.map(plannerRelicCard).join("")+'</div></div>';
+    }
+    html+='<div class="planner-group"><h4 class="planner-group-title">相关纪念品（【推断】，据技能描述，非游戏硬绑定）</h4>';
+    if(inferredDedicated.length){
+      html+='<div class="planner-relic-list">'+inferredDedicated.map(plannerRelicCard).join("")+'</div>';
     }else{
-      html+='<p class="muted">该英雄暂无相关纪念品。</p>';
+      html+='<p class="muted">该英雄暂无（推断）相关纪念品。</p>';
     }
     html+='</div>';
 
