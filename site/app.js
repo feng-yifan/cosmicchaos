@@ -444,11 +444,10 @@
     if(empty) empty.hidden=list.length>0;
     grid.innerHTML=list.map(function(r){
       /* 紧凑卡片：只保留真实标签（剔除「被动」与「已禁用」状态），最多 3 个 */
-      var chips=(r.tags||[]).filter(function(t){return t!=="被动" && t!=="已禁用";}).slice(0,3).map(function(t){
-        return '<span class="rtag">'+esc(t)+'</span>';
+      var chips=(r.tags||[]).filter(function(t){return t!=="被动";}).slice(0,3).map(function(t){
+        return '<span class="rtag'+(t==="已禁用"?" rtag-disabled":"")+'">'+esc(t)+'</span>';
       }).join("");
       return '<article class="relic relic--compact" data-key="'+esc(r.k)+'" style="--accent:'+relicAccent(r.cost)+'">'+
-        (r.disabled?'<span class="disabled-badge">已禁用</span>':'')+
         '<div class="relic-head">'+
           '<div class="relic-ico-wrap"><img class="relic-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
           '<div class="relic-titlewrap"><h4>'+esc(r.zh)+'</h4>'+
@@ -607,14 +606,16 @@
     var idx=relicPoolCard._idx||(relicPoolCard._idx=relicIndex());
     var r=idx[relicFromPoolKey(raw)];
     if(!r) return "";
-    var tag=(r.tags||[]).filter(function(t){return t!=="被动";})[0]||"纪念品";
-    return '<article class="item-card relic-pool-card" data-relic="'+esc(r.k)+'">'+
-      '<div class="item-head">'+
-        '<div class="item-ico-wrap"><img class="item-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
-        '<div class="item-titlewrap"><h4>'+esc(r.zh)+'</h4>'+
-          '<div class="item-badges"><span class="pool-kind-badge">'+esc(tag)+'</span></div>'+
+    var chips=(r.tags||[]).filter(function(t){return t!=="被动";}).slice(0,3).map(function(t){
+      return '<span class="rtag'+(t==="已禁用"?" rtag-disabled":"")+'">'+esc(t)+'</span>';
+    }).join("");
+    return '<article class="relic relic--compact" data-relic="'+esc(r.k)+'" style="--accent:'+relicAccent(r.cost)+'">'+
+      '<div class="relic-head">'+
+        '<div class="relic-ico-wrap"><img class="relic-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
+        '<div class="relic-titlewrap"><h4>'+esc(r.zh)+'</h4>'+
+          (chips?'<div class="relic-tags">'+chips+'</div>':'')+
         '</div>'+
-        '<span class="cost item-cost">'+(r.cost?("¥"+r.cost):"—")+'</span>'+
+        '<span class="cost" data-tier="'+esc(r.cost)+'">'+(r.cost?("¥"+r.cost):"—")+'</span>'+
       '</div></article>';
   }
 
@@ -650,8 +651,9 @@
       '<div class="hero-view-title">'+esc(p.zh)+' 的商店候选（非全部可获得）</div>'+
       itemGroupHtml("基础商店候选",(p.items||[]).length,basics,"该英雄商店基础候选池（仅代表该英雄可刷出）",true)+
       itemGroupHtml("古董候选",(p.antiques||[]).length,antiques,"该英雄古董候选池（仅代表该英雄可刷出）",true)+
-      itemGroupHtml("纪念品候选池（数据存疑）",relicKeys.length,relics,"m_Souvenirs / m_FlexSouvenirPool（去重）；非获取限定，刷新规则存疑");
-    wrap.querySelectorAll(".item-card").forEach(function(el){
+      '<div class="item-group"><div class="item-group-head"><h3>纪念品候选池（数据存疑）</h3><span class="item-group-count">'+relicKeys.length+' 件</span><span class="item-group-sub">m_Souvenirs / m_FlexSouvenirPool（去重）；非获取限定，刷新规则存疑</span></div>'+
+      (relics?'<div class="relic-grid">'+relics+'</div>':'<p class="modal-empty">暂无</p>')+'</div>';
+    wrap.querySelectorAll(".item-card, .relic").forEach(function(el){
       if(el.getAttribute("data-relic")){
         el.addEventListener("click",function(){openRelic(el.getAttribute("data-relic"));});
       }else{

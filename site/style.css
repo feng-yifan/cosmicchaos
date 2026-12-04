@@ -718,3 +718,4 @@ body.modal-open{overflow:hidden}
 .item-subgroup-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:#c8b9e2;letter-spacing:.5px;margin:0 0 10px;padding-left:9px;border-left:3px solid rgba(167,104,255,.55)}
 .item-subgroup-count{font-size:11px;font-weight:800;color:var(--gold);background:rgba(255,207,107,.12);border:1px solid rgba(255,207,107,.35);padding:0 7px;border-radius:999px}
 .item-grid--dense .item-card--dense .ic-name{font-size:10.5px}
+.rtag .rtag-disabled,.rtag-disabled{color:#ffb0b0;background:rgba(255,80,80,.14);border-color:rgba(255,80,80,.42)}
