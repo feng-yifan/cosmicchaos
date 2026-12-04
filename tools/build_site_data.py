@@ -67,6 +67,7 @@ GLOBAL_LABELS = {
 # 纪念品参数英文标签兜底中文：当逐遗物本地化 token 与 GLOBAL_LABELS 均未命中时使用。
 # 键为 AbilityValues 字段名（小写、下划线）；值用于「基础数值」的参数标签。
 FIELD_ZH = {
+        "str_heal_pct": "治疗百分比",
     "think_interval": "思考间隔",
     "cleave_starting_width": "劈砍起始宽度",
     "knockback_duration": "击退持续时间",

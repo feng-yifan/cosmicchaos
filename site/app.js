@@ -551,11 +551,9 @@
     "限时特惠（全英雄）":"limited",
     "可合成":"recipe",
     "标准商店":"std",
-    "未验证":"unverified"
   };
   function sourceBadges(it){
     var srcs=(it.sources||[]).slice();
-    if(it.unverified && srcs.indexOf("未验证")<0) srcs.push("未验证");
     if(!srcs.length) return "";
     return srcs.map(function(s){
       var cls=SOURCE_CLASS[s]||"std";
