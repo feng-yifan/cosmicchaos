@@ -653,7 +653,7 @@
       itemGroupHtml("物品池",(p.items||[]).length,basics,"",true)+
       itemGroupHtml("古董池",(p.antiques||[]).length,antiques,"",true)+
       itemGroupHtml("限时特惠池",limItems.length,limCards,"所有英雄共享",true)+
-      '<div class="item-group"><div class="item-group-head"><h3>纪念品候选池（数据存疑）</h3><span class="item-group-count">'+relicKeys.length+' 件</span><span class="item-group-sub">m_Souvenirs / m_FlexSouvenirPool（去重）；非获取限定，刷新规则存疑</span></div>'+
+      '<div class="item-group"><div class="item-group-head"><h3>纪念品候选池</h3><span class="item-group-count">'+relicKeys.length+' 件</span></div>'+
       (relics?'<div class="relic-grid">'+relics+'</div>':'<p class="modal-empty">暂无</p>')+'</div>';
     wrap.querySelectorAll(".item-card, .relic").forEach(function(el){
       if(el.getAttribute("data-relic")){
@@ -800,10 +800,8 @@
   /* 所属英雄池：用英雄头像图标展示该物品所在英雄商店候选池（基础池 / 古董池），不显示英雄名称文字 */
   function heroPoolSection(it){
     var hp=it.heroPool||[];
+    if(!hp.length) return "";
     var h='<div class="modal-sec hero-pool-sec"><div class="modal-sec-title">所属英雄池</div>';
-    if(!hp.length){
-      return h+'<p class="modal-empty">无（非英雄商店候选）</p></div>';
-    }
     var H=window.HERO_DATA||{};
     function avatar(x){
       var key=(x&&x.key)||"";
@@ -842,11 +840,11 @@
           '<span class="cost item-cost">'+(it.cost?("¥"+it.cost):"—")+'</span></div></div></div>';
     var heroPool=heroPoolSection(it);
     var tree=recipeTreeSection(it);
-    var desc='<div class="modal-sec"><div class="modal-sec-title">描述</div>'+
-      '<p class="modal-text">'+esc(it.desc||"无")+'</p></div>';
-    var stats='<div class="modal-sec"><div class="modal-sec-title">属性（被动）</div>'+kvHtml(it.stats)+'</div>';
+    var desc=(it.desc&&String(it.desc).trim())?('<div class="modal-sec"><div class="modal-sec-title">描述</div>'+
+      '<p class="modal-text">'+esc(it.desc)+'</p></div>'):'';
+    var stats=(it.stats&&it.stats.length)?('<div class="modal-sec"><div class="modal-sec-title">属性（被动）</div>'+kvHtml(it.stats)+'</div>'):'';
     var active='';
-    if(it.active){
+    if(it.active && it.activeInfo && it.activeInfo.length){
       active='<div class="modal-sec"><div class="modal-sec-title">主动</div>'+kvHtml(it.activeInfo)+'</div>';
     }
     var upParts=[];
@@ -861,7 +859,7 @@
     } else if(it.charges){
       upParts.push('<p class="up-line"><b>充能：</b>初始充能 '+esc(it.charges)+'</p>');
     }
-    var upgrade='<div class="modal-sec"><div class="modal-sec-title">升级</div>'+(upParts.length?upParts.join(""):('<p class="modal-empty">'+(it.inRoster===false?'无升级（未在物品强化名册内）':'无')+'</p>'))+'</div>';
+    var upgrade=upParts.length?('<div class="modal-sec"><div class="modal-sec-title">升级</div>'+upParts.join("")+'</div>'):'';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="itemClose" aria-label="关闭">✕</button>'+
       head+heroPool+tree+upgrade+desc+stats+active+'</div>';
