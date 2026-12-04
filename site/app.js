@@ -822,8 +822,15 @@
       return '<span class="rt-item rt-disabled" title="图鉴未收录：'+esc(o.zh||o.key||"")+'">'+inner+'</span>';
     }
     function joinChips(arr){ return arr.map(chip).join('<span class="rt-arrow">+</span>'); }
-    // 上级（可合成为）
     var parents=it.parents||[];
+    var children=it.children||[];
+    // 合成树只认本模式插件定义的配方：上级、下级都没有时，直接说明本模式无合成配方
+    if(!children.length && !parents.length){
+      return '<div class="modal-sec"><div class="modal-sec-title">合成树（上级/下级）</div>'+
+        '<div class="recipe-tree"><div class="rt-row"><span class="rt-label">合成树</span>'+
+        '<div class="rt-empty">本模式无合成配方（商店 / 限时特惠直接获得）</div></div></div></div>';
+    }
+    // 上级（可合成为）
     var up=parents.length
       ? '<div class="rt-chips">'+joinChips(parents)+'</div>'
       : '<div class="rt-empty">（无上级，最终装备）</div>';
@@ -833,7 +840,6 @@
       '<span class="rt-name">'+esc(it.zh||it.key||"")+'</span></span></div>';
     // 下级（合成材料）：多套配方按"方案N"分组，否则单行
     var rec=it.recipe||[];
-    var children=it.children||[];
     var down;
     if(rec.length>1){
       down='<div class="rt-down rt-down-alts">'+rec.map(function(alt,i2){

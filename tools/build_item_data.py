@@ -296,21 +296,8 @@ def main():
             il_en[it["name"]] = it.get("name_english_loc") or ""
             il_id[it["name"]] = it.get("id")
             _id2name[it.get("id")] = it["name"]
-    # 标准物品官方配方：item_recipe_<base>.recipes → 成品 item_<base> 的备选组件集（id→name）
-    std_recipe_groups = {}
-    for it in _itemabil:
-        nm = it["name"]
-        if not nm.startswith("item_recipe_") or not it.get("recipes"):
-            continue
-        result = "item_" + nm[len("item_recipe_"):]
-        groups = []
-        for r in it["recipes"]:
-            comps = [ _id2name.get(x) for x in (r.get("items") or []) ]
-            comps = [c for c in comps if c]
-            if comps:
-                groups.append(comps)
-        if groups:
-            std_recipe_groups[result] = groups
+    # 合成配方只取本模式插件 npc_items_custom.txt 中定义的真实配方（见下方 recipes 解析）；
+    # 不使用官方 Dota itemlist 的 item_recipe_*.recipes（会导致出现本模式无法合成的装备）。
     blocks = parse_blocks(NLP)
     # 物品池（权威：dark_carnival_game_mode_item_pool.vdata 解包）与英雄中文名
     POOL_JSON = os.path.join(ROOT, "raw", "npc", "dark_carnival_item_pool.json")
@@ -383,10 +370,12 @@ def main():
     def safe(k): return re.sub(r'[^a-z0-9]', '_', k)
 
     # 配方：product -> [ [组件...], ... ] ；recipe_cost：配方合成费
+    #   只认本模式插件里 ItemRecipe=1 且带 ItemResult 的 item_recipe_*（禁用配方无 ItemResult，自然排除）
     recipes = {}
     recipe_cost = {}
     for k, buf in blocks.items():
         if not k.startswith("item_recipe_"): continue
+        if get_field(buf, "ItemRecipe") != "1": continue
         res = get_field(buf, "ItemResult")
         if not res: continue
         alts = []
@@ -414,13 +403,10 @@ def main():
         for _alt in _alts:
             for _c in _alt: recipe_components.add(_c)
 
-    # 合成树：统一备选组件集（DC 自定义配方优先，其次官方标准配方）
+    # 合成树：只使用本模式插件定义的配方（recipes），不含官方 Dota 通用配方
     tree_groups = {}
     for _k, _g in recipes.items():
         tree_groups.setdefault(_k, _g)
-    for _k, _g in std_recipe_groups.items():
-        if _k not in tree_groups:
-            tree_groups[_k] = _g
     # 反向父级：材料 -> 成品集合（遍历所有成品的全部备选方案）
     from collections import defaultdict as _dd0
     _parent_map = _dd0(set)
@@ -596,22 +582,22 @@ def main():
 
     # ---- 补收模式名册（levels_override）其余标准物品 ----
     #   差集 = 名册 − 现有图鉴；全部为标准物品（itemlist 可查）。zh=官方 name_loc，
-    #   category=标准物品；sources：英雄池候选 / 否则标准商店；参与合成树则加"可合成"。
+    #   category=标准物品；sources：英雄池候选 / 否则标准商店；仅本模式配方产物才加"可合成"。
     _have2 = set(e["key"] for e in data)
     _roster_missing = [k for k in sorted(ROSTER) if k not in _have2]
     _miss_missing_itemdata = []
     for k in _roster_missing:
         _ch = children_of(k); _pa = parents_of(k)
-        _has_tree = bool(_ch) or bool(_pa) or (k in recipes) or (k in std_recipe_groups)
+        _is_product = (k in recipes)
         _srcs = []
         if item2heroes.get(k):
             _srcs.append("英雄商店候选")
         else:
             _srcs.append("标准商店")
-        if _has_tree:
+        if _is_product:
             _srcs.append("可合成")
         rec = []
-        for alt in (std_recipe_groups.get(k) or []):
+        for alt in (recipes.get(k) or []):
             grp = []
             for comp in alt:
                 grp.append(_chip(comp))
