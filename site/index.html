@@ -25,7 +25,6 @@
     <a href="#relics">纪念品</a>
     <a href="#items">装备</a>
     <a href="#augments">强化</a>
-    <a href="#planner">配装</a>
     <a href="#levels">关卡</a>
     <a href="#meta">成长</a>
   </nav>
@@ -251,7 +250,7 @@
         <span id="itemCount"></span>
         <label class="switch"><input type="checkbox" id="itemShowUnverified" /> 显示未验证（<span id="itemUnverifiedCount">—</span>，存疑）</label>
       </div>
-      <div class="item-grid" id="itemGrid"></div>
+      <div class="item-grid item-grid--dense" id="itemGrid"></div>
       <div class="empty" id="itemEmpty" hidden>没有匹配的装备，换个关键词试试。</div>
     </div>
 
@@ -320,28 +319,6 @@
     <div id="augItems" class="aug-grid"></div>
     <h4 class="sub-h aug-h4" data-reveal>事件NPC强化</h4>
     <div id="augEventNpc" class="aug-grid"></div>
-  </section>
-
-  <!-- ============ PLANNER ============ -->
-  <section class="section" id="planner">
-    <div class="section-head" data-reveal>
-      <span class="kicker">配装助手</span>
-      <h2>选英雄，看配装建议</h2>
-      <p class="section-sub">选择一个英雄，查看其<b>商店候选装备（基础 / 古董）</b>、硬绑定与推断相关的纪念品、可用技能强化与通用装备强化。<b>本页为启发式整理，仅供参考</b>：只陈列真实字段与数据池，不做关键词臆测；<b>推断 / 存疑项单独标注</b>，非官方最优解。</p>
-    </div>
-    <div class="cred-legend" data-reveal>
-      <span class="cred-legend-title">数据可信度图例</span>
-      <span class="cred cred--measured">实测</span><span class="cred-legend-k">源码 / 数据文件可直接复现</span>
-      <span class="cred cred--official">官方</span><span class="cred-legend-k">游戏官方本地化文本 / 字段</span>
-      <span class="cred cred--inferred">推断</span><span class="cred-legend-k">由证据推理，未运行时验证</span>
-      <span class="cred cred--doubtful">存疑</span><span class="cred-legend-k">证据不足或互相冲突</span>
-      <p class="cred-legend-note">本页组合了上述多类来源；每个分区标题右侧标注该分区的数据可信度，推断与存疑项不应当作游戏事实。</p>
-    </div>
-    <div class="planner-toolbar" data-reveal>
-      <span class="planner-label">选择英雄</span>
-      <div id="planHero" class="hero-avatars" role="listbox" aria-label="选择英雄"></div>
-    </div>
-    <div id="plannerOut" data-reveal></div>
   </section>
 
   <!-- ============ LEVELS ============ -->
