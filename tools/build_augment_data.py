@@ -587,6 +587,23 @@ def build():
     stats["unmatched_souvenir_targets"] = sorted(set(stats["unmatched_souvenir_targets"]))
     stats["souvenir_missing_relic_name"] = sorted(set(stats["souvenir_missing_relic_name"]))
 
+    def _kind(field, label, pct):
+        if pct: return "pct_reduce"
+        f = (field or "").lower(); l = label or ""
+        if "%" in l or "percent" in f or "pct" in f: return "pct"
+        return "flat"
+    def _norm(aug):
+        if isinstance(aug, dict) and "kind" not in aug:
+            aug["kind"] = _kind(aug.get("field") or aug.get("name"), aug.get("label"), aug.get("pct"))
+    for _g in souvenirs.values():
+        for _a in _g.get("augments", []): _norm(_a)
+    for _hk, _v in skills_out.items():
+        for _sk in _v.get("skills", {}).values():
+            for _a in _sk.get("augments", []): _norm(_a)
+    for _a in items: _norm(_a)
+    for _n in event_npcs:
+        for _a in (_n.get("augments", []) if isinstance(_n, dict) else []): _norm(_a)
+
     counts = {
         "rawBlocks": stats["raw_blocks"],
         "skillAugments": stats["skillAugments"],

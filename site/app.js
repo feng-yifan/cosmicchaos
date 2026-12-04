@@ -66,8 +66,10 @@
   /* ---------- 工具 ---------- */
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
-  function augLabel(a){var l=(a.label||a.field||"强化"); if(a.pct){l+="（降低%）";} return l;}
-  function augVal(a,j){var v=(a.v||[])[j]; if(v==null||v===""){return "—";} if(a.pct){ if(v===0||v==="0"){return "0";} return "-"+v+"%"; } return String(v);}
+  function augKind(a){return a.kind||(a.pct?"pct_reduce":"flat");}
+  function augSuffix(a){var k=augKind(a); if(k==="pct_reduce")return "（百分比降低）"; if(k==="pct")return "（百分比）"; return "（数值）";}
+  function augLabel(a){var l=(a.label||a.field||a.name||"强化"); return l+augSuffix(a);}
+  function augVal(a,j){var v=(a.v||[])[j]; if(v==null||v===""){return "—";} var k=augKind(a); if(k==="pct_reduce"){ if(v===0||v==="0")return "0"; return "-"+v+"%"; } if(k==="pct"){ if(v===0||v==="0")return "0"; return v+"%"; } return String(v);}
   function augValJoin(a){var v=a.v||[]; return v.map(function(x,i){return augVal(a,i);}).join(" / ");}
   function hashHue(str){var h=0;for(var i=0;i<str.length;i++){h=str.charCodeAt(i)+((h<<5)-h);}return Math.abs(h)%360;}
   function avatarStyle(en){var h=hashHue(en);return "background:linear-gradient(135deg,hsl("+h+",70%,55%),hsl("+((h+60)%360)+",70%,45%))";}
@@ -133,11 +135,11 @@
         var name=it.name||it.label||it.key||"—";
         var pool=it.pool?'<span class="aug-pool">'+esc(it.pool)+'</span>':'';
         var sub=(it.name&&it.label&&it.label!==it.name)?'<div class="aug-sub">'+esc(it.label)+'</div>':'';
-        var vals=(it.v||[]).join(" / ");
+        var vals=augValJoin(it);
         return '<div class="aug-card">'+
           '<div class="aug-card-head"><b class="aug-name">'+esc(name)+'</b>'+pool+'</div>'+
           sub+
-          (vals?'<div class="aug-rows"><div class="aug-row"><span class="aug-label">四档数值</span><span class="aug-v">'+esc(vals)+'</span></div></div>':'')+
+          (vals?'<div class="aug-rows"><div class="aug-row"><span class="aug-label">四档数值（1–4级）</span><span class="aug-v">'+esc(vals)+'</span></div></div>':'')+
           '</div>';
       }).join("");
     }
@@ -412,7 +414,7 @@
               [0,1,2,3].map(function(j){return '<td>'+esc(augVal(a,j))+'</td>';}).join("")+'</tr>';
           }).join("")+'</tbody></table>'
       : '<p class="modal-empty">无强化条目</p>';
-    var augSec='<div class="modal-sec"><div class="modal-sec-title">升级（纪念品强化 1–4 级）</div>'+augHtml+'</div>';
+    var augSec='<div class="modal-sec"><div class="modal-sec-title">升级（纪念品强化 1–4 级）</div>'+augHtml+'<p class="aug-note">※ 四个数值依次为强化 1/2/3/4 级；0 表示该级不生效；「百分比」按比例增减、「百分比降低」为按比例降低。</p></div>';
     var src='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">中立被动掉落</p>'+
       (r.bindHero?'<p class="modal-related">相关（推断）：据描述可能强化：<b>'+esc(r.bindHeroZh||r.hero||r.bindHero)+'</b>（非游戏硬绑定）</p>':'')+'</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
@@ -616,7 +618,7 @@
       if(augs.length){
         augHtml='<div class="hm-augs"><div class="rp-title">可用强化</div><div class="aug-rows">'+
           augs.map(function(ag){
-            return '<div class="hm-aug aug-row"><span class="aug-label">'+esc(ag.label||ag.field||"强化")+'</span><span class="aug-v">'+esc((ag.v||[]).join(" / "))+'</span></div>';
+            return '<div class="hm-aug aug-row"><span class="aug-label">'+esc(augLabel(ag))+'</span><span class="aug-v">'+esc(augValJoin(ag))+'</span></div>';
           }).join("")+'</div></div>';
       }
     }
@@ -788,7 +790,7 @@
         var augs=sk.augments||[];
         if(!augs.length) return;
         var rows=augs.map(function(ag){
-          return '<div class="planner-aug-row"><span class="aug-label">'+esc(ag.label||ag.field||"强化")+'</span><span class="aug-v">'+esc((ag.v||[]).join(" / "))+'</span></div>';
+          return '<div class="planner-aug-row"><span class="aug-label">'+esc(augLabel(ag))+'</span><span class="aug-v">'+esc(augValJoin(ag))+'</span></div>';
         }).join("");
         skillHtml+='<div class="planner-skill"><div class="planner-skill-name">'+esc(sk.skillZh||skillId)+'</div>'+
           '<div class="aug-rows">'+rows+'</div></div>';
@@ -805,9 +807,9 @@
         var name=it.name||it.label||it.key||"—";
         var pool=it.pool?'<span class="aug-pool">'+esc(it.pool)+'</span>':'';
         var sub=(it.name&&it.label&&it.label!==it.name)?'<div class="aug-sub">'+esc(it.label)+'</div>':'';
-        var vals=(it.v||[]).join(" / ");
+        var vals=augValJoin(it);
         return '<div class="aug-card"><div class="aug-card-head"><b class="aug-name">'+esc(name)+'</b>'+pool+'</div>'+sub+
-          (vals?'<div class="aug-rows"><div class="aug-row"><span class="aug-label">四档数值</span><span class="aug-v">'+esc(vals)+'</span></div></div>':'')+'</div>';
+          (vals?'<div class="aug-rows"><div class="aug-row"><span class="aug-label">四档数值（1–4级）</span><span class="aug-v">'+esc(vals)+'</span></div></div>':'')+'</div>';
       }).join("")+'</div>';
     }else{
       html+='<p class="muted">暂无装备强化数据。</p>';
