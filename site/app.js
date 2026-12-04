@@ -646,6 +646,9 @@
     var basics=(p.items||[]).map(function(it){return heroPoolCard(it,"基础物品");}).join("");
     var antiques=(p.antiques||[]).map(function(it){return heroPoolCard(it,"古董");}).join("");
     var relicKeys=dedupeRelics((p.souvenirs||[]).concat(p.flex||[]));
+    /* 排序与「纪念品」模块保持一致：按 RELIC_DATA 的原始顺序 */
+    var _ridx={}; (window.RELIC_DATA||[]).forEach(function(r,i){_ridx[r.k]=i;});
+    relicKeys.sort(function(a,b){var ka=relicFromPoolKey(a),kb=relicFromPoolKey(b);return (_ridx[ka]==null?1e9:_ridx[ka])-(_ridx[kb]==null?1e9:_ridx[kb]);});
     var relics=relicKeys.map(relicPoolCard).filter(Boolean).join("");
     var limItems=(window.ITEM_DATA||[]).filter(function(it){return (it.sources||[]).indexOf("限时特惠（全英雄）")>=0;});
     var limCards=limItems.map(itemCard).join("");
