@@ -50,7 +50,7 @@ BIND_EXCLUDE = {"frostbite_skull"}
 
 # 常用字段中文标签（当缺少逐遗物标签 token 时兜底）
 GLOBAL_LABELS = {
-    "abilitycooldown": "冷却", "cooldown": "冷却", "duration": "持续时间", "radius": "半径",
+    "attack_radius": "攻击半径", "sidegunner_radius": "侧翼机枪半径", "num_sidegunners": "侧翼机枪数量",     "abilitycooldown": "冷却", "cooldown": "冷却", "duration": "持续时间", "radius": "半径",
     "damage": "伤害", "damage_pct": "伤害百分比", "bonus_damage": "额外伤害",
     "attack_speed": "攻击速度", "attack_damage": "攻击力", "attack_range": "攻击距离",
     "bonus_attack_range": "攻击距离加成", "bonus_movement_speed": "移动速度加成",

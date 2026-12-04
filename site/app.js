@@ -65,6 +65,10 @@
 
   /* ---------- 工具 ---------- */
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+  function augLabel(a){var l=(a.label||a.field||"强化"); if(a.pct){l+="（降低%）";} return l;}
+  function augVal(a,j){var v=(a.v||[])[j]; if(v==null||v===""){return "—";} if(a.pct){ if(v===0||v==="0"){return "0";} return "-"+v+"%"; } return String(v);}
+  function augValJoin(a){var v=a.v||[]; return v.map(function(x,i){return augVal(a,i);}).join(" / ");}
   function hashHue(str){var h=0;for(var i=0;i<str.length;i++){h=str.charCodeAt(i)+((h<<5)-h);}return Math.abs(h)%360;}
   function avatarStyle(en){var h=hashHue(en);return "background:linear-gradient(135deg,hsl("+h+",70%,55%),hsl("+((h+60)%360)+",70%,45%))";}
 
@@ -404,9 +408,8 @@
     var augHtml=augs.length
       ? '<table class="augtable"><thead><tr><th>项目</th><th>1级</th><th>2级</th><th>3级</th><th>4级</th></tr></thead><tbody>'+
           augs.map(function(a){
-            var v=a.v||[];
-            return '<tr><td class="augtable-k">'+esc(a.label||a.field||"强化")+'</td>'+
-              [0,1,2,3].map(function(j){return '<td>'+esc(v[j]==null?"—":v[j])+'</td>';}).join("")+'</tr>';
+            return '<tr><td class="augtable-k">'+esc(augLabel(a))+'</td>'+
+              [0,1,2,3].map(function(j){return '<td>'+esc(augVal(a,j))+'</td>';}).join("")+'</tr>';
           }).join("")+'</tbody></table>'
       : '<p class="modal-empty">无强化条目</p>';
     var augSec='<div class="modal-sec"><div class="modal-sec-title">升级（纪念品强化 1–4 级）</div>'+augHtml+'</div>';
@@ -661,8 +664,8 @@
             if(sv&&sv.augments&&sv.augments.length){
               upHtml='<div class="hm-relic-up"><div class="rp-title">升级信息（纪念品强化 1-4 级）</div>'+
                 sv.augments.map(function(a){
-                  return '<div class="hm-relic-uprow"><span class="hm-relic-upk">'+esc(a.label||a.field||"强化")+'</span>'+
-                    '<span class="hm-relic-upv">'+esc((a.v||[]).join("/"))+'</span></div>';
+                  return '<div class="hm-relic-uprow"><span class="hm-relic-upk">'+esc(augLabel(a))+'</span>'+
+                    '<span class="hm-relic-upv">'+esc(augValJoin(a))+'</span></div>';
                 }).join("")+'</div>';
             }else{
               upHtml='<p class="hm-relic-up-empty">该纪念品无强化（升级）条目</p>';

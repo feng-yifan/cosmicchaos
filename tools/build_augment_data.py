@@ -209,10 +209,34 @@ def humanize(field):
 # ---------------------------------------------------------------------------
 # 主构建
 # ---------------------------------------------------------------------------
+
+def pct_reduce_fields(relic_file):
+    """返回 {(relicKey, field) }：遗物 AbilityValues 中带 affix_percent_reduction=1 的字段（其强化为“百分比降低”）。"""
+    import re as _re
+    out=set(); cur=None; inav=False; depth=0; pending=None
+    try:
+        lines=open(relic_file,encoding="utf-8",errors="replace").read().splitlines()
+    except Exception:
+        return out
+    for i,ln in enumerate(lines):
+        m=_re.match(r'^\t"item_dark_carnival_relic_([a-z0-9_]+)"\s*$',ln)
+        if m: cur=m.group(1); inav=False; pending=None; continue
+        s=ln.strip()
+        if s.lower()=='"abilityvalues"': inav=True; depth=0; pending=None; continue
+        if not inav: continue
+        pm=_re.match(r'^"([A-Za-z0-9_]+)"$', s)
+        if pm: pending=pm.group(1)
+        if 'affix_percent_reduction' in s and cur and pending:
+            out.add((cur, pending.lower()))
+        depth+=s.count('{')-s.count('}')
+        if depth<0: inav=False
+    return out
+
 def build():
     heroes = load_js_json(os.path.join(SITE, "data_heroes.js"), "window.HERO_DATA")
     relics = load_js_json(os.path.join(SITE, "data.js"), "window.RELIC_DATA")
 
+    PCT_REDUCE = pct_reduce_fields(os.path.join(NP, "npc_items_relics.txt"))
     relic_map = {}
     relic_param_labels = {}
     for r in relics:
@@ -362,6 +386,7 @@ def build():
                 "label": label,
                 "v": parse_values(vstr),
                 "key": block_name,
+                "pct": (relic_key, (field or "").lower()) in PCT_REDUCE,
             }
         )
         stats["souvenirAugments"] += 1
