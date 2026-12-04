@@ -113,6 +113,25 @@ def main():
         for it in json.load(open(ITEMLIST, encoding="utf-8"))["result"]["data"]["itemabilities"]:
             il[it["name"]] = it.get("name_loc") or it.get("name_english_loc") or ""
     blocks = parse_blocks(NLP)
+    # 物品池（权威：dark_carnival_game_mode_item_pool.vdata 解包）与英雄中文名
+    POOL_JSON = os.path.join(ROOT, "raw", "npc", "dark_carnival_item_pool.json")
+    HEROES = {}
+    _hp = os.path.join(ROOT, "site", "data_heroes.js")
+    if os.path.exists(_hp):
+        HEROES = json.loads(open(_hp, encoding="utf-8").read().split("window.HERO_DATA = ")[1].rstrip(";\n"))
+    pools = json.load(open(POOL_JSON, encoding="utf-8")) if os.path.exists(POOL_JSON) else []
+    item2heroes = {}
+    for _hpk in pools:
+        for _it in _hpk["items"]:
+            item2heroes.setdefault(_it, []).append({"key": _hpk["key"], "zh": _hpk["zh"], "group": "基础"})
+        for _it in _hpk["antiques"]:
+            item2heroes.setdefault(_it, []).append({"key": _hpk["key"], "zh": _hpk["zh"], "group": "古董"})
+    ROSTER = set()
+    _lv = os.path.join(ROOT, "raw", "npc", "npc_items_levels_override.txt")
+    if os.path.exists(_lv):
+        for _ln in open(_lv, encoding="utf-8", errors="replace"):
+            _m = re.match(r'^\t"([a-z0-9_]+)"\s*$', _ln)
+            if _m: ROSTER.add(_m.group(1))
 
     def name_of(k):
         b = f"dota_tooltip_ability_{k}".lower()
@@ -256,6 +275,14 @@ def main():
                 manifest[comp] = icon_vtex(comp)
             rec.append(grp)
         manifest[k] = icon_vtex(k)
+        _heroes_here = item2heroes.get(k, [])
+        if _heroes_here:
+            _poolkind = "hero"; _offkind = ""
+        else:
+            _poolkind = "offpool"
+            if antique and purch: _offkind = "可购买古董"
+            elif has_recipe: _offkind = "可合成件"
+            else: _offkind = "其他"
         data.append({
             "key": k, "zh": name_of(k), "en": en.get(f"dota_tooltip_ability_{k}".lower(), "") or k,
             "cost": cost, "category": cat, "quality": quality or "",
@@ -265,6 +292,7 @@ def main():
             "icon": "assets/items/" + safe(k) + ".png",
             "upgrade": "可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。",
             "source": " · ".join([x for x in [("商店购买" if purch else ""), ("可合成" if has_recipe else ""), ("古董·打造" if antique else "")] if x]) or "未知",
+            "pool": _poolkind, "offKind": _offkind, "heroPool": _heroes_here, "inRoster": (k in ROSTER),
         })
     data.sort(key=lambda x: (-x["cost"], x["category"], x["zh"]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -276,7 +304,23 @@ def main():
     with open(MANIFEST, "w", encoding="utf-8") as f:
         for k, v in sorted(manifest.items()):
             f.write(f"{k}\t{v}\n")
-    print("装备:", len(data), "| 图标清单:", len(manifest), "->", OUT)
+    # 输出英雄物品池（供"按英雄查看"）
+    pools_out = []
+    for _hpk in pools:
+        pools_out.append({
+            "key": _hpk["key"], "zh": _hpk["zh"],
+            "items": [{"key": i, "zh": name_of(i), "icon": "assets/items/" + safe(i) + ".png"} for i in _hpk["items"]],
+            "antiques": [{"key": i, "zh": name_of(i), "icon": "assets/items/" + safe(i) + ".png"} for i in _hpk["antiques"]],
+            "souvenirs": _hpk.get("souvenirs", []), "flex": _hpk.get("flex", []),
+        })
+    POOLS_OUT = os.path.join(ROOT, "site", "data_item_pools.js")
+    with open(POOLS_OUT, "w", encoding="utf-8") as f:
+        f.write("// 自动生成：英雄物品池（来自 item_pool.vdata）。\n")
+        f.write("window.ITEM_POOLS = ")
+        json.dump(pools_out, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
+    from collections import Counter as _C
+    print("装备:", len(data), "| 图标:", len(manifest), "| pool:", dict(_C(x["pool"] for x in data)), "| 英雄池:", len(pools_out))
 
 
 if __name__ == "__main__":

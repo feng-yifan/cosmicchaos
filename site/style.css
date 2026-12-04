@@ -568,3 +568,48 @@ body.modal-open{overflow:hidden}
 
 /* 商店装备徽章 */
 .cat-badge[data-cat="商店"]{background:rgba(62,224,207,.13);border:1px solid rgba(62,224,207,.45);color:#9ff3e8;}
+
+/* ===== 英雄物品池：查看方式切换 / 英雄选择 / 分组 ===== */
+.item-viewbar{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.view-switch{display:inline-flex;gap:4px;padding:4px;border-radius:12px;border:1px solid var(--line-2);background:rgba(255,255,255,.04)}
+.view-btn{padding:9px 22px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:.15s}
+.view-btn:hover{color:#fff}
+.view-btn.active{background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;box-shadow:0 6px 18px rgba(255,61,139,.25)}
+
+.item-hero-bar{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.hero-select-label{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.5px}
+.hero-select{padding:12px 16px;border-radius:12px;border:1px solid var(--line-2);background:var(--panel);color:#fff;font-size:15px;font-weight:700;outline:none;cursor:pointer;min-width:240px;transition:.2s}
+.hero-select:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,61,139,.18)}
+
+.hero-view-title{font-size:15px;font-weight:800;color:#fff;margin:0 0 18px;padding-left:12px;border-left:3px solid var(--pink)}
+.item-group{margin-bottom:30px}
+.item-group-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:13px;padding-left:11px;border-left:3px solid var(--teal)}
+.item-group-head h3{margin:0;font-size:18px;color:#fff}
+.item-group-count{font-size:12px;font-weight:800;color:var(--teal);background:rgba(62,224,207,.12);border:1px solid rgba(62,224,207,.4);padding:1px 9px;border-radius:999px}
+.item-group-sub{font-size:12px;color:var(--muted)}
+
+.item-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.item-filter{padding:7px 16px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+.item-filter:hover{color:#fff;border-color:var(--pink)}
+.item-filter.active{background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;border-color:transparent}
+
+/* 获取徽章 */
+.pool-badge{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;letter-spacing:.3px}
+.pool-badge[data-pool="hero"]{background:rgba(62,224,207,.14);border:1px solid rgba(62,224,207,.5);color:var(--teal)}
+.pool-badge[data-pool="offpool"]{background:rgba(255,120,120,.13);border:1px solid rgba(255,120,120,.42);color:#ffb0b0}
+.pool-kind-badge{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;border:1px dashed var(--line-2);background:rgba(255,255,255,.04);color:var(--muted);white-space:nowrap;letter-spacing:.3px}
+.item-card-static{cursor:default}
+.item-card-static:hover{transform:none;border-color:var(--line);background:var(--panel)}
+
+/* 装备弹窗「获取」区 */
+.modal-acquire .acq-lead{font-size:15px;font-weight:800;margin:0 0 4px}
+.acq-hero{color:var(--teal)}
+.acq-neutral{color:#d9c2ff}
+.acq-note{margin:0 0 8px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.acq-warn{margin:0 0 8px;font-size:13.5px;font-weight:700;color:#ffb0b0;background:rgba(255,80,80,.12);border:1px solid rgba(255,80,80,.4);border-radius:10px;padding:9px 13px;line-height:1.6}
+.acq-group{margin-top:10px}
+.acq-group-label{display:block;font-size:12px;color:#b9add0;font-weight:700;margin-bottom:7px}
+.acq-chips{display:flex;flex-wrap:wrap;gap:6px}
+.acq-chip{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(62,224,207,.10);border:1px solid rgba(62,224,207,.32);color:#bff7ef}
+.acq-growth{margin:12px 0 0;padding-top:11px;border-top:1px dotted rgba(255,255,255,.14);font-size:12.5px;color:#d6cbe8;line-height:1.65}
+.acq-growth b{color:var(--gold);font-weight:700;margin-right:4px}

@@ -324,7 +324,7 @@
 
   /* ---------- 渲染纪念品（可筛选） ---------- */
   var relicState={q:"",inc:[],exc:[],hideDisabled:false};
-  var itemState={q:""};
+  var itemState={q:"",view:"hero",heroKey:null,filter:"all",showUnused:false};
   function relicAccent(cost){return {"5200":"#ffcf6b","4400":"#ff3d8b","4000":"#a768ff","3600":"#3ee0cf"}[cost]||"#3ee0cf";}
 
   function allTags(data){
@@ -445,8 +445,123 @@
     document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeRelic(); });
   }
 
-  /* ---------- 装备图鉴 ---------- */
-  function renderItems(){
+  /* ---------- 装备图鉴（英雄物品池模型） ---------- */
+  function itemIndex(){ var m={}; (window.ITEM_DATA||[]).forEach(function(it){m[it.key]=it;}); return m; }
+  function relicIndex(){ var m={}; (window.RELIC_DATA||[]).forEach(function(r){m[r.k]=r;}); return m; }
+  function relicFromPoolKey(raw){ return String(raw||"").replace(/^item_dark_carnival_relic_/,""); }
+
+  function poolBadge(it){
+    var p=it.pool||"offpool";
+    if(p==="hero"){ var n=(it.heroPool||[]).length; return '<span class="pool-badge" data-pool="hero">英雄池 ×'+n+'</span>'; }
+    return '<span class="pool-badge" data-pool="offpool">⚠ 遗留/未使用</span>';
+  }
+
+  function itemCard(it){
+    var cat=it.category||"";
+    return '<article class="item-card" data-key="'+esc(it.key)+'">'+
+      '<div class="item-head">'+
+        '<div class="item-ico-wrap"><img class="item-ico" src="'+esc(it.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
+        '<div class="item-titlewrap"><h4>'+esc(it.zh)+(it.en?'<small>'+esc(it.en)+'</small>':'')+'</h4>'+
+          '<div class="item-badges">'+(cat?'<span class="cat-badge" data-cat="'+esc(cat)+'">'+esc(cat)+'</span>':'')+poolBadge(it)+'</div>'+
+        '</div>'+
+        '<span class="cost item-cost">'+(it.cost?("¥"+it.cost):"—")+'</span>'+
+      '</div></article>';
+  }
+
+  /* 英雄池里的基础 / 古董物品卡（基础物品多为通用商店物品，图鉴未必收录详细数值） */
+  function heroPoolCard(pit,kind){
+    var idx=heroPoolCard._idx||(heroPoolCard._idx=itemIndex());
+    var it=idx[pit.key];
+    var icon=pit.icon||(it&&it.icon)||"";
+    var zh=pit.zh||(it&&it.zh)||pit.key;
+    var badges="";
+    if(it&&it.category){ badges+='<span class="cat-badge" data-cat="'+esc(it.category)+'">'+esc(it.category)+'</span>'; }
+    badges+='<span class="pool-kind-badge">'+esc(kind)+'</span>';
+    return '<article class="item-card" data-key="'+esc(pit.key)+'" data-pool-item="1">'+
+      '<div class="item-head">'+
+        '<div class="item-ico-wrap"><img class="item-ico" src="'+esc(icon)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
+        '<div class="item-titlewrap"><h4>'+esc(zh)+(it&&it.en?'<small>'+esc(it.en)+'</small>':'')+'</h4>'+
+          '<div class="item-badges">'+badges+'</div>'+
+        '</div>'+
+        '<span class="cost item-cost">'+(it&&it.cost?("¥"+it.cost):"—")+'</span>'+
+      '</div></article>';
+  }
+
+  /* 打开英雄池物品：图鉴已收录则用完整数据；未收录（多为通用商店基础物品）则用池内信息构造最小弹窗 */
+  function openPoolItem(key){
+    var idx=itemIndex();
+    if(idx[key]){ openItem(key); return; }
+    var pools=window.ITEM_POOLS||[], found=null, heroes=[];
+    pools.forEach(function(p){
+      (p.items||[]).forEach(function(it){ if(it.key===key){ if(!found) found=it; heroes.push({key:p.key,zh:p.zh,group:"基础"}); } });
+      (p.antiques||[]).forEach(function(it){ if(it.key===key && !found){ found=it; } });
+    });
+    if(!found) return;
+    var virt={ key:found.key, zh:found.zh, en:"", icon:found.icon, cost:null, category:"基础物品",
+      quality:"", active:false, activeInfo:[], stats:[], recipe:[], disassemble:false, excludeCraftable:false,
+      charges:"", desc:"该物品为英雄商店的基础（通用）物品；图鉴未收录其详细数值。",
+      source:"英雄商店基础物品", pool:"hero", heroPool:heroes, inRoster:false };
+    openItem(key, virt);
+  }
+
+  function relicPoolCard(raw){
+    var idx=relicPoolCard._idx||(relicPoolCard._idx=relicIndex());
+    var r=idx[relicFromPoolKey(raw)];
+    if(!r) return "";
+    var tag=(r.tags&&r.tags[0])||"纪念品";
+    return '<article class="item-card relic-pool-card" data-relic="'+esc(r.k)+'">'+
+      '<div class="item-head">'+
+        '<div class="item-ico-wrap"><img class="item-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
+        '<div class="item-titlewrap"><h4>'+esc(r.zh)+'</h4>'+
+          '<div class="item-badges"><span class="pool-kind-badge">'+esc(tag)+'</span></div>'+
+        '</div>'+
+        '<span class="cost item-cost">'+(r.cost?("¥"+r.cost):"—")+'</span>'+
+      '</div></article>';
+  }
+
+  function dedupeRelics(arr){
+    var seen={}, out=[];
+    (arr||[]).forEach(function(raw){var k=relicFromPoolKey(raw); if(!seen[k]){seen[k]=1;out.push(raw);}});
+    return out;
+  }
+
+  function itemGroupHtml(title,count,gridHtml,sub){
+    return '<div class="item-group">'+
+      '<div class="item-group-head"><h3>'+esc(title)+'</h3>'+
+        '<span class="item-group-count">'+count+' 件</span>'+
+        (sub?'<span class="item-group-sub">'+esc(sub)+'</span>':'')+
+      '</div>'+
+      (gridHtml?'<div class="item-grid">'+gridHtml+'</div>':'<p class="modal-empty">暂无</p>')+
+    '</div>';
+  }
+
+  function renderItemHeroView(){
+    var wrap=document.getElementById("itemHeroGroups");
+    if(!wrap) return;
+    var pools=window.ITEM_POOLS||[];
+    if(!pools.length){ wrap.innerHTML='<div class="empty">暂无英雄物品池数据。</div>'; return; }
+    var key=itemState.heroKey, p=null;
+    for(var i=0;i<pools.length;i++){ if(pools[i].key===key){ p=pools[i]; break; } }
+    if(!p){ p=pools[0]; itemState.heroKey=p.key; }
+    var basics=(p.items||[]).map(function(it){return heroPoolCard(it,"基础物品");}).join("");
+    var antiques=(p.antiques||[]).map(function(it){return heroPoolCard(it,"古董");}).join("");
+    var relicKeys=dedupeRelics((p.souvenirs||[]).concat(p.flex||[]));
+    var relics=relicKeys.map(relicPoolCard).filter(Boolean).join("");
+    wrap.innerHTML=
+      '<div class="hero-view-title">'+esc(p.zh)+' 的英雄物品池</div>'+
+      itemGroupHtml("基础物品",(p.items||[]).length,basics,"该英雄商店基础刷新池")+
+      itemGroupHtml("古董装备",(p.antiques||[]).length,antiques,"该英雄古董打造/刷新池")+
+      itemGroupHtml("专属纪念品",relicKeys.length,relics,"纪念品 + 柔性池（去重）");
+    wrap.querySelectorAll(".item-card").forEach(function(el){
+      if(el.getAttribute("data-relic")){
+        el.addEventListener("click",function(){openRelic(el.getAttribute("data-relic"));});
+      }else{
+        el.addEventListener("click",function(){openPoolItem(el.getAttribute("data-key"));});
+      }
+    });
+  }
+
+  function renderItemAllView(){
     var data=window.ITEM_DATA||[];
     var grid=document.getElementById("itemGrid");
     var empty=document.getElementById("itemEmpty");
@@ -458,8 +573,14 @@
       grid.innerHTML="";
       return;
     }
+    var offN=data.filter(function(it){return (it.pool||"offpool")==="offpool";}).length;
+    var unusedLabel=document.getElementById("itemUnusedCount");
+    if(unusedLabel) unusedLabel.textContent=offN;
     var q=itemState.q.trim().toLowerCase();
     var list=data.filter(function(it){
+      var pool=it.pool||"offpool";
+      if(pool==="offpool" && !itemState.showUnused) return false;
+      if(itemState.filter!=="all" && pool!==itemState.filter) return false;
       if(!q) return true;
       var hay=[it.zh||"",it.en||"",it.key||""].join(" ");
       (it.stats||[]).forEach(function(s){hay+=" "+(s.l||"")+" "+(s.v||"");});
@@ -469,23 +590,34 @@
     });
     if(count) count.textContent="显示 "+list.length+" / "+data.length+" 件装备";
     if(empty) empty.hidden=list.length>0;
-    grid.innerHTML=list.map(function(it){
-      var cat=it.category||"";
-      var mode=it.active?'<span class="item-mode on">主动</span>':'<span class="item-mode">被动</span>';
-      return '<article class="item-card" data-key="'+esc(it.key)+'">'+
-        '<div class="item-head">'+
-          '<div class="item-ico-wrap"><img class="item-ico" src="'+esc(it.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
-          '<div class="item-titlewrap"><h4>'+esc(it.zh)+(it.en?'<small>'+esc(it.en)+'</small>':'')+'</h4>'+
-            '<div class="item-badges"><span class="cat-badge" data-cat="'+esc(cat)+'">'+esc(cat)+'</span></div>'+
-          '</div>'+
-          '<span class="cost item-cost">'+(it.cost?("¥"+it.cost):"—")+'</span>'+
-        '</div>'+
-        '<div class="item-line">'+mode+'</div>'+
-        '</article>';
-    }).join("");
+    grid.innerHTML=list.map(itemCard).join("");
     grid.querySelectorAll(".item-card").forEach(function(el){
       el.addEventListener("click",function(){openItem(el.getAttribute("data-key"));});
     });
+  }
+
+  function switchItemView(view){
+    itemState.view=view;
+    var heroBtn=document.querySelector('.view-btn[data-view="hero"]');
+    var allBtn=document.querySelector('.view-btn[data-view="all"]');
+    var heroView=document.getElementById("itemHeroView");
+    var allView=document.getElementById("itemAllView");
+    if(heroBtn){ heroBtn.classList.toggle("active",view==="hero"); heroBtn.setAttribute("aria-selected",view==="hero"?"true":"false"); }
+    if(allBtn){ allBtn.classList.toggle("active",view==="all"); allBtn.setAttribute("aria-selected",view==="all"?"true":"false"); }
+    if(heroView) heroView.hidden=(view!=="hero");
+    if(allView) allView.hidden=(view!=="all");
+    if(view==="hero") renderItemHeroView(); else renderItemAllView();
+  }
+
+  function renderItems(){
+    var pools=window.ITEM_POOLS||[];
+    var sel=document.getElementById("itemHeroSelect");
+    if(sel && !sel.options.length && pools.length){
+      sel.innerHTML=pools.map(function(p){return '<option value="'+esc(p.key)+'">'+esc(p.zh)+'</option>';}).join("");
+    }
+    if(sel && !itemState.heroKey && pools.length){ itemState.heroKey=pools[0].key; sel.value=pools[0].key; }
+    renderItemHeroView();
+    renderItemAllView();
   }
   var QUALITY_ZH={"common":"普通","uncommon":"罕见","rare":"稀有","mythical":"神话","legendary":"传奇","artifact":"神器","secret":"珍稀","consumable":"消耗品","component":"组件","epic":"史诗"};
   function qualityZh(q){var k=String(q||"").toLowerCase();return QUALITY_ZH[k]||q||"";}
@@ -495,9 +627,41 @@
       return '<div class="kv-row"><span class="kv-k">'+esc(p.l||lFallback||"数值")+'</span><span class="kv-v">'+esc(p.v)+'</span></div>';
     }).join("")+'</div>';
   }
-  function openItem(key){
-    var list=window.ITEM_DATA||[], it=null;
-    for(var i=0;i<list.length;i++){ if(list[i].key===key){ it=list[i]; break; } }
+  /* 装备「获取」区（按英雄物品池模型） */
+  function itemAcquireSection(it){
+    var pool=it.pool||"offpool";
+    var h='<div class="modal-sec modal-acquire"><div class="modal-sec-title">获取</div>';
+    if(pool==="hero" && (it.heroPool||[]).length){
+      var basics=it.heroPool.filter(function(x){return x.group==="基础";});
+      var antiques=it.heroPool.filter(function(x){return x.group==="古董";});
+      h+='<p class="acq-lead acq-hero">可由英雄池获得</p>';
+      h+='<p class="acq-note">该英雄商店 / 合成中可能刷新。</p>';
+      if(antiques.length){
+        h+='<div class="acq-group"><span class="acq-group-label">古董池英雄（'+antiques.length+'）</span><div class="acq-chips">'+
+          antiques.map(function(x){return '<span class="acq-chip">'+esc(x.zh)+'</span>';}).join("")+'</div></div>';
+      }
+      if(basics.length){
+        h+='<div class="acq-group"><span class="acq-group-label">基础池英雄（'+basics.length+'）</span><div class="acq-chips">'+
+          basics.map(function(x){return '<span class="acq-chip">'+esc(x.zh)+'</span>';}).join("")+'</div></div>';
+      }
+    }else{
+      h+='<div class="acq-warn">⚠ 未分配到任何英雄物品池：阿哈利姆天地迷宫残留，本模式无法获得</div>';
+      var kindNote=it.offKind?("遗留分类："+esc(it.offKind)+"。 "):"";
+      h+='<p class="acq-note">'+kindNote+'在物品名册中：'+(it.inRoster?"是":"否")+'</p>';
+    }
+    h+='<p class="acq-growth"><b>等级成长：</b>'+
+      (it.inRoster
+        ? "可被物品强化放大（被动 / 主动数值按 25/50/75/100% 提升，可附带 +1 充能）。"
+        : "无等级成长。")+'</p>';
+    h+='</div>';
+    return h;
+  }
+  function openItem(key, override){
+    var it=override||null;
+    if(!it){
+      var list=window.ITEM_DATA||[];
+      for(var i=0;i<list.length;i++){ if(list[i].key===key){ it=list[i]; break; } }
+    }
     var m=document.getElementById("itemModal"); if(!m||!it) return;
     var q=qualityZh(it.quality);
     var head='<div class="im-head">'+
@@ -508,6 +672,7 @@
           '<span class="cost item-cost">'+(it.cost?("¥"+it.cost):"—")+'</span></div></div></div>';
     var desc='<div class="modal-sec"><div class="modal-sec-title">描述</div>'+
       '<p class="modal-text">'+esc(it.desc||"无")+'</p></div>';
+    var acquire=itemAcquireSection(it);
     var stats='<div class="modal-sec"><div class="modal-sec-title">属性（被动）</div>'+kvHtml(it.stats)+'</div>';
     var active='';
     if(it.active){
@@ -531,7 +696,7 @@
           '<div class="recipe-note">'+[it.disassemble?"可拆分":"不可拆分", it.excludeCraftable?"不可作合成材料":""].filter(Boolean).join(" · ")+'</div>';
       }
     }else{
-      recipeHtml='<p class="modal-empty">无（商店/中立直接获取）</p>';
+      recipeHtml='<p class="modal-empty">无（商店直接获取）</p>';
     }
     var recipe='<div class="modal-sec"><div class="modal-sec-title">合成</div>'+recipeHtml+'</div>';
     var upParts=[];
@@ -550,7 +715,7 @@
     var source='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">'+esc(it.source||"无")+'</p></div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="itemClose" aria-label="关闭">✕</button>'+
-      head+desc+stats+active+recipe+upgrade+source+'</div>';
+      head+acquire+desc+stats+active+recipe+upgrade+source+'</div>';
     m.hidden=false; document.body.classList.add("modal-open");
     var c=document.getElementById("itemClose"); if(c) c.addEventListener("click",closeItem);
   }
@@ -562,7 +727,19 @@
   }
   function setupItemControls(){
     var s=document.getElementById("itemSearch");
-    if(s){s.addEventListener("input",function(){itemState.q=s.value;renderItems();});}
+    if(s){s.addEventListener("input",function(){itemState.q=s.value;renderItemAllView();});}
+    var sel=document.getElementById("itemHeroSelect");
+    if(sel){sel.addEventListener("change",function(){itemState.heroKey=sel.value;renderItemHeroView();});}
+    var sw=document.getElementById("itemViewSwitch");
+    if(sw){sw.querySelectorAll(".view-btn").forEach(function(b){b.addEventListener("click",function(){switchItemView(b.getAttribute("data-view"));});});}
+    var filters=document.getElementById("itemPoolFilters");
+    if(filters){filters.querySelectorAll(".item-filter").forEach(function(b){b.addEventListener("click",function(){
+      itemState.filter=b.getAttribute("data-filter");
+      filters.querySelectorAll(".item-filter").forEach(function(x){x.classList.toggle("active",x===b);});
+      renderItemAllView();
+    });});}
+    var unused=document.getElementById("itemShowUnused");
+    if(unused){unused.addEventListener("change",function(){itemState.showUnused=unused.checked;renderItemAllView();});}
   }
 
   /* ---------- 顶栏 / 滚动 ---------- */

@@ -214,16 +214,44 @@
   <!-- ============ ITEMS ============ -->
   <section class="section" id="items">
     <div class="section-head" data-reveal>
-      <span class="kicker">装备 · 商店物品</span>
+      <span class="kicker">装备 · 英雄物品池</span>
       <h2>装备图鉴</h2>
-      <p class="section-sub">本模式装备与数值（来自解包数据，供参考）</p>
+      <p class="section-sub">本模式商店按「英雄物品池」加权随机刷新：可获得装备仅来自英雄池；其余为阿哈利姆天地迷宫残留（本模式不使用）。数据来自解包，供参考。</p>
     </div>
-    <div class="relic-toolbar" data-reveal>
-      <input id="itemSearch" class="search" type="search" placeholder="搜索装备名称 / 标签 / 数值…" autocomplete="off" />
+
+    <div class="item-viewbar" data-reveal>
+      <div class="view-switch" id="itemViewSwitch" role="tablist">
+        <button class="view-btn active" data-view="hero" role="tab" aria-selected="true">按英雄查看</button>
+        <button class="view-btn" data-view="all" role="tab" aria-selected="false">全部图鉴</button>
+      </div>
     </div>
-    <div class="relic-meta" data-reveal><span id="itemCount"></span></div>
-    <div class="item-grid" id="itemGrid" data-reveal></div>
-    <div class="empty" id="itemEmpty" hidden>没有匹配的装备，换个关键词试试。</div>
+
+    <!-- 按英雄查看 -->
+    <div id="itemHeroView" class="item-hero-view">
+      <div class="item-hero-bar" data-reveal>
+        <label class="hero-select-label" for="itemHeroSelect">选择英雄</label>
+        <select id="itemHeroSelect" class="hero-select"></select>
+      </div>
+      <div id="itemHeroGroups"></div>
+    </div>
+
+    <!-- 全部图鉴 -->
+    <div id="itemAllView" class="item-all-view" hidden>
+      <div class="relic-toolbar" data-reveal>
+        <input id="itemSearch" class="search" type="search" placeholder="搜索装备名称 / 标签 / 数值…" autocomplete="off" />
+      </div>
+      <div class="item-filters" id="itemPoolFilters" data-reveal>
+        <button class="item-filter active" data-filter="all">全部</button>
+        <button class="item-filter" data-filter="hero">英雄池可获得</button>
+      </div>
+      <div class="relic-meta" data-reveal>
+        <span id="itemCount"></span>
+        <label class="switch"><input type="checkbox" id="itemShowUnused" /> 显示遗留/未使用（<span id="itemUnusedCount">—</span>，天地迷宫残留）</label>
+      </div>
+      <div class="item-grid" id="itemGrid"></div>
+      <div class="empty" id="itemEmpty" hidden>没有匹配的装备，换个关键词试试。</div>
+    </div>
+
     <div id="itemModal" class="modal" hidden></div>
   </section>
 
@@ -392,6 +420,7 @@
 <script src="data_augments.js"></script>
 <script src="data_tarot.js"></script>
 <script src="data_items.js"></script>
+<script src="data_item_pools.js"></script>
 <script src="data_heroes.js"></script>
 <script src="app.js"></script>
 </body>
