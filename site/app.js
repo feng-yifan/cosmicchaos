@@ -522,7 +522,7 @@
     }else if(r.bindHero){
       bindParts+='<p class="modal-related">相关纪念品（推断，据描述，非获取限定）：<b>'+esc(r.bindHeroZh||r.hero||r.bindHero)+'</b></p>';
     }
-    var src='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池 获得（非购买、非中立怪掉落）</p>'+bindParts+'</div>';
+    var src='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池 获得（非购买获得）</p>'+bindParts+'</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="relicClose" aria-label="关闭">✕</button>'+
       head+effect+base+augSec+src+'</div>';
@@ -1062,7 +1062,7 @@
       }else{
         upHtml='<p class="hm-relic-up-empty">该纪念品无强化（升级）条目</p>';
       }
-      /* 来源（与纪念品详情弹窗 openRelic 一致，非中立怪掉落）与主动使用标记 */
+      /* 来源（与纪念品详情弹窗 openRelic 一致）与主动使用标记 */
       var metaBits=['来源：门奖 / Crumpy / 限时特惠 / 英雄纪念品池'];
       if(r.activatable) metaBits.push('可主动使用');
       var metaHtml='<div class="hm-relic-meta">'+esc(metaBits.join(" · "))+'</div>';

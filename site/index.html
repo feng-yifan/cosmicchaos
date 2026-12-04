@@ -147,7 +147,7 @@
     <div class="section-head" data-reveal>
       <span class="kicker">03 · 物品池</span>
       <h2>按英雄查看商店候选</h2>
-      <p class="section-sub">各英雄商店的基础物品候选、古董候选与（存疑的）纪念品候选池；仅代表该英雄可能刷出，<b>非全部可获得</b>。</p>
+      <p class="section-sub">各英雄商店的基础物品候选、古董候选与纪念品候选池。</p>
     </div>
     <div class="item-hero-bar" data-reveal>
       <span class="hero-select-label">选择英雄</span>
@@ -161,7 +161,7 @@
     <div class="section-head" data-reveal>
       <span class="kicker">04 · 纪念品（遗物）</span>
       <h2>178 件打破规则的收集品</h2>
-      <p class="section-sub">纪念品是门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池获得的强力被动（非购买、非中立怪掉落），能把英雄改造成完全不同的样子。<b>部分纪念品关联某英雄的技能主题（RelicHero），但并不限定该英雄获取；真实装备限制只有近战/远程限定（RelicRestriction）。</b></p>
+      <p class="section-sub">纪念品是门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池获得的强力被动，能把英雄改造成完全不同的样子。<b>部分纪念品关联某英雄的技能主题（RelicHero），但并不限定该英雄获取；真实装备限制只有近战/远程限定（RelicRestriction）。</b></p>
     </div>
 
     <div class="relic-toolbar" data-reveal>
@@ -212,7 +212,7 @@
     <div class="mini-grid" data-reveal>
       <div class="mini"><span class="mini-ic">🤡</span><h4>小丑杂兵</h4><p>近战肉盾到巨型小丑，血量从 40 到 33000 跨度极大。</p></div>
       <div class="mini"><span class="mini-ic">🐸</span><h4>两栖·虫群</h4><p>青蛙、毒蛙、虫群，成群出现、带控制。</p></div>
-      <div class="mini"><span class="mini-ic">📦</span><h4>机关物件</h4><p>木箱、爆桶、馅饼投石车、宝箱（内藏陷阱）。</p></div>
+      <div class="mini"><span class="mini-ic">📦</span><h4>机关物件</h4><p>木箱、爆桶、馅饼投石车、宝箱。</p></div>
       <div class="mini"><span class="mini-ic">💀</span><h4>精英怪</h4><p>宇宙恐魔、分裂恐魔、无面虚空、不朽小丑等。</p></div>
       <div class="mini"><span class="mini-ic">🤖</span><h4>自动机首领</h4><p>七台机械复制体，各带英雄招牌技能。</p></div>
       <div class="mini"><span class="mini-ic">☠️</span><h4>宇宙肉山</h4><p>HP 999999 的处决型存在，构成「撤离」压力。</p></div>
@@ -328,14 +328,8 @@
       <div class="mini"><span class="mini-ic">🚲</span><h4>独轮车竞速</h4><p>绕赛道加速、转弯躲障碍；撞车与香蕉会短暂眩晕。</p></div>
       <div class="mini"><span class="mini-ic">⚪</span><h4>滚球</h4><p>控制翻滚球体沿路径前进，躲避落下的炸弹。</p></div>
       <div class="mini"><span class="mini-ic">💥</span><h4>人体炮弹</h4><p>把自己当炮弹打靶，普通/金色/红色靶分值不同。</p></div>
-      <div class="mini"><span class="mini-ic">🎁</span><h4>神秘箱</h4><p>开箱配对翻牌，翻到金币或陷阱地雷。</p></div>
+      <div class="mini"><span class="mini-ic">🎁</span><h4>神秘箱</h4><p>开箱配对翻牌，翻到金币或炸弹。</p></div>
       <div class="mini"><span class="mini-ic">🤼</span><h4>大帐篷乱斗</h4><p>玩家互相乱斗竞速得分，最后一条命会持续流失。</p></div>
-    </div>
-
-    <h3 class="sub-h" data-reveal>⚠️ 陷阱房（无独立遭遇 · 是否使用存疑）</h3>
-    <div class="trap-note" data-reveal>
-      <p><b>结论（对抗复核）：本模式没有"独立的陷阱房遭遇"。</b>回合表共 15 项、遭遇表 <code>trap</code> 出现 0 次，全是 <code>arena_*</code> 战斗场地 + 小游戏 + 首领，回合结构为「各阶段 3 战斗 + 终章、Sideshow、GrandFinale、Encore」，均无陷阱房回合。</p>
-      <p>插件里的 <code>scripts/vscripts/traps/*.lua</code>（火焰/尖刺/摆锤/箭矢/喷毒）多数用 <b>DarkCarnival</b> 命名空间，另有 <code>maps/fire_traps.vpk</code>（火焰机关图）存在但<b>未被任何遭遇/竞技场引用</b>；引擎侧存在 <code>CDOTA_Modifier_AghsFort_TrapRoom_*</code> 等 AghsFort 命名类，未在本模式引用（存疑），不把前缀当作残留的唯一判据。<b>整体判定：可能未使用（存疑），不能确认为正式机制，也不宜断言"全是残留"。</b></p>
     </div>
 
     <h3 class="sub-h" data-reveal>🎟️ 欢乐屋事件 NPC</h3>
