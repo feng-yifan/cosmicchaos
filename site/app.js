@@ -705,19 +705,10 @@
     if(count) count.textContent="显示 "+list.length+" / "+data.length+" 件装备";
     if(empty) empty.hidden=list.length>0;
 
-    /* 多列布局：每列一个类别，图标竖向堆叠；古董列最左；消耗品(仅1件)并入“第二短的列” */
+    /* 多列布局：每列一个类别，图标竖向堆叠；古董列最左；消耗品独立一列；各列等宽铺满 */
     var byCat={};
     list.forEach(function(it){ var c=it.shopCat||"其它"; (byCat[c]=byCat[c]||[]).push(it); });
-    var consum=byCat["消耗品"]||[];
-    var mergedInfo="";
-    if(consum.length){
-      var others=Object.keys(byCat).filter(function(c){return c!=="消耗品";});
-      others.sort(function(a,b){return byCat[a].length-byCat[b].length;});
-      var tgt=others[0];
-      if(tgt){ byCat[tgt]=byCat[tgt].concat(consum); mergedInfo="（含消耗品）"; }
-      delete byCat["消耗品"];
-    }
-    var ORDER=["古董","属性","装备","神秘商店","配件","辅助","法器","防具","兵刃","宝物","其它"];
+    var ORDER=["古董","消耗品","属性","装备","神秘商店","配件","辅助","法器","防具","兵刃","宝物","其它"];
     var cols=ORDER.filter(function(c){return byCat[c]&&byCat[c].length;});
     Object.keys(byCat).forEach(function(c){ if(cols.indexOf(c)<0 && byCat[c].length) cols.push(c); });
     var html='<div class="item-cols">'+cols.map(function(c){
