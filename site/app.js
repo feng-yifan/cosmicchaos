@@ -323,7 +323,7 @@
   }
 
   /* ---------- 渲染纪念品（可筛选） ---------- */
-  var relicState={q:"",tag:"全部",hideDisabled:false};
+  var relicState={q:"",inc:[],exc:[],hideDisabled:false};
   var itemState={q:""};
   function relicAccent(cost){return {"5200":"#ffcf6b","4400":"#ff3d8b","4000":"#a768ff","3600":"#3ee0cf"}[cost]||"#3ee0cf";}
 
@@ -335,15 +335,24 @@
 
   function renderTagFilters(data){
     var wrap=document.getElementById("tagFilters"); if(!wrap) return;
-    var tags=["全部"].concat(allTags(data));
-    wrap.innerHTML=tags.map(function(t){
-      return '<button class="tf'+(t===relicState.tag?" active":"")+'" data-tag="'+esc(t)+'">'+esc(t)+'</button>';
+    var tags=allTags(data);
+    var html='<button class="tf tf-reset" data-reset="1">✕ 清除筛选</button>';
+    html+=tags.map(function(t){
+      var inc=relicState.inc.indexOf(t)>=0, exc=relicState.exc.indexOf(t)>=0;
+      var cls="tf"+(inc?" inc":exc?" exc":"");
+      var mark=inc?" ✓":(exc?" ✕":"");
+      return '<button class="'+cls+'" data-tag="'+esc(t)+'" title="单击=包含，再点=排除，三点=清除">'+esc(t)+mark+'</button>';
     }).join("");
+    wrap.innerHTML=html;
     wrap.querySelectorAll(".tf").forEach(function(btn){
       btn.addEventListener("click",function(){
-        relicState.tag=btn.getAttribute("data-tag");
-        wrap.querySelectorAll(".tf").forEach(function(b){b.classList.toggle("active",b===btn);});
-        renderRelics();
+        if(btn.getAttribute("data-reset")){relicState.inc=[];relicState.exc=[];renderTagFilters(data);renderRelics();return;}
+        var t=btn.getAttribute("data-tag");
+        var i=relicState.inc.indexOf(t), e=relicState.exc.indexOf(t);
+        if(i>=0){relicState.inc.splice(i,1);relicState.exc.push(t);}      // 包含 -> 排除
+        else if(e>=0){relicState.exc.splice(e,1);}                         // 排除 -> 清除
+        else{relicState.inc.push(t);}                                      // 清除 -> 包含
+        renderTagFilters(data); renderRelics();
       });
     });
   }
@@ -357,7 +366,8 @@
     var q=relicState.q.trim().toLowerCase();
     var list=data.filter(function(r){
       if(relicState.hideDisabled && r.disabled) return false;
-      if(relicState.tag!=="全部" && r.tags.indexOf(relicState.tag)<0) return false;
+      if(relicState.inc.length && !relicState.inc.every(function(t){return r.tags.indexOf(t)>=0;})) return false;
+      if(relicState.exc.length && relicState.exc.some(function(t){return r.tags.indexOf(t)>=0;})) return false;
       if(q){
         var hay=(r.zh+" "+r.en+" "+(r.desc||"")+" "+r.tags.join(" ")).toLowerCase();
         if(hay.indexOf(q)<0) return false;
