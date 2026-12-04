@@ -669,11 +669,12 @@
   }
 
   /* 官网商店分类分组顺序（与 raw/datafeed/itemscategory.json 一致） */
-  var SHOP_GROUP_ORDER=["基础分类","合成分类","本模式"];
+  var SHOP_GROUP_ORDER=["基础分类","合成分类","古董","其它"];
   var SHOP_CAT_ORDER={
     "基础分类":["消耗品","属性","装备","其它","神秘商店"],
     "合成分类":["配件","辅助","法器","防具","兵刃","宝物"],
-    "本模式":["本模式专属"]
+    "古董":["古董"],
+    "其它":["未分类"]
   };
 
   /* 装备 «全部图鉴»：按 item.shopGroup / item.shopCat 分组，渲染高密度图标网格 */
@@ -709,7 +710,7 @@
     /* 分组：shopGroup -> shopCat -> items */
     var byGroup={};
     list.forEach(function(it){
-      var g=it.shopGroup||"本模式", c=it.shopCat||"本模式专属";
+      var g=it.shopGroup||"其它", c=it.shopCat||"未分类";
       if(!byGroup[g]) byGroup[g]={};
       if(!byGroup[g][c]) byGroup[g][c]=[];
       byGroup[g][c].push(it);

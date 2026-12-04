@@ -691,7 +691,10 @@ def main():
                     if _ik not in _cat_map:
                         _cat_map[_ik] = (_grp_name, _cat)
     for _e in data:
-        _sg, _sc = _cat_map.get(_e["key"], ("本模式", "本模式专属"))
+        if _e.get("category") == "古董":
+            _sg, _sc = "古董", "古董"
+        else:
+            _sg, _sc = _cat_map.get(_e["key"], ("其它", "未分类"))
         _e["shopGroup"] = _sg
         _e["shopCat"] = _sc
 
