@@ -176,46 +176,37 @@
   /* ---------- 敌人图鉴（可筛选 · 详情弹窗） ---------- */
   var ENEMY_CATS=["首领","精英","小兵","机关","召唤物","事件NPC"];
   var ENEMY_EMOJI={"首领":"🎭","精英":"💀","小兵":"🤡","机关":"📦","召唤物":"🌀","事件NPC":"🎟️"};
-  var enemyState={q:"",cat:"全部"};
+  var enemyState={q:"",open:{}};
 
   function enemyEmoji(cat){return ENEMY_EMOJI[cat]||"❓";}
 
-  function renderEnemyFilters(data){
-    var wrap=document.getElementById("enemyFilters"); if(!wrap) return;
-    var set={};
-    data.forEach(function(e){set[e.cat]=(set[e.cat]||0)+1;});
-    var cats=ENEMY_CATS.filter(function(c){return set[c];});
-    Object.keys(set).forEach(function(c){if(cats.indexOf(c)<0) cats.push(c);});
-    var items=[{cat:"全部",n:data.length}].concat(cats.map(function(c){return {cat:c,n:set[c]};}));
-    wrap.innerHTML=items.map(function(it){
-      return '<button class="tf'+(it.cat===enemyState.cat?" active":"")+'" data-cat="'+esc(it.cat)+'">'+esc(it.cat)+'<span class="tf-n">'+it.n+'</span></button>';
-    }).join("");
-    wrap.querySelectorAll(".tf").forEach(function(btn){
-      btn.addEventListener("click",function(){
-        enemyState.cat=btn.getAttribute("data-cat");
-        wrap.querySelectorAll(".tf").forEach(function(b){b.classList.toggle("active",b===btn);});
-        renderEnemyGallery();
-      });
-    });
-  }
-
-  function renderEnemyGallery(){
+  /* 按分类分组的可折叠手风琴：搜索时过滤并自动展开命中分组 */
+  function renderEnemyAccordion(){
     var data=(window.ENEMY_DATA||[]);
-    var grid=document.getElementById("enemyGrid"); if(!grid) return;
+    var wrap=document.getElementById("enemyAccordion"); if(!wrap) return;
     var count=document.getElementById("enemyCount");
     var q=enemyState.q.trim().toLowerCase();
-    var list=data.filter(function(e){
-      if(enemyState.cat!=="全部" && e.cat!==enemyState.cat) return false;
-      if(q){
-        var abis=(e.abilities||[]).map(function(a){return a.n;}).join(" ");
-        var hay=(e.n+" "+(e.cat||"")+" "+abis).toLowerCase();
-        if(hay.indexOf(q)<0) return false;
-      }
-      return true;
-    });
-    if(count) count.textContent="显示 "+list.length+" / "+data.length+" 个单位";
-    if(!list.length){grid.innerHTML='<div class="empty">没有匹配的敌人，换个关键词试试。</div>';return;}
-    grid.innerHTML=list.map(function(e){
+
+    if(!data.length){
+      wrap.innerHTML='<div class="empty">暂无敌人数据。</div>';
+      if(count) count.textContent="共 0 个单位";
+      return;
+    }
+
+    /* 分组：按 ENEMY_CATS 顺序（数据中出现的分类），未知分类追加在后 */
+    var byCat={};
+    data.forEach(function(e){(byCat[e.cat]=byCat[e.cat]||[]).push(e);});
+    var cats=ENEMY_CATS.filter(function(c){return byCat[c]&&byCat[c].length;});
+    Object.keys(byCat).forEach(function(c){if(cats.indexOf(c)<0) cats.push(c);});
+
+    function match(e){
+      if(!q) return true;
+      var abis=(e.abilities||[]).map(function(a){return a.n;}).join(" ");
+      var hay=(e.n+" "+(e.cat||"")+" "+abis).toLowerCase();
+      return hay.indexOf(q)>=0;
+    }
+
+    function cardHtml(e){
       var ico=e.icon
         ? '<img class="e-ico" src="'+esc(e.icon)+'" alt="" loading="lazy" onerror="this.remove()">'
         : '<div class="e-ico e-ico-ph" data-cat="'+esc(e.cat)+'">'+esc(enemyEmoji(e.cat))+'</div>';
@@ -226,12 +217,46 @@
           '<span class="e-badge" data-cat="'+esc(e.cat)+'">'+esc(e.cat)+'</span>'+
           '<div class="e-hp">'+hptxt+'</div>'+
         '</div></article>';
+    }
+
+    var hitTotal=0;
+    var html=cats.map(function(cat){
+      var all=byCat[cat];
+      var items=q?all.filter(match):all;
+      if(q){hitTotal+=items.length; if(!items.length) return "";}
+      var open=q?true:!!enemyState.open[cat];
+      return '<section class="acc-item'+(open?" open":"")+'" data-cat="'+esc(cat)+'">'+
+        '<button class="acc-head" type="button" aria-expanded="'+(open?"true":"false")+'">'+
+          '<span class="acc-emoji">'+esc(enemyEmoji(cat))+'</span>'+
+          '<span class="acc-title">'+esc(cat)+'</span>'+
+          '<span class="acc-count">'+items.length+'</span>'+
+          '<span class="acc-arrow">▸</span>'+
+        '</button>'+
+        '<div class="acc-body"><div class="enemy-grid">'+items.map(cardHtml).join("")+'</div></div>'+
+      '</section>';
     }).join("");
-    grid.querySelectorAll(".enemy-card").forEach(function(el){
+
+    wrap.innerHTML=html || '<div class="empty">没有匹配的敌人，换个关键词试试。</div>';
+
+    wrap.querySelectorAll(".acc-head").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        var sec=btn.parentNode;
+        var openNow=!sec.classList.contains("open");
+        sec.classList.toggle("open",openNow);
+        btn.setAttribute("aria-expanded",openNow?"true":"false");
+        enemyState.open[sec.getAttribute("data-cat")]=openNow;
+      });
+    });
+    wrap.querySelectorAll(".enemy-card").forEach(function(el){
       var open=function(){openEnemy(el.getAttribute("data-key"));};
       el.addEventListener("click",open);
       el.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();open();}});
     });
+
+    if(count){
+      if(q) count.textContent="命中 "+hitTotal+" / 共 "+data.length+" 个单位";
+      else count.textContent="共 "+data.length+" 个单位";
+    }
   }
 
   function findEnemy(key){
@@ -288,7 +313,7 @@
 
   function setupEnemyControls(){
     var search=document.getElementById("enemySearch");
-    if(search){search.addEventListener("input",function(){enemyState.q=search.value;renderEnemyGallery();});}
+    if(search){search.addEventListener("input",function(){enemyState.q=search.value;renderEnemyAccordion();});}
   }
 
   /* ---------- 渲染纪念品（可筛选） ---------- */
@@ -622,8 +647,7 @@
     renderAugments();
     renderTagFilters(window.RELIC_DATA||[]);
     renderRelics();
-    renderEnemyFilters(window.ENEMY_DATA||[]);
-    renderEnemyGallery();
+    renderEnemyAccordion();
     setupEnemyControls();
     setupNav(); setupReveal(); setupRelicControls(); setupEnemyModal(); setupHeroModal();
     renderPlanner();
