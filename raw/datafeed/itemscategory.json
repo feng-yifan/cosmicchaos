@@ -1,0 +1,250 @@
+{
+ "basic": [
+  {
+   "cat": "消耗品",
+   "items": [
+    "item_aghanims_shard",
+    "item_bottle",
+    "item_dust",
+    "item_blood_grenade",
+    "item_tango",
+    "item_flask",
+    "item_enchanted_mango",
+    "item_ward_sentry",
+    "item_ward_observer",
+    "item_smoke_of_deceit",
+    "item_faerie_fire",
+    "item_clarity",
+    "item_tpscroll"
+   ]
+  },
+  {
+   "cat": "属性",
+   "items": [
+    "item_diadem",
+    "item_staff_of_wizardry",
+    "item_blade_of_alacrity",
+    "item_ogre_axe",
+    "item_crown",
+    "item_robe",
+    "item_boots_of_elves",
+    "item_belt_of_strength",
+    "item_circlet",
+    "item_mantle",
+    "item_slippers",
+    "item_gauntlets",
+    "item_branches"
+   ]
+  },
+  {
+   "cat": "装备",
+   "items": [
+    "item_mithril_hammer",
+    "item_claymore",
+    "item_javelin",
+    "item_blitz_knuckles",
+    "item_broadsword",
+    "item_helm_of_iron_will",
+    "item_chainmail",
+    "item_gloves",
+    "item_blades_of_attack",
+    "item_blight_stone",
+    "item_orb_of_venom",
+    "item_infused_raindrop",
+    "item_ring_of_protection",
+    "item_quelling_blade",
+    "item_quarterstaff",
+    "item_orb_of_frost",
+    "item_splintmail"
+   ]
+  },
+  {
+   "cat": "其它",
+   "items": [
+    "item_void_stone",
+    "item_ring_of_health",
+    "item_blink",
+    "item_ghost",
+    "item_shadow_amulet",
+    "item_voodoo_mask",
+    "item_lifesteal",
+    "item_gem",
+    "item_boots",
+    "item_cloak",
+    "item_wind_lace",
+    "item_fluffy_hat",
+    "item_magic_stick",
+    "item_sobi_mask",
+    "item_ring_of_regen",
+    "item_shawl",
+    "item_wizard_hat",
+    "item_chasm_stone"
+   ]
+  },
+  {
+   "cat": "神秘商店",
+   "items": [
+    "item_relic",
+    "item_eagle",
+    "item_reaver",
+    "item_mystic_staff",
+    "item_demon_edge",
+    "item_ultimate_orb",
+    "item_hyperstone",
+    "item_platemail",
+    "item_talisman_of_evasion",
+    "item_point_booster",
+    "item_vitality_booster",
+    "item_energy_booster",
+    "item_cornucopia",
+    "item_tiara_of_selemene",
+    "item_ring_of_tarrasque"
+   ]
+  }
+ ],
+ "upgrade": [
+  {
+   "cat": "配件",
+   "items": [
+    "item_moon_shard",
+    "item_travel_boots",
+    "item_helm_of_the_dominator",
+    "item_hand_of_midas",
+    "item_mask_of_madness",
+    "item_pers",
+    "item_oblivion_staff",
+    "item_phase_boots",
+    "item_power_treads",
+    "item_falcon_blade",
+    "item_orb_of_corrosion",
+    "item_soul_ring",
+    "item_bracer",
+    "item_wraith_band",
+    "item_null_talisman",
+    "item_magic_wand",
+    "item_bloodslinger"
+   ]
+  },
+  {
+   "cat": "辅助",
+   "items": [
+    "item_devastator",
+    "item_boots_of_bearing",
+    "item_guardian_greaves",
+    "item_pipe",
+    "item_spirit_vessel",
+    "item_vladmir",
+    "item_holy_locket",
+    "item_mekansm",
+    "item_ancient_janggo",
+    "item_arcane_boots",
+    "item_pavise",
+    "item_tranquil_boots",
+    "item_urn_of_shadows",
+    "item_headdress",
+    "item_ring_of_basilius",
+    "item_buckler",
+    "item_essence_distiller",
+    "item_caduceus"
+   ]
+  },
+  {
+   "cat": "法器",
+   "items": [
+    "item_wind_waker",
+    "item_gungir",
+    "item_sheepstick",
+    "item_octarine_core",
+    "item_refresher",
+    "item_ultimate_scepter",
+    "item_solar_crest",
+    "item_orchid",
+    "item_dagon",
+    "item_rod_of_atos",
+    "item_cyclone",
+    "item_witch_blade",
+    "item_aether_lens",
+    "item_force_staff",
+    "item_glimmer_cape",
+    "item_veil_of_discord",
+    "item_crellas_crozier",
+    "item_starforge"
+   ]
+  },
+  {
+   "cat": "防具",
+   "items": [
+    "item_helm_of_the_overlord",
+    "item_bloodstone",
+    "item_assault",
+    "item_heart",
+    "item_shivas_guard",
+    "item_sphere",
+    "item_manta",
+    "item_hurricane_pike",
+    "item_black_king_bar",
+    "item_lotus_orb",
+    "item_crimson_guard",
+    "item_soul_booster",
+    "item_aeon_disk",
+    "item_blade_mail",
+    "item_vanguard",
+    "item_consecrated_wraps",
+    "item_ristuls_devotion",
+    "item_berserkers_sabatons"
+   ]
+  },
+  {
+   "cat": "兵刃",
+   "items": [
+    "item_angels_demise",
+    "item_disperser",
+    "item_abyssal_blade",
+    "item_bloodthorn",
+    "item_rapier",
+    "item_silver_edge",
+    "item_greater_crit",
+    "item_radiance",
+    "item_butterfly",
+    "item_monkey_king_bar",
+    "item_nullifier",
+    "item_ethereal_blade",
+    "item_bfury",
+    "item_desolator",
+    "item_invis_sword",
+    "item_basher",
+    "item_armlet",
+    "item_meteor_hammer",
+    "item_lesser_crit",
+    "item_specialists_array",
+    "item_hydras_breath",
+    "item_skypiercer"
+   ]
+  },
+  {
+   "cat": "宝物",
+   "items": [
+    "item_harpoon",
+    "item_arcane_blink",
+    "item_swift_blink",
+    "item_overwhelming_blink",
+    "item_mjollnir",
+    "item_skadi",
+    "item_satanic",
+    "item_yasha_and_kaya",
+    "item_sange_and_yasha",
+    "item_kaya_and_sange",
+    "item_heavens_halberd",
+    "item_phylactery",
+    "item_mage_slayer",
+    "item_diffusal_blade",
+    "item_maelstrom",
+    "item_echo_sabre",
+    "item_kaya",
+    "item_yasha",
+    "item_sange",
+    "item_dragon_lance"
+   ]
+  }
+ ]
+}

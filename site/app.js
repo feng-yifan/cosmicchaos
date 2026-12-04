@@ -390,7 +390,7 @@
 
   /* ---------- 渲染纪念品（可筛选） ---------- */
   var relicState={q:"",inc:[],exc:[],hideDisabled:false};
-  var itemState={q:"",view:"hero",heroKey:null,filter:"all",showUnverified:false};
+  var itemState={q:"",heroKey:null,showUnverified:false};
   function relicAccent(cost){return {"5200":"#ffcf6b","4400":"#ff3d8b","4000":"#a768ff","3600":"#3ee0cf"}[cost]||"#3ee0cf";}
 
   function allTags(data){
@@ -443,21 +443,19 @@
     if(count) count.textContent="显示 "+list.length+" / "+data.length+" 件纪念品";
     if(empty) empty.hidden=list.length>0;
     grid.innerHTML=list.map(function(r){
-      var chips=(r.tags||[]).slice(0,3).map(function(t){
+      /* 紧凑卡片：只保留真实标签（剔除「被动」与「已禁用」状态），最多 3 个 */
+      var chips=(r.tags||[]).filter(function(t){return t!=="被动" && t!=="已禁用";}).slice(0,3).map(function(t){
         return '<span class="rtag">'+esc(t)+'</span>';
       }).join("");
-      /* RelicHero 仅为关联英雄/技能来源/主题，非获取限定：弱化样式并明示 */
-      var assocChip=r.relicHero?'<span class="rtag rtag-assoc" title="关联英雄（技能来源/主题），不限定获取">关联英雄：'+esc(r.hardHero||r.relicHero)+'</span>':'';
-      return '<article class="relic" data-key="'+esc(r.k)+'" style="--accent:'+relicAccent(r.cost)+'">'+
+      return '<article class="relic relic--compact" data-key="'+esc(r.k)+'" style="--accent:'+relicAccent(r.cost)+'">'+
         (r.disabled?'<span class="disabled-badge">已禁用</span>':'')+
         '<div class="relic-head">'+
           '<div class="relic-ico-wrap"><img class="relic-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
-          '<div class="relic-titlewrap"><h4>'+esc(r.zh)+(r.en?'<small>'+esc(r.en)+'</small>':'')+'</h4>'+
-            '<div class="relic-tags">'+chips+assocChip+'</div>'+
+          '<div class="relic-titlewrap"><h4>'+esc(r.zh)+'</h4>'+
+            (chips?'<div class="relic-tags">'+chips+'</div>':'')+
           '</div>'+
           '<span class="cost" data-tier="'+esc(r.cost)+'">'+(r.cost?("¥"+r.cost):"—")+'</span>'+
         '</div>'+
-        '<p class="relic-desc">'+esc(r.desc||"（暂无描述）")+'</p>'+
         '</article>';
     }).join("");
     grid.querySelectorAll(".relic").forEach(function(el){
@@ -609,7 +607,7 @@
     var idx=relicPoolCard._idx||(relicPoolCard._idx=relicIndex());
     var r=idx[relicFromPoolKey(raw)];
     if(!r) return "";
-    var tag=(r.tags&&r.tags[0])||"纪念品";
+    var tag=(r.tags||[]).filter(function(t){return t!=="被动";})[0]||"纪念品";
     return '<article class="item-card relic-pool-card" data-relic="'+esc(r.k)+'">'+
       '<div class="item-head">'+
         '<div class="item-ico-wrap"><img class="item-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
@@ -662,6 +660,15 @@
     });
   }
 
+  /* 官网商店分类分组顺序（与 raw/datafeed/itemscategory.json 一致） */
+  var SHOP_GROUP_ORDER=["基础分类","合成分类","本模式"];
+  var SHOP_CAT_ORDER={
+    "基础分类":["消耗品","属性","装备","其它","神秘商店"],
+    "合成分类":["配件","辅助","法器","防具","兵刃","宝物"],
+    "本模式":["本模式专属"]
+  };
+
+  /* 装备 «全部图鉴»：按 item.shopGroup / item.shopCat 分组，渲染高密度图标网格 */
   function renderItemAllView(){
     var data=window.ITEM_DATA||[];
     var grid=document.getElementById("itemGrid");
@@ -675,40 +682,54 @@
       return;
     }
     var unvN=data.filter(function(it){return it.unverified;}).length;
-    var unusedLabel=document.getElementById("itemUnverifiedCount");
-    if(unusedLabel) unusedLabel.textContent=unvN;
+    var unvLabel=document.getElementById("itemUnverifiedCount");
+    if(unvLabel) unvLabel.textContent=unvN;
     var q=itemState.q.trim().toLowerCase();
     var list=data.filter(function(it){
-      var srcs=it.sources||[];
       if(it.unverified && !itemState.showUnverified) return false;
-      if(itemState.filter!=="all" && srcs.indexOf(itemState.filter)<0) return false;
       if(!q) return true;
       var hay=[it.zh||"",it.en||"",it.key||""].join(" ");
       (it.stats||[]).forEach(function(s){hay+=" "+(s.l||"")+" "+(s.v||"");});
       (it.recipe||[]).forEach(function(r){hay+=" "+(r.zh||r.key||"");});
-      (srcs||[]).forEach(function(s){hay+=" "+s;});
-      hay+=" "+(it.desc||"");
+      (it.sources||[]).forEach(function(s){hay+=" "+s;});
+      hay+=" "+(it.desc||"")+" "+(it.shopGroup||"")+" "+(it.shopCat||"");
       return hay.toLowerCase().indexOf(q)>=0;
     });
     if(count) count.textContent="显示 "+list.length+" / "+data.length+" 件装备";
     if(empty) empty.hidden=list.length>0;
-    grid.innerHTML=list.map(itemCard).join("");
+
+    /* 分组：shopGroup -> shopCat -> items */
+    var byGroup={};
+    list.forEach(function(it){
+      var g=it.shopGroup||"本模式", c=it.shopCat||"本模式专属";
+      if(!byGroup[g]) byGroup[g]={};
+      if(!byGroup[g][c]) byGroup[g][c]=[];
+      byGroup[g][c].push(it);
+    });
+    var groupOrder=SHOP_GROUP_ORDER.slice();
+    Object.keys(byGroup).forEach(function(g){ if(groupOrder.indexOf(g)<0) groupOrder.push(g); });
+    var html="";
+    groupOrder.forEach(function(g){
+      var cats=byGroup[g]; if(!cats) return;
+      var itemsCount=0; Object.keys(cats).forEach(function(c){ itemsCount+=cats[c].length; });
+      var catOrder=(SHOP_CAT_ORDER[g]||[]).slice();
+      Object.keys(cats).forEach(function(c){ if(catOrder.indexOf(c)<0) catOrder.push(c); });
+      var subsections=catOrder.filter(function(c){return cats[c]&&cats[c].length;}).map(function(c){
+        var cards=cats[c].map(itemCard).join("");
+        return '<div class="item-subgroup">'+
+          '<div class="item-subgroup-head">'+esc(c)+'<span class="item-subgroup-count">'+cats[c].length+'</span></div>'+
+          '<div class="item-grid item-grid--dense">'+cards+'</div>'+
+        '</div>';
+      }).join("");
+      html+='<div class="item-group">'+
+        '<div class="item-group-head"><h3>'+esc(g)+'</h3><span class="item-group-count">'+itemsCount+' 件</span></div>'+
+        subsections+
+      '</div>';
+    });
+    grid.innerHTML=html;
     grid.querySelectorAll(".item-card").forEach(function(el){
       el.addEventListener("click",function(){openItem(el.getAttribute("data-key"));});
     });
-  }
-
-  function switchItemView(view){
-    itemState.view=view;
-    var heroBtn=document.querySelector('.view-btn[data-view="hero"]');
-    var allBtn=document.querySelector('.view-btn[data-view="all"]');
-    var heroView=document.getElementById("itemHeroView");
-    var allView=document.getElementById("itemAllView");
-    if(heroBtn){ heroBtn.classList.toggle("active",view==="hero"); heroBtn.setAttribute("aria-selected",view==="hero"?"true":"false"); }
-    if(allBtn){ allBtn.classList.toggle("active",view==="all"); allBtn.setAttribute("aria-selected",view==="all"?"true":"false"); }
-    if(heroView) heroView.hidden=(view!=="hero");
-    if(allView) allView.hidden=(view!=="all");
-    if(view==="hero") renderItemHeroView(); else renderItemAllView();
   }
 
   function heroPortrait(key){var H=window.HERO_DATA||{};return (H[key]&&H[key].portrait)||"";}
@@ -749,57 +770,7 @@
       return '<div class="kv-row"><span class="kv-k">'+esc(p.l||lFallback||"数值")+'</span><span class="kv-v">'+esc(p.v)+'</span></div>';
     }).join("")+'</div>';
   }
-  /* 装备「获取」区（三渠道来源模型：英雄商店候选 / 限时特惠 / 可合成 / 未验证） */
-  function itemAcquireSection(it){
-    var srcs=it.sources||[];
-    var h='<div class="modal-sec modal-acquire"><div class="modal-sec-title">获取</div>';
-    if(!srcs.length){
-      h+='<div class="acq-warn">未验证：解包数据中未找到可获得入口（不在英雄池 / 限时特惠池 / 配方，且不在物品强化名册）。倾向未使用或引擎侧另有入口，存疑。</div>';
-    }else{
-      if(srcs.indexOf("英雄商店候选")>=0){
-        var hp=it.heroPool||[];
-        var basics=hp.filter(function(x){return x.group==="基础";});
-        var antiques=hp.filter(function(x){return x.group==="古董";});
-        h+='<div class="acq-block"><p class="acq-lead acq-hero">① 英雄商店候选（仅代表该英雄可刷出，非全部可获得）</p>';
-        if(antiques.length){
-          h+='<div class="acq-group"><span class="acq-group-label">古董池英雄（'+antiques.length+'）</span><div class="acq-chips">'+
-            antiques.map(function(x){return '<span class="acq-chip">'+esc(x.zh)+'</span>';}).join("")+'</div></div>';
-        }
-        if(basics.length){
-          h+='<div class="acq-group"><span class="acq-group-label">基础池英雄（'+basics.length+'）</span><div class="acq-chips">'+
-            basics.map(function(x){return '<span class="acq-chip">'+esc(x.zh)+'</span>';}).join("")+'</div></div>';
-        }
-        if(!hp.length){ h+='<p class="acq-note">无英雄池记录。</p>'; }
-        h+='</div>';
-      }
-      if(srcs.indexOf("限时特惠（全英雄）")>=0){
-        h+='<div class="acq-block"><p class="acq-lead acq-limited">② 限时特惠（全英雄）</p><p class="acq-note">来自全局限时特惠池，所有英雄都可能刷到并购买。</p></div>';
-      }
-      if(srcs.indexOf("可合成")>=0){
-        h+='<div class="acq-block"><p class="acq-lead acq-recipe">③ 可合成（配方）</p>';
-        var rec=it.recipe||[];
-        if(rec.length){
-          h+='<div class="acq-recipe-parts">'+rec.map(function(alt,idx){
-            var chips=(Array.isArray(alt)?alt:[alt]).map(function(r){return '<span class="acq-chip">'+esc(r.zh||r.key)+'</span>';}).join('<span class="acq-plus">+</span>');
-            return (rec.length>1?'<div class="acq-alt"><span class="acq-group-label">方案 '+(idx+1)+'</span>'+chips+'</div>':'<div>'+chips+'</div>');
-          }).join("")+'</div>';
-        }else{
-          h+='<p class="acq-note">该物品为合成材料，作为「合成树」中上级物品的组件参与合成。</p>';
-        }
-        h+='</div>';
-      }
-      if(srcs.indexOf("标准商店")>=0){
-        h+='<div class="acq-block"><p class="acq-lead">标准商店 / 合成</p><p class="acq-note">标准（非 DC 改版）物品，来自标准商店与合成体系。</p></div>';
-      }
-    }
-    h+='<p class="acq-growth"><b>等级成长：</b>'+
-      (it.inRoster
-        ? "可被物品强化放大（被动 / 主动数值按 25/50/75/100% 提升，可附带 +1 充能）。"
-        : "无等级成长。")+'</p>';
-    h+='</div>';
-    return h;
-  }
-  /* 合成树（上级/下级）：结构化三行——上级（可合成为）/ 本品 / 下级（合成材料） */
+  /* 合成树（上级/下级）：仅当存在上级或下级时才显示；不显示「本品」行 */
   function recipeTreeSection(it){
     var idx=itemIndex();
     function chip(o){
@@ -811,41 +782,59 @@
     function joinChips(arr){ return arr.map(chip).join('<span class="rt-arrow">+</span>'); }
     var parents=it.parents||[];
     var children=it.children||[];
-    // 合成树只认本模式插件定义的配方：上级、下级都没有时，直接说明本模式无合成配方
-    if(!children.length && !parents.length){
-      return '<div class="modal-sec"><div class="modal-sec-title">合成树（上级/下级）</div>'+
-        '<div class="recipe-tree"><div class="rt-row"><span class="rt-label">合成树</span>'+
-        '<div class="rt-empty">本模式无合成配方（商店 / 限时特惠直接获得）</div></div></div></div>';
-    }
+    // 上级、下级都没有 → 整块不显示（返回空字符串）
+    if(!parents.length && !children.length){ return ""; }
+    var rows=[];
     // 上级（可合成为）
-    var up=parents.length
-      ? '<div class="rt-chips">'+joinChips(parents)+'</div>'
-      : '<div class="rt-empty">（无上级，最终装备）</div>';
-    // 本品（高亮）
-    var self='<div class="rt-chips"><span class="rt-item rt-self" title="当前物品">'+
-      '<img class="rt-ico" src="'+esc(it.icon||"")+'" alt="" onerror="this.style.visibility=\'hidden\'">'+
-      '<span class="rt-name">'+esc(it.zh||it.key||"")+'</span></span></div>';
+    if(parents.length){
+      rows.push('<div class="rt-row"><span class="rt-label">上级<br><em>可合成为</em></span><div class="rt-chips">'+joinChips(parents)+'</div></div>');
+    }
     // 下级（合成材料）：多套配方按"方案N"分组，否则单行
-    var rec=it.recipe||[];
-    var down;
-    if(rec.length>1){
-      down='<div class="rt-down rt-down-alts">'+rec.map(function(alt,i2){
-        var arr=(Array.isArray(alt)?alt:[alt]);
-        return '<div class="rt-alt"><span class="rt-alt-label">方案 '+(i2+1)+'</span><span class="rt-chips">'+joinChips(arr)+'</span></div>';
-      }).join("")+'</div>';
-    }else if(rec.length===1){
-      down='<div class="rt-down"><div class="rt-chips">'+joinChips((Array.isArray(rec[0])?rec[0]:[rec[0]]))+'</div></div>';
-    }else if(children.length){
-      down='<div class="rt-down"><div class="rt-chips">'+joinChips(children)+'</div></div>';
-    }else{
-      down='<div class="rt-down"><div class="rt-empty">（无下级，基础物品）</div></div>';
+    if(children.length){
+      var rec=it.recipe||[];
+      var down;
+      if(rec.length>1){
+        down='<div class="rt-down rt-down-alts">'+rec.map(function(alt,i2){
+          var arr=(Array.isArray(alt)?alt:[alt]);
+          return '<div class="rt-alt"><span class="rt-alt-label">方案 '+(i2+1)+'</span><span class="rt-chips">'+joinChips(arr)+'</span></div>';
+        }).join("")+'</div>';
+      }else if(rec.length===1){
+        down='<div class="rt-down"><div class="rt-chips">'+joinChips((Array.isArray(rec[0])?rec[0]:[rec[0]]))+'</div></div>';
+      }else{
+        down='<div class="rt-down"><div class="rt-chips">'+joinChips(children)+'</div></div>';
+      }
+      rows.push('<div class="rt-row"><span class="rt-label">下级<br><em>合成材料</em></span>'+down+'</div>');
     }
     return '<div class="modal-sec"><div class="modal-sec-title">合成树（上级/下级）</div>'+
-      '<div class="recipe-tree">'+
-        '<div class="rt-row"><span class="rt-label">上级<br><em>可合成为</em></span>'+up+'</div>'+
-        '<div class="rt-row"><span class="rt-label">本品</span>'+self+'</div>'+
-        '<div class="rt-row"><span class="rt-label">下级<br><em>合成材料</em></span>'+down+'</div>'+
-      '</div></div>';
+      '<div class="recipe-tree">'+rows.join("")+'</div></div>';
+  }
+
+  /* 所属英雄池：用英雄头像图标展示该物品所在英雄商店候选池（基础池 / 古董池），不显示英雄名称文字 */
+  function heroPoolSection(it){
+    var hp=it.heroPool||[];
+    var h='<div class="modal-sec hero-pool-sec"><div class="modal-sec-title">所属英雄池</div>';
+    if(!hp.length){
+      return h+'<p class="modal-empty">无（非英雄商店候选）</p></div>';
+    }
+    var H=window.HERO_DATA||{};
+    function avatar(x){
+      var key=(x&&x.key)||"";
+      var zh=(x&&x.zh)||(H[key]&&H[key].zh)||key||"";
+      var portrait=(H[key]&&H[key].portrait)||"";
+      var initial=zh?zh.slice(0,1):"";
+      return '<span class="hp-avatar" title="'+esc(zh)+'">'+
+        (portrait?'<img src="'+esc(portrait)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+
+        '<i class="hp-ph">'+esc(initial)+'</i></span>';
+    }
+    var basics=hp.filter(function(x){return x.group==="基础";});
+    var antiques=hp.filter(function(x){return x.group==="古董";});
+    function group(label,arr){
+      if(!arr.length) return "";
+      return '<div class="hp-group"><span class="hp-group-label">'+esc(label)+'（'+arr.length+'）</span>'+
+        '<div class="hp-row">'+arr.map(avatar).join("")+'</div></div>';
+    }
+    h+=group("基础池",basics)+group("古董池",antiques);
+    return h+'</div>';
   }
   function openItem(key, override){
     var it=override||null;
@@ -855,41 +844,23 @@
     }
     var m=document.getElementById("itemModal"); if(!m||!it) return;
     var q=qualityZh(it.quality);
+    var catBadge=(it.category&&it.category!=="标准物品")?'<span class="cat-badge" data-cat="'+esc(it.category)+'">'+esc(it.category)+'</span>':'';
+    var limited=(it.sources&&it.sources.indexOf("限时特惠（全英雄）")>=0)?'<span class="limit-badge">限时特惠</span>':'';
     var head='<div class="im-head">'+
       '<div class="im-icowrap"><img class="im-ico" src="'+esc(it.icon||"")+'" alt="" onerror="this.style.visibility=\'hidden\'"></div>'+
       '<div class="im-title"><h3>'+esc(it.zh)+(it.en?'<span class="rm-en">'+esc(it.en)+'</span>':'')+'</h3>'+
-        '<div class="im-meta"><span class="cat-badge" data-cat="'+esc(it.category||"")+'">'+esc(it.category||"")+'</span>'+
+        '<div class="im-meta">'+limited+catBadge+
           (q?'<span class="quality-badge">'+esc(q)+'</span>':'')+
           '<span class="cost item-cost">'+(it.cost?("¥"+it.cost):"—")+'</span></div></div></div>';
+    var heroPool=heroPoolSection(it);
+    var tree=recipeTreeSection(it);
     var desc='<div class="modal-sec"><div class="modal-sec-title">描述</div>'+
       '<p class="modal-text">'+esc(it.desc||"无")+'</p></div>';
-    var acquire=itemAcquireSection(it);
     var stats='<div class="modal-sec"><div class="modal-sec-title">属性（被动）</div>'+kvHtml(it.stats)+'</div>';
     var active='';
     if(it.active){
       active='<div class="modal-sec"><div class="modal-sec-title">主动</div>'+kvHtml(it.activeInfo)+'</div>';
     }
-    var rec=it.recipe||[];
-    var recipeHtml;
-    if(rec.length){
-      var chipOne=function(r){return '<span class="recipe-chip"><img class="recipe-chip-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span>'+esc(r.zh||r.key||"")+'</span></span>';};
-      var multi=rec.length>1;
-      if(multi){
-        var rows=rec.map(function(alt,idx){
-          var chips=(Array.isArray(alt)?alt:[alt]).map(chipOne).join('<span class="recipe-plus">+</span>');
-          return '<div class="recipe-alt"><span class="recipe-alt-label">方案 '+(idx+1)+'</span><span class="recipe-alt-items">'+chips+'</span></div>';
-        }).join("");
-        recipeHtml='<div class="recipe-hint">任选其一即可（共 '+rec.length+' 种合成方式）</div><div class="recipe-alts">'+rows+'</div>'+
-          '<div class="recipe-note">'+[it.disassemble?"可拆分":"不可拆分", it.excludeCraftable?"不可作合成材料":""].filter(Boolean).join(" · ")+'</div>';
-      }else{
-        var chips=(Array.isArray(rec[0])?rec[0]:[rec[0]]).map(chipOne).join('<span class="recipe-plus">+</span>');
-        recipeHtml='<div class="recipe-chips">'+chips+'</div>'+
-          '<div class="recipe-note">'+[it.disassemble?"可拆分":"不可拆分", it.excludeCraftable?"不可作合成材料":""].filter(Boolean).join(" · ")+'</div>';
-      }
-    }else{
-      recipeHtml='<p class="modal-empty">'+(it.category==="标准物品"?"无（商店/限时特惠获得）":"无（商店直接获取）")+'</p>';
-    }
-    var recipe='<div class="modal-sec"><div class="modal-sec-title">合成</div>'+recipeHtml+'</div>';
     var upParts=[];
     if(it.upgrade){
       var raw=String(it.upgrade).replace(/^可被「物品强化」放大：/,"");
@@ -902,12 +873,10 @@
     } else if(it.charges){
       upParts.push('<p class="up-line"><b>充能：</b>初始充能 '+esc(it.charges)+'</p>');
     }
-    var upgrade='<div class="modal-sec"><div class="modal-sec-title">升级</div>'+(upParts.length?upParts.join(""):('<p class="modal-empty">'+(it.inRoster===false?'无等级成长（未在物品强化名册内）':'无')+'</p>'))+'</div>';
-    var tree=recipeTreeSection(it);
-    var source='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">'+esc(it.source||"无")+'</p></div>';
+    var upgrade='<div class="modal-sec"><div class="modal-sec-title">升级</div>'+(upParts.length?upParts.join(""):('<p class="modal-empty">'+(it.inRoster===false?'无升级（未在物品强化名册内）':'无')+'</p>'))+'</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="itemClose" aria-label="关闭">✕</button>'+
-      head+acquire+desc+stats+active+recipe+upgrade+tree+source+'</div>';
+      head+heroPool+tree+desc+stats+active+upgrade+'</div>';
     m.hidden=false; document.body.classList.add("modal-open");
     var c=document.getElementById("itemClose"); if(c) c.addEventListener("click",closeItem);
     m.querySelectorAll('[data-rtkey]').forEach(function(el){
@@ -923,14 +892,6 @@
   function setupItemControls(){
     var s=document.getElementById("itemSearch");
     if(s){s.addEventListener("input",function(){itemState.q=s.value;renderItemAllView();});}
-    var sw=document.getElementById("itemViewSwitch");
-    if(sw){sw.querySelectorAll(".view-btn").forEach(function(b){b.addEventListener("click",function(){switchItemView(b.getAttribute("data-view"));});});}
-    var filters=document.getElementById("itemPoolFilters");
-    if(filters){filters.querySelectorAll(".item-filter").forEach(function(b){b.addEventListener("click",function(){
-      itemState.filter=b.getAttribute("data-filter");
-      filters.querySelectorAll(".item-filter").forEach(function(x){x.classList.toggle("active",x===b);});
-      renderItemAllView();
-    });});}
     var unused=document.getElementById("itemShowUnverified");
     if(unused){unused.addEventListener("change",function(){itemState.showUnverified=unused.checked;renderItemAllView();});}
   }

@@ -191,7 +191,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .item-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--gold),var(--pink))}
 .item-card:hover{transform:translateY(-3px);border-color:var(--line-2);background:var(--panel-2)}
 /* 装备密集简卡：卡面只保留物品图标 + 中文名称，其余信息仅在点击弹窗中展示 */
-.item-grid--dense{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.item-grid--dense{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .item-card--dense{padding:2px;border:0;border-radius:0;background:transparent;display:flex;flex-direction:column;gap:4px;align-items:stretch;overflow:visible}
 .item-card--dense::before{display:none}
 .item-card--dense .ic-fig{width:100%;aspect-ratio:1/1;border:0;border-radius:0;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
@@ -318,7 +318,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .relic.open .relic-params{display:block}
 .relic.open .relic-more{display:none}
 .relic.open .relic-desc{-webkit-line-clamp:unset;display:block}
-.relic-grid{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.relic-grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
 
 /* ===== 英雄详情弹窗 ===== */
 .hero-chip{cursor:pointer}
@@ -667,10 +667,22 @@ body.modal-open{overflow:hidden}
 .hero-avatar img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#231a33;}
 .hero-avatar .ha-name{font-size:10.5px;line-height:1.1;color:#c9cfe0;text-align:center;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-/* ===== 合成树（上级 / 本品 / 下级） ===== */
+/* ===== 限时特惠标签 ===== */
+.limit-badge{font-size:10.5px;font-weight:800;padding:2px 10px;border-radius:999px;white-space:nowrap;letter-spacing:.3px;color:#1a1205;background:linear-gradient(90deg,#ffcf6b,#ff9a3d);border:1px solid rgba(255,154,61,.9);box-shadow:0 2px 8px rgba(255,154,61,.35)}
+
+/* ===== 所属英雄池（英雄头像图标，不含名称文字） ===== */
+.hero-pool-sec .hp-group{margin-top:12px}
+.hero-pool-sec .hp-group:first-of-type{margin-top:0}
+.hp-group-label{display:block;font-size:12px;color:#b9add0;font-weight:700;margin-bottom:8px}
+.hp-row{display:flex;flex-wrap:wrap;gap:8px}
+.hp-avatar{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;overflow:hidden;background:#231a33;border:1px solid var(--line-2);flex:0 0 auto;transition:.14s}
+.hp-avatar:hover{border-color:var(--teal);box-shadow:0 0 0 2px rgba(62,224,207,.25)}
+.hp-avatar img{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#231a33}
+.hp-avatar .hp-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#c9bede;font-style:normal;line-height:1}
+
+/* ===== 合成树（上级 / 下级） ===== */
 .recipe-tree{display:flex;flex-direction:column;gap:9px;margin-top:2px}
 .rt-row{display:flex;gap:14px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
-.rt-row:nth-child(2){background:rgba(255,207,107,.07);border-color:rgba(255,207,107,.34)}
 .rt-label{flex:0 0 84px;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.4px;line-height:1.35;padding-top:4px}
 .rt-label em{display:block;font-style:normal;font-size:10.5px;font-weight:600;color:#7f7393}
 .rt-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:1;min-width:0}
@@ -688,3 +700,21 @@ body.modal-open{overflow:hidden}
 .rt-alt-label{flex:0 0 auto;font-size:11.5px;color:#ffcf6b;border:1px solid rgba(255,207,107,.4);border-radius:6px;padding:1px 8px}
 .rt-down{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .rt-down .rt-chips{flex:0 0 auto}
+
+
+/* ===== 纪念品紧凑小卡（图标 + 中文名 + 标签 + 金额） ===== */
+.relic--compact{padding:10px 12px;border-radius:13px}
+.relic--compact .relic-head{align-items:center;gap:10px}
+.relic--compact .relic-ico-wrap{width:34px;height:34px;border-radius:9px}
+.relic--compact .relic-titlewrap h4{font-size:14px;line-height:1.2}
+.relic--compact .relic-tags{margin:4px 0 0;gap:4px}
+.relic--compact .rtag{font-size:9.5px;padding:1px 6px}
+.relic--compact .cost{font-size:11px;padding:2px 7px}
+
+/* ===== 装备「全部图鉴」按商店分类分组（高密度图标） ===== */
+.item-groups{display:flex;flex-direction:column;gap:38px}
+.item-subgroup{margin-bottom:20px}
+.item-subgroup:last-child{margin-bottom:0}
+.item-subgroup-head{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:#c8b9e2;letter-spacing:.5px;margin:0 0 10px;padding-left:9px;border-left:3px solid rgba(167,104,255,.55)}
+.item-subgroup-count{font-size:11px;font-weight:800;color:var(--gold);background:rgba(255,207,107,.12);border:1px solid rgba(255,207,107,.35);padding:0 7px;border-radius:999px}
+.item-grid--dense .item-card--dense .ic-name{font-size:10.5px}

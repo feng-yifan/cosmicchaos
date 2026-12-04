@@ -21,9 +21,10 @@
   <nav class="nav" id="nav">
     <a href="#overview">总览</a>
     <a href="#heroes">英雄</a>
-    <a href="#enemies">敌人</a>
+    <a href="#itempool">物品池</a>
     <a href="#relics">纪念品</a>
     <a href="#items">装备</a>
+    <a href="#enemies">敌人</a>
     <a href="#augments">强化</a>
     <a href="#levels">关卡</a>
     <a href="#meta">成长</a>
@@ -132,7 +133,7 @@
     <div class="section-head" data-reveal>
       <span class="kicker">02 · 英雄</span>
       <h2>29 名英雄，只改技能不改属性</h2>
-      <p class="section-sub">该模式不调英雄基础数值，而是把技能重做成适配 PvE 肉鸽的版本（大量 <code>_dc</code> 技能与专属新技能）。<b>点击任意英雄查看其技能详情。</b></p>
+      <p class="section-sub">该模式不调英雄基础数值，而是把技能重做成适配 PvE 肉鸽的版本（大量 <code>_dc</code> 技能与专属新技能）。</p>
     </div>
     <div class="hero-grid" id="heroGrid" data-reveal></div>
     <div class="callout" data-reveal>
@@ -141,10 +142,69 @@
     </div>
   </section>
 
+  <!-- ============ ITEM POOL ============ -->
+  <section class="section" id="itempool">
+    <div class="section-head" data-reveal>
+      <span class="kicker">03 · 物品池</span>
+      <h2>按英雄查看商店候选</h2>
+      <p class="section-sub">各英雄商店的基础物品候选、古董候选与（存疑的）纪念品候选池；仅代表该英雄可能刷出，<b>非全部可获得</b>。</p>
+    </div>
+    <div class="item-hero-bar" data-reveal>
+      <span class="hero-select-label">选择英雄</span>
+      <div id="itemHeroSelect" class="hero-avatars" role="listbox" aria-label="选择英雄"></div>
+    </div>
+    <div id="itemHeroGroups"></div>
+  </section>
+
+  <!-- ============ RELICS ============ -->
+  <section class="section" id="relics">
+    <div class="section-head" data-reveal>
+      <span class="kicker">04 · 纪念品（遗物）</span>
+      <h2>178 件打破规则的收集品</h2>
+      <p class="section-sub">纪念品是门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池获得的强力被动（非购买、非中立怪掉落），能把英雄改造成完全不同的样子。<b>部分纪念品关联某英雄的技能主题（RelicHero），但并不限定该英雄获取；真实装备限制只有近战/远程限定（RelicRestriction）。</b></p>
+    </div>
+
+    <div class="relic-toolbar" data-reveal>
+      <input id="relicSearch" class="search" type="search" placeholder="搜索纪念品名称 / 效果关键词…" autocomplete="off" />
+      <div class="tag-filters" id="tagFilters"></div>
+    </div>
+    <div class="relic-meta" data-reveal>
+      <span id="relicCount"></span>
+      <label class="switch"><input type="checkbox" id="hideDisabled" /> 隐藏已禁用</label>
+    </div>
+    <div class="relic-grid" id="relicGrid" data-reveal></div>
+    <div class="empty" id="relicEmpty" hidden>没有匹配的纪念品，换个关键词试试。</div>
+    <div id="relicModal" class="modal" hidden></div>
+  </section>
+
+  <!-- ============ ITEMS ============ -->
+  <section class="section" id="items">
+    <div class="section-head" data-reveal>
+      <span class="kicker">05 · 装备图鉴</span>
+      <h2>装备图鉴</h2>
+      <p class="section-sub">全部装备图鉴，按官网商店分类（基础分类 / 合成分类 / 本模式）与类目（消耗品/属性/装备/其它/神秘商店；配件/辅助/法器/防具/兵刃/宝物）组织。数据来自解包，供参考。</p>
+    </div>
+
+    <!-- 全部图鉴（按商店分类分组，高密度图标） -->
+    <div id="itemAllView" class="item-all-view">
+      <div class="relic-toolbar" data-reveal>
+        <input id="itemSearch" class="search" type="search" placeholder="搜索装备名称 / 标签 / 数值…" autocomplete="off" />
+      </div>
+      <div class="relic-meta" data-reveal>
+        <span id="itemCount"></span>
+        <label class="switch"><input type="checkbox" id="itemShowUnverified" /> 显示未验证（<span id="itemUnverifiedCount">—</span>，存疑）</label>
+      </div>
+      <div id="itemGrid" class="item-groups"></div>
+      <div class="empty" id="itemEmpty" hidden>没有匹配的装备，换个关键词试试。</div>
+    </div>
+
+    <div id="itemModal" class="modal" hidden></div>
+  </section>
+
   <!-- ============ ENEMIES ============ -->
   <section class="section" id="enemies">
     <div class="section-head" data-reveal>
-      <span class="kicker">03 · 敌人与首领</span>
+      <span class="kicker">06 · 敌人与首领</span>
       <h2>从杂兵到自动机，再到木偶王</h2>
       <p class="section-sub">六类威胁构成战斗关的血肉（分类为按单位 key/血量/字段启发式推断，非游戏官方字段），自动机首领与最终 Boss 构成关卡的高潮。</p>
     </div>
@@ -190,79 +250,12 @@
     <div id="enemyModal" class="modal" hidden></div>
   </section>
 
-  <!-- ============ RELICS ============ -->
-  <section class="section" id="relics">
-    <div class="section-head" data-reveal>
-      <span class="kicker">04 · 纪念品（遗物）</span>
-      <h2>178 件打破规则的收集品</h2>
-      <p class="section-sub">纪念品是门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池获得的强力被动（非购买、非中立怪掉落），能把英雄改造成完全不同的样子。简卡展示图标、名称、价格与真实属性；搜索、按类型筛选（<b>单击标签=包含，再点=排除，三点=清除</b>；可多标签组合），点击卡片查看结构化详情（基础效果、基础数值、1–4 级强化、来源）。<b>部分纪念品关联某英雄的技能主题（RelicHero），但并不限定该英雄获取；真实装备限制只有近战/远程限定（RelicRestriction）。</b></p>
-    </div>
-
-    <div class="relic-toolbar" data-reveal>
-      <input id="relicSearch" class="search" type="search" placeholder="搜索纪念品名称 / 效果关键词…" autocomplete="off" />
-      <div class="tag-filters" id="tagFilters"></div>
-    </div>
-    <div class="relic-meta" data-reveal>
-      <span id="relicCount"></span>
-      <label class="switch"><input type="checkbox" id="hideDisabled" /> 隐藏已禁用</label>
-    </div>
-    <div class="relic-grid" id="relicGrid" data-reveal></div>
-    <div class="empty" id="relicEmpty" hidden>没有匹配的纪念品，换个关键词试试。</div>
-    <div id="relicModal" class="modal" hidden></div>
-  </section>
-
-  <!-- ============ ITEMS ============ -->
-  <section class="section" id="items">
-    <div class="section-head" data-reveal>
-      <span class="kicker">装备 · 三条获取渠道</span>
-      <h2>装备图鉴</h2>
-      <p class="section-sub">装备来源有三：①各英雄商店候选池（m_Items/m_Antiques，仅代表该英雄可刷出）；②全局限时特惠池（所有英雄）；③配方合成（全英雄）。图鉴同时收录标准物品与 DC 改版，二者同名时分别标注。数据来自解包，供参考。</p>
-    </div>
-
-    <div class="item-viewbar" data-reveal>
-      <div class="view-switch" id="itemViewSwitch" role="tablist">
-        <button class="view-btn active" data-view="hero" role="tab" aria-selected="true">按英雄查看（商店候选）</button>
-        <button class="view-btn" data-view="all" role="tab" aria-selected="false">全部图鉴</button>
-      </div>
-    </div>
-
-    <!-- 按英雄查看 -->
-    <div id="itemHeroView" class="item-hero-view">
-      <div class="item-hero-bar" data-reveal>
-        <span class="hero-select-label">选择英雄</span>
-        <div id="itemHeroSelect" class="hero-avatars" role="listbox" aria-label="选择英雄"></div>
-      </div>
-      <div id="itemHeroGroups"></div>
-    </div>
-
-    <!-- 全部图鉴 -->
-    <div id="itemAllView" class="item-all-view" hidden>
-      <div class="relic-toolbar" data-reveal>
-        <input id="itemSearch" class="search" type="search" placeholder="搜索装备名称 / 标签 / 数值…" autocomplete="off" />
-      </div>
-      <div class="item-filters" id="itemPoolFilters" data-reveal>
-        <button class="item-filter active" data-filter="all">全部可获得</button>
-        <button class="item-filter" data-filter="英雄商店候选">英雄商店候选</button>
-        <button class="item-filter" data-filter="限时特惠（全英雄）">限时特惠</button>
-        <button class="item-filter" data-filter="可合成">可合成</button>
-      </div>
-      <div class="relic-meta" data-reveal>
-        <span id="itemCount"></span>
-        <label class="switch"><input type="checkbox" id="itemShowUnverified" /> 显示未验证（<span id="itemUnverifiedCount">—</span>，存疑）</label>
-      </div>
-      <div class="item-grid item-grid--dense" id="itemGrid"></div>
-      <div class="empty" id="itemEmpty" hidden>没有匹配的装备，换个关键词试试。</div>
-    </div>
-
-    <div id="itemModal" class="modal" hidden></div>
-  </section>
-
   <!-- ============ AUGMENTS ============ -->
   <section class="section" id="augments">
     <div class="section-head" data-reveal>
-      <span class="kicker">05 · 强化与物品</span>
+      <span class="kicker">07 · 强化与物品</span>
       <h2>把随机的「强化」镶进物品</h2>
-      <p class="section-sub">强化（Augment）是镶嵌进物品插槽的词缀，分技能 / 物品 / 纪念品三类；每条词缀有 4 个成长等级。卡片上的徽章标注的是<b>「池（来源）」</b>（碎片 / 神杖 / 装备 / 邪异等），与按抽取概率分档的稀有度是两套概念。</p>
+      <p class="section-sub">强化（Augment）是镶嵌进物品插槽的词缀，分技能 / 物品 / 纪念品三类；每条词缀有 4 个成长等级。徽章标注的是<b>「池（来源）」</b>（碎片 / 神杖 / 装备 / 邪异等），与按抽取概率分档的稀有度是两套概念。</p>
     </div>
 
     <div class="rarity-row" data-reveal>
@@ -277,7 +270,7 @@
         <h3>🧩 强化怎么用</h3>
         <ul class="ticks">
           <li>把「附魔纸」词缀放进物品的空插槽</li>
-          <li>每条词缀 4 级，数值随等级成长</li>
+          <li>每条词缀 4 级，数值随等级提升</li>
           <li>带强化的物品会<b>提高物品金价</b></li>
           <li>“支援词缀”可放大其它词缀（乘算）</li>
           <li>邪异词缀：以移速/攻击/属性的负面为代价</li>
@@ -289,7 +282,7 @@
           <li>标准装备 → 专属配方装备（如三叉戟、祭品）</li>
           <li><b>技能书</b>：购买即获得某英雄技能</li>
           <li>商店可刷新（费用递增）、可锁定</li>
-          <li>189 件标准物品带「等级成长」标记</li>
+          <li>189 件标准物品带「升级」标记</li>
           <li>镶嵌工具：提取 / 升级 / 复制插槽</li>
         </ul>
       </article>
@@ -304,7 +297,7 @@
     </div>
 
     <h3 class="sub-h" data-reveal>强化图鉴</h3>
-    <p class="section-sub">技能强化已并入「英雄」详情（每个技能下显示可用强化）；纪念品强化并入「纪念品」卡片；下方为装备强化（通用）与欢乐屋事件强化。</p>
+    <p class="section-sub">技能强化随各技能说明，纪念品强化随各纪念品条目；以下汇总装备强化（通用）与欢乐屋事件 NPC 强化。</p>
     <div class="aug-legend" data-reveal>
       <span class="aug-legend-title">池（来源）图例</span>
       <span class="aug-pool">碎片强化</span><span class="aug-legend-k">Shard</span>
@@ -324,7 +317,7 @@
   <!-- ============ LEVELS ============ -->
   <section class="section" id="levels">
     <div class="section-head" data-reveal>
-      <span class="kicker">06 · 关卡节奏</span>
+      <span class="kicker">08 · 关卡节奏</span>
       <h2>杂耍、机关与欢乐屋</h2>
       <p class="section-sub">战斗之间穿插大量随机元素：小游戏、机关走廊、以及会给你「交易/赌博」的欢乐屋 NPC。</p>
     </div>
@@ -357,7 +350,7 @@
   <!-- ============ META ============ -->
   <section class="section" id="meta">
     <div class="section-head" data-reveal>
-      <span class="kicker">07 · 成长与难度</span>
+      <span class="kicker">09 · 成长与难度</span>
       <h2>齿轮、祝福与难度阶梯（5 档可选 + Insanity 无尽）</h2>
       <p class="section-sub">局外靠「齿轮」稳定变强，5 档难度逐级解锁；Insanity 为无尽模式，最高档会不断自我加压。</p>
     </div>

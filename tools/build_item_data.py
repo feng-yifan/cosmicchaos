@@ -661,6 +661,24 @@ def main():
         for _c in _e.get("parents", []):
             if _c["key"] in _zh_by_key: _c["zh"] = _zh_by_key[_c["key"]]
 
+    # ---- 官网商店分类（raw/datafeed/itemscategory.json）：为每件物品补 shopGroup / shopCat ----
+    #   basic=基础分类、upgrade=合成分类（cat 为 消耗品/属性/装备/其它/神秘商店 与
+    #   配件/辅助/法器/防具/兵刃/宝物）。映射不到的 DC / 本模式专属物品归「本模式 / 本模式专属」。
+    ITEMCATEGORY = os.path.join(ROOT, "raw", "datafeed", "itemscategory.json")
+    _cat_map = {}
+    if os.path.exists(ITEMCATEGORY):
+        _ic = json.load(open(ITEMCATEGORY, encoding="utf-8"))
+        for _grp_key, _grp_name in (("basic", "基础分类"), ("upgrade", "合成分类")):
+            for _sec in _ic.get(_grp_key, []):
+                _cat = _sec.get("cat") or ""
+                for _ik in _sec.get("items", []):
+                    if _ik not in _cat_map:
+                        _cat_map[_ik] = (_grp_name, _cat)
+    for _e in data:
+        _sg, _sc = _cat_map.get(_e["key"], ("本模式", "本模式专属"))
+        _e["shopGroup"] = _sg
+        _e["shopCat"] = _sc
+
     data.sort(key=lambda x: (-(x["cost"] or 0), x["category"], x["zh"]))
 
     # 确保合成树 / 配方引用的所有图标都纳入待解码清单
@@ -704,6 +722,16 @@ def main():
         for _s in _e.get("sources", []): _srcc[_s] += 1
         if _e.get("unverified"): _srcc["未验证"] += 1
     print("装备:", len(data), "| 图标:", len(manifest), "| 来源:", dict(_srcc), "| unverified:", sum(1 for x in data if x.get("unverified")), "| 英雄池:", len(pools_out))
+    _miss_cat = [e["key"] for e in data if not e.get("shopGroup") or not e.get("shopCat")]
+    _grp_count = {}
+    for _e in data:
+        _grp_count[_e.get("shopGroup")] = _grp_count.get(_e.get("shopGroup"), 0) + 1
+    print("商店分组缺失:", _miss_cat, "| 三组物品数:", {k: _grp_count.get(k, 0) for k in ("基础分类", "合成分类", "本模式")})
+    _catc = {}
+    for _e in data:
+        _k = (_e.get("shopGroup"), _e.get("shopCat"))
+        _catc[_k] = _catc.get(_k, 0) + 1
+    print("分组明细:", {f"{g}/{c}": n for (g, c), n in _catc.items()})
     _std = [e for e in data if e.get("category") == "标准物品"]
     print("图鉴总数:", len(data), "| 标准物品条数:", len(_std), "| 补收名单数:", len(_added_union))
     print("标准物品 有价格:", sum(1 for e in _std if e.get("cost")), "/", len(_std),
