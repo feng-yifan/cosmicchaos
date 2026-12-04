@@ -170,7 +170,7 @@ def main():
         if not k.startswith("item_recipe_"): continue
         res = get_field(buf, "ItemResult")
         if not res: continue
-        comps = []
+        alts = []
         inreq = False; depth = 0
         for ln in buf:
             s = ln.strip()
@@ -179,11 +179,10 @@ def main():
             depth += s.count("{") - s.count("}")
             m = re.match(r'^"[0-9]{2}"\s+"([^"]+)"$', s)
             if m:
-                for part in re.split(r'[;,]', m.group(1)):
-                    part = part.strip()
-                    if part: comps.append(part)
+                comps = [part.strip() for part in re.split(r'[;,]', m.group(1)) if part.strip()]
+                if comps: alts.append(comps)   # 每个编号=一套备选配方（多选一）
             if depth < 0: inreq = False
-        if comps: recipes[res] = comps
+        if alts: recipes[res] = alts
 
     # 装备集合
     equip = []
@@ -237,9 +236,12 @@ def main():
             if mc: active_info.append({"l": "魔法消耗", "v": mc})
             if cr: active_info.append({"l": "施法距离", "v": cr})
         rec = []
-        for comp in recipes.get(k, []):
-            rec.append({"key": comp, "zh": name_of(comp), "icon": "assets/items/" + safe(comp) + ".png"})
-            manifest[comp] = icon_vtex(comp)
+        for alt in recipes.get(k, []):
+            grp = []
+            for comp in alt:
+                grp.append({"key": comp, "zh": name_of(comp), "icon": "assets/items/" + safe(comp) + ".png"})
+                manifest[comp] = icon_vtex(comp)
+            rec.append(grp)
         manifest[k] = icon_vtex(k)
         data.append({
             "key": k, "zh": name_of(k), "en": en.get(f"dota_tooltip_ability_{k}".lower(), "") or k,

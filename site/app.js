@@ -516,17 +516,36 @@
     var rec=it.recipe||[];
     var recipeHtml;
     if(rec.length){
-      recipeHtml='<div class="recipe-chips">'+rec.map(function(r){
-        return '<span class="recipe-chip"><img class="recipe-chip-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span>'+esc(r.zh||r.key||"")+'</span></span>';
-      }).join("")+'</div>'+
-      '<div class="recipe-note">'+[it.disassemble?"可拆分":"不可拆分", it.excludeCraftable?"不可作合成材料":""].filter(Boolean).join(" · ")+'</div>';
+      var chipOne=function(r){return '<span class="recipe-chip"><img class="recipe-chip-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span>'+esc(r.zh||r.key||"")+'</span></span>';};
+      var multi=rec.length>1;
+      if(multi){
+        var rows=rec.map(function(alt,idx){
+          var chips=(Array.isArray(alt)?alt:[alt]).map(chipOne).join('<span class="recipe-plus">+</span>');
+          return '<div class="recipe-alt"><span class="recipe-alt-label">方案 '+(idx+1)+'</span><span class="recipe-alt-items">'+chips+'</span></div>';
+        }).join("");
+        recipeHtml='<div class="recipe-hint">任选其一即可（共 '+rec.length+' 种合成方式）</div><div class="recipe-alts">'+rows+'</div>'+
+          '<div class="recipe-note">'+[it.disassemble?"可拆分":"不可拆分", it.excludeCraftable?"不可作合成材料":""].filter(Boolean).join(" · ")+'</div>';
+      }else{
+        var chips=(Array.isArray(rec[0])?rec[0]:[rec[0]]).map(chipOne).join('<span class="recipe-plus">+</span>');
+        recipeHtml='<div class="recipe-chips">'+chips+'</div>'+
+          '<div class="recipe-note">'+[it.disassemble?"可拆分":"不可拆分", it.excludeCraftable?"不可作合成材料":""].filter(Boolean).join(" · ")+'</div>';
+      }
     }else{
       recipeHtml='<p class="modal-empty">无（商店/中立直接获取）</p>';
     }
     var recipe='<div class="modal-sec"><div class="modal-sec-title">合成</div>'+recipeHtml+'</div>';
     var upParts=[];
-    if(it.upgrade) upParts.push('<p class="modal-text">'+esc(it.upgrade)+'</p>');
-    if(it.charges) upParts.push('<p class="modal-text">初始充能：'+esc(it.charges)+'</p>');
+    if(it.upgrade){
+      var raw=String(it.upgrade).replace(/^可被「物品强化」放大：/,"");
+      var segs=raw.split("；").map(function(x){return x.replace(/[。.]\s*$/,"").trim();}).filter(Boolean);
+      var augTxt=segs[0]||raw, chargeSegs=[];
+      if(segs[1]) chargeSegs.push(segs[1]);
+      if(it.charges) chargeSegs.push("初始充能 "+it.charges);
+      upParts.push('<p class="up-line"><b>物品强化：</b>'+esc(augTxt)+'</p>');
+      if(chargeSegs.length) upParts.push('<p class="up-line"><b>充能：</b>'+esc(chargeSegs.join("；"))+'</p>');
+    } else if(it.charges){
+      upParts.push('<p class="up-line"><b>充能：</b>初始充能 '+esc(it.charges)+'</p>');
+    }
     var upgrade='<div class="modal-sec"><div class="modal-sec-title">升级</div>'+(upParts.length?upParts.join(""):'<p class="modal-empty">无</p>')+'</div>';
     var source='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">'+esc(it.source||"无")+'</p></div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
