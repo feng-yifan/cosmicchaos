@@ -728,3 +728,7 @@ body.modal-open{overflow:hidden}
 .hm-tab-n{margin-left:6px;font-size:11px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted)}
 .hm-tab.active .hm-tab-n{color:#fff}
 .hm-panel{padding-top:4px}
+.item-card--icononly .ic-fig{aspect-ratio:1/1}
+.item-card--icononly{padding:3px}
+/* 物品池：图标竖排（每列自上而下填充，多列），无名称 */
+#itemHeroGroups .item-grid.item-grid--dense{grid-template-columns:none;grid-auto-flow:column;grid-template-rows:repeat(8,auto);grid-auto-columns:52px;justify-content:start;align-content:start;gap:6px}

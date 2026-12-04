@@ -579,9 +579,8 @@
     var it=idx[pit.key];
     var icon=pit.icon||(it&&it.icon)||"";
     var zh=pit.zh||(it&&it.zh)||pit.key;
-    return '<article class="item-card item-card--dense" data-key="'+esc(pit.key)+'" data-pool-item="1" title="'+esc(zh)+'">'+
+    return '<article class="item-card item-card--dense item-card--icononly" data-key="'+esc(pit.key)+'" data-pool-item="1" title="'+esc(zh)+'">'+
       '<div class="ic-fig"><img class="ic-img" src="'+esc(icon)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
-      '<div class="ic-name">'+esc(zh)+'</div>'+
     '</article>';
   }
 
@@ -651,12 +650,11 @@
     relicKeys.sort(function(a,b){var ka=relicFromPoolKey(a),kb=relicFromPoolKey(b);return (_ridx[ka]==null?1e9:_ridx[ka])-(_ridx[kb]==null?1e9:_ridx[kb]);});
     var relics=relicKeys.map(relicPoolCard).filter(Boolean).join("");
     var limItems=(window.ITEM_DATA||[]).filter(function(it){return (it.sources||[]).indexOf("限时特惠（全英雄）")>=0;});
-    var limCards=limItems.map(itemCard).join("");
+    var limCards=limItems.map(function(it){return heroPoolCard(it);}).join("");
     wrap.innerHTML=
-      '<div class="hero-view-title">'+esc(p.zh)+' 的商店候选（非全部可获得）</div>'+
-      itemGroupHtml("基础商店候选",(p.items||[]).length,basics,"该英雄商店基础候选池（仅代表该英雄可刷出）",true)+
-      itemGroupHtml("古董候选",(p.antiques||[]).length,antiques,"该英雄古董候选池（仅代表该英雄可刷出）",true)+
-      itemGroupHtml("限时特惠池（全英雄）",limItems.length,limCards,"全局限时特惠池：所有英雄共享、可购买（非该英雄专属）",true)+
+      itemGroupHtml("物品池",(p.items||[]).length,basics,"",true)+
+      itemGroupHtml("古董池",(p.antiques||[]).length,antiques,"",true)+
+      itemGroupHtml("限时特惠池",limItems.length,limCards,"所有英雄共享",true)+
       '<div class="item-group"><div class="item-group-head"><h3>纪念品候选池（数据存疑）</h3><span class="item-group-count">'+relicKeys.length+' 件</span><span class="item-group-sub">m_Souvenirs / m_FlexSouvenirPool（去重）；非获取限定，刷新规则存疑</span></div>'+
       (relics?'<div class="relic-grid">'+relics+'</div>':'<p class="modal-empty">暂无</p>')+'</div>';
     wrap.querySelectorAll(".item-card, .relic").forEach(function(el){
