@@ -444,16 +444,16 @@
     if(empty) empty.hidden=list.length>0;
     grid.innerHTML=list.map(function(r){
       var chips=(r.tags||[]).slice(0,3).map(function(t){
-        if(t==="英雄限定" && r.hardHero) return '<span class="rtag">英雄限定：'+esc(r.hardHero)+'</span>';
         return '<span class="rtag">'+esc(t)+'</span>';
       }).join("");
+      /* RelicHero 仅为关联英雄/技能来源/主题，非获取限定：弱化样式并明示 */
+      var assocChip=r.relicHero?'<span class="rtag rtag-assoc" title="关联英雄（技能来源/主题），不限定获取">关联英雄：'+esc(r.hardHero||r.relicHero)+'</span>':'';
       return '<article class="relic" data-key="'+esc(r.k)+'" style="--accent:'+relicAccent(r.cost)+'">'+
         (r.disabled?'<span class="disabled-badge">已禁用</span>':'')+
-        (r.relicHero&&!isSelectableHero(r.relicHero)?'<span class="warn-badge" title="绑定英雄（'+(r.hardHero||r.relicHero)+'）不在本模式可选名单，存疑/可能残留">⚠ 绑定不可选英雄</span>':'')+
         '<div class="relic-head">'+
           '<div class="relic-ico-wrap"><img class="relic-ico" src="'+esc(r.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
           '<div class="relic-titlewrap"><h4>'+esc(r.zh)+(r.en?'<small>'+esc(r.en)+'</small>':'')+'</h4>'+
-            '<div class="relic-tags">'+chips+'</div>'+
+            '<div class="relic-tags">'+chips+assocChip+'</div>'+
           '</div>'+
           '<span class="cost" data-tier="'+esc(r.cost)+'">'+(r.cost?("¥"+r.cost):"—")+'</span>'+
         '</div>'+
@@ -518,12 +518,12 @@
     var augSec='<div class="modal-sec"><div class="modal-sec-title">升级（纪念品强化 1–4 级）</div>'+augHtml+'<p class="aug-note">※ 四个数值依次为强化 1/2/3/4 级；0 表示该级不生效；「百分比」按比例增减、「百分比降低」为按比例降低。卡名按效果字段整理，非游戏官方词缀名。</p></div>';
     var bindParts='';
     if(r.relicHero){
-      /* 硬绑定：来自真实字段 RelicHero，不是描述推断 */
-      bindParts+='<p class="modal-related">英雄绑定（RelicHero）：<b>'+esc(r.hardHero||r.hero||r.relicHero)+'</b>';
-      if(!isSelectableHero(r.relicHero)) bindParts+=' <span class="warn-bind">⚠ 绑定到本模式不可选英雄，存疑（可能为旧框架残留）</span>';
+      /* RelicHero 仅为关联英雄/技能来源/主题，非获取限定（实测 side_gunner 并不限定） */
+      bindParts+='<p class="modal-related">关联英雄（技能来源，非限定）：<b>'+esc(r.hardHero||r.hero||r.relicHero)+'</b>';
+      if(!isSelectableHero(r.relicHero)) bindParts+='（非本模式可选，仅主题）';
       bindParts+='</p>';
     }else if(r.bindHero){
-      bindParts+='<p class="modal-related">相关（推断，据描述，非游戏硬绑定）：<b>'+esc(r.bindHeroZh||r.hero||r.bindHero)+'</b></p>';
+      bindParts+='<p class="modal-related">相关纪念品（推断，据描述，非获取限定）：<b>'+esc(r.bindHeroZh||r.hero||r.bindHero)+'</b></p>';
     }
     var src='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池 获得（非购买、非中立怪掉落）</p>'+bindParts+'</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
@@ -652,7 +652,7 @@
       '<div class="hero-view-title">'+esc(p.zh)+' 的商店候选（非全部可获得）</div>'+
       itemGroupHtml("基础商店候选",(p.items||[]).length,basics,"该英雄商店基础候选池（仅代表该英雄可刷出）",true)+
       itemGroupHtml("古董候选",(p.antiques||[]).length,antiques,"该英雄古董候选池（仅代表该英雄可刷出）",true)+
-      itemGroupHtml("纪念品候选池（数据存疑）",relicKeys.length,relics,"m_Souvenirs / m_FlexSouvenirPool（去重）；非硬绑定，刷新规则存疑");
+      itemGroupHtml("纪念品候选池（数据存疑）",relicKeys.length,relics,"m_Souvenirs / m_FlexSouvenirPool（去重）；非获取限定，刷新规则存疑");
     wrap.querySelectorAll(".item-card").forEach(function(el){
       if(el.getAttribute("data-relic")){
         el.addEventListener("click",function(){openRelic(el.getAttribute("data-relic"));});
@@ -1043,11 +1043,9 @@
     var d=heroMeta(key);
     var abs=(d.abilities||[]).map(function(a){return buildAbilityCard(a,{hero:true,heroKey:key});}).join("");
     var note=(d.abilities&&d.abilities.length)?"":'<p class="hm-note">该英雄在本模式沿用基础技能，暂无专属改动记录。</p>';
-    /* 纪念品分组：硬绑定（RelicHero 真实字段）与描述推断分开，避免把硬事实降级成推断 */
+    /* 纪念品分组：RelicHero 仅为关联英雄/技能来源/主题（非获取限定），与描述推断一并归入"相关纪念品" */
     var RD=window.RELIC_DATA||[];
-    var hardRelics=RD.filter(function(r){ return r.relicHero && r.relicHero===key; });
-    var inferredRelics=RD.filter(function(r){ return !r.relicHero && r.bindHero===key; });
-    var unavailHard=RD.filter(function(r){ return r.relicHero && !isSelectableHero(r.relicHero); });
+    var relatedRelics=RD.filter(function(r){ return (r.relicHero && r.relicHero===key) || (!r.relicHero && r.bindHero===key); });
     var souv=(window.AUGMENT_DATA&&window.AUGMENT_DATA.souvenirs)||{};
     var abilNames=(d.abilities||[]).map(function(a){return a.n;}).filter(function(n){return !!n;});
     function oneRelic(r){
@@ -1055,12 +1053,10 @@
       if(r.restrict==="Melee") tagBits.push('<span class="hm-relic-limit">近战限定</span>');
       else if(r.restrict==="Ranged") tagBits.push('<span class="hm-relic-limit">远程限定</span>');
       var tagsHtml=tagBits.length?'<div class="hm-relic-tags">'+tagBits.join("")+'</div>':'';
-      /* 硬绑定英雄（来自真实字段 RelicHero）：显示"英雄限定：<英雄名>"，不标推断 */
-      var hardHtml='';
+      /* RelicHero 仅为关联英雄/技能来源/主题，非获取限定 */
+      var assocHtml='';
       if(r.relicHero){
-        hardHtml='<div class="hm-relic-hard">英雄限定（RelicHero）：<b>'+esc(r.hardHero||r.hero||r.relicHero)+'</b>';
-        if(!isSelectableHero(r.relicHero)) hardHtml+=' <span class="warn-bind">⚠ 绑定到本模式不可选英雄，存疑（可能为旧框架残留）</span>';
-        hardHtml+='</div>';
+        assocHtml='<div class="hm-relic-assoc">关联英雄（技能来源，非限定）：<b>'+esc(r.hardHero||r.hero||r.relicHero)+'</b></div>';
       }
       /* 强化的英雄技能：本英雄技能名出现在 r.desc 中 */
       var hitSkills=(r.desc&&abilNames.length)?abilNames.filter(function(n){return r.desc.indexOf(n)>=0;}):[];
@@ -1107,22 +1103,16 @@
           '<div class="hm-relic-top"><b>'+esc(r.zh)+'</b>'+
             (r.en?'<span class="hm-relic-en">'+esc(r.en)+'</span>':'')+
             (r.cost?'<span class="hm-relic-cost">¥'+esc(r.cost)+'</span>':'')+'</div>'+
-          tagsHtml+hardHtml+skillHtml+
+          tagsHtml+assocHtml+skillHtml+
           (r.desc?'<p class="hm-relic-desc">'+esc(r.desc)+'</p>':'')+
           paramsHtml+upHtml+metaHtml+
         '</div>'+
       '</div>';
     }
     var rel='<div class="hm-relics">';
-    if(hardRelics.length){
-      rel+='<div class="rp-title">英雄限定纪念品（RelicHero 硬绑定）</div>'+hardRelics.map(oneRelic).join("");
-    }
-    rel+='<div class="rp-title">相关纪念品（【推断】，据技能描述，非游戏硬绑定）</div>'+
-      (inferredRelics.length?inferredRelics.map(oneRelic).join(""):'<p class="hm-relic-empty">该英雄暂无（推断）相关纪念品</p>');
-    if(unavailHard.length){
-      rel+='<p class="hm-relic-note">注：'+unavailHard.map(function(r){return esc(r.zh)+'（RelicHero：'+esc(r.hardHero||r.relicHero)+'）';}).join("、")+
-        ' 绑定到本模式不可选英雄，未在此列出，存疑/可能残留（可在纪念品图鉴查看）。</p>';
-    }
+    rel+='<div class="rp-title">相关纪念品（主题/来源，非限定，标【推断】）</div>'+
+      '<p class="hm-relic-note">注：RelicHero 仅为关联英雄（技能来源/主题），非获取限定；无 RelicHero 的条目据技能描述推断，标【推断】。</p>'+
+      (relatedRelics.length?relatedRelics.map(oneRelic).join(""):'<p class="hm-relic-empty">该英雄暂无相关纪念品</p>');
     rel+='</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="hmClose" aria-label="关闭">✕</button>'+

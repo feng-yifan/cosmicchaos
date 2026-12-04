@@ -455,7 +455,7 @@ body.modal-open{overflow:hidden}
 .hm-abi-desc-missing{color:var(--muted);font-style:italic;opacity:.8}
 @media (max-width:640px){.em-stats{grid-template-columns:1fr 1fr}.em-head{flex-direction:column;align-items:flex-start}}
 
-/* 英雄限定标记 */
+/* 近战/远程限定标记（RelicRestriction） */
 .relic-limit{font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(255,154,61,.16);border:1px solid rgba(255,154,61,.5);color:#ffb877;font-weight:700;white-space:nowrap}
 .relic-limit.relic-owner{background:rgba(167,104,255,.16);border-color:rgba(167,104,255,.55);color:#c9a4ff}
 .relic-limit.relic-range{background:rgba(62,224,207,.12);border-color:rgba(62,224,207,.45);color:#7ff0e4}
@@ -651,12 +651,10 @@ body.modal-open{overflow:hidden}
 .trap-note code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:12.5px;color:#ffcf9a;}
 .trap-note .muted{color:#9aa0b5;font-size:12.5px;margin-top:6px;}
 
-/* P0 修复新增：硬绑定/存疑提示、无尽档标识、纪念品卡片硬绑定行与来源备注 */
-.relic .warn-badge{position:absolute;top:10px;left:10px;font-size:10px;color:#ffd9a8;background:rgba(255,154,61,.16);border:1px solid rgba(255,154,61,.5);padding:1px 7px;border-radius:6px;white-space:nowrap}
-.warn-bind{color:#ffc46b;font-weight:700;white-space:normal}
-.modal-related .warn-bind{display:inline-block;margin-top:4px;font-size:12px;background:rgba(255,154,61,.12);border:1px solid rgba(255,154,61,.45);border-radius:8px;padding:3px 9px}
-.hm-relic-hard{margin-top:4px;font-size:12px;color:#ffd9a8}
-.hm-relic-hard b{color:#fff}
+/* 纪念品卡片弱化的"关联英雄"标记、英雄弹窗关联英雄行与来源备注 */
+.relic .rtag-assoc{color:#b9a7d6;background:rgba(167,104,255,.08);border-color:rgba(167,104,255,.32);font-style:italic}
+.hm-relic-assoc{margin-top:4px;font-size:12px;color:#b9a7d6;font-style:italic}
+.hm-relic-assoc b{color:#d9c8f2;font-style:normal}
 .hm-relic-note{margin:10px 0 0;padding-top:9px;border-top:1px dotted rgba(255,255,255,.14);font-size:12px;color:#c9bede;line-height:1.65;font-style:italic}
 .rung--infinite{border-left-style:dashed}
 .rung--infinite .tier b{color:#ff8fbe}

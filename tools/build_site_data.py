@@ -8,7 +8,7 @@ EN = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_english.
 ZH = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_schinese.txt")
 OUT = os.path.join(ROOT, "site", "data.js")
 
-# 限定英雄 key -> 中文名（仅少数遗物有 RelicHero）
+# 关联英雄 key -> 中文名（RelicHero 仅为关联英雄/技能来源/主题，非获取限定）
 HERO_ZH = {"gyrocopter": "矮人直升机", "disruptor": "干扰者", "kunkka": "昆卡", "kez": "凯兹", "earthshaker": "撼地者"}
 
 # 缺中文描述 token 的遗物：key -> 中文描述（人工译文，数值已代入）
@@ -438,7 +438,8 @@ def real_types(r):
     """只依据游戏真实字段生成"类型"标签（非关键词推断）。"""
     t = []
     t.append("主动" if r.get("active") else "被动")
-    if r.get("hero"): t.append("英雄限定")
+    # RelicHero 不是"英雄限定"：它只是关联英雄/技能来源/主题，不参与标签与筛选。
+    # 真实装备限制仅来自 RelicRestriction（Melee→近战限定 / Ranged→远程限定）。
     if r.get("restrict") == "Melee": t.append("近战限定")
     elif r.get("restrict") == "Ranged": t.append("远程限定")
     if r.get("activatable"): t.append("可主动使用")
@@ -511,11 +512,11 @@ def main():
         if k in BIND_EXCLUDE:  # 同名巧合（如遗物自带“霜燃”减益与水友技能同名），非专属
             bind = ""
         bind_zh = hero_zh(bind)
-        # 归属：优先 RelicHero，否则用专属英雄（bindHeroZh）
+        # 归属：优先 RelicHero（仅作关联英雄/主题展示），否则用描述推断的专属英雄（bindHeroZh）
         hero = hero_zh(r["hero"]) if r.get("hero") else bind_zh
-        # 硬绑定（RelicHero 真实字段，仅 6 件）与描述推断分开存储：
-        #   relicHero = RelicHero 的原始 hero key（如 earthshaker），空串表示非硬绑定；
-        #   hardHero  = 对应中文显示名（如 撼地者）。
+        # 关联英雄与描述推断分开存储（RelicHero 仅 6 件，且不是获取限定）：
+        #   relicHero = RelicHero 的原始 hero key（如 gyrocopter），空串表示无关联英雄；
+        #   hardHero  = 对应中文显示名（如 矮人直升机），仅用于弱化的"关联英雄"展示，不参与标签/筛选。
         _relic_hero = r.get("hero") or ""
         data.append({
             "k": k, "en": name_en, "zh": name_zh, "cost": r["cost"],
