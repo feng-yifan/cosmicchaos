@@ -809,7 +809,7 @@
           '<div class="recipe-note">'+[it.disassemble?"可拆分":"不可拆分", it.excludeCraftable?"不可作合成材料":""].filter(Boolean).join(" · ")+'</div>';
       }
     }else{
-      recipeHtml='<p class="modal-empty">'+(it.category==="标准物品"?"标准商店直接获取（无自定义配方）":"无（商店直接获取）")+'</p>';
+      recipeHtml='<p class="modal-empty">'+(it.category==="标准物品"?"无（商店/限时特惠获得）":"无（商店直接获取）")+'</p>';
     }
     var recipe='<div class="modal-sec"><div class="modal-sec-title">合成</div>'+recipeHtml+'</div>';
     var upParts=[];

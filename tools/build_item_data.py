@@ -12,9 +12,51 @@ EN = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_english.
 ITEMLIST = os.path.join(ROOT, "raw", "datafeed", "itemlist.json")
 OUT = os.path.join(ROOT, "site", "data_items.js")
 MANIFEST = os.path.join(ROOT, "site", "assets", "_item_icon_manifest.tsv")
+# 官方物品详情缓存：raw/datafeed/itemdata/<id>.json
+#   来自 https://www.dota2.com/datafeed/itemdata?language=schinese&item_id=<id>
+#   <id> 取自 raw/datafeed/itemlist.json 的 name->id 映射；缓存入库以保证构建可复现（离线）。
+ITEMDATA_DIR = os.path.join(ROOT, "raw", "datafeed", "itemdata")
 
 EXCLUDE_SUB = ("recipe", "socket_tool", "enchantment", "activator", "pickup", "potion", "bag_of_gold", "tome", "scroll_of_aghanim")
 SKIP_FIELDS = {"value", "affected_by_aoe_increase", "dynamic_value", "fightrecaplevel"}
+
+# 官方 special_values 解析用表（标准物品无 DC 本地化字段名，需按 heading_loc / 字段名翻译）
+# heading_loc 形如 "+$damage" / "+$int" / "+<font ...>减速抗性</font>" / "+移动速度"
+TOKEN_ZH = {
+    "damage": "攻击力", "attack": "攻击速度", "int": "智力", "str": "力量", "agi": "敏捷",
+    "all": "全属性", "armor": "护甲", "health": "生命", "mana": "魔法", "mana_regen": "魔法回复",
+    "hp_regen": "生命回复", "move_speed": "移动速度", "evasion": "闪避", "spell_resist": "魔法抗性",
+    "cast_range": "施法距离", "attack_range": "攻击距离", "aoe_bonus": "作用范围",
+    "cooldown_reduction": "冷却缩减", "lifesteal": "吸血", "spell_lifesteal": "技能吸血",
+    "spell_amp": "技能增强", "restoration_amp": "恢复增强", "projectile_speed": "弹道速度",
+    "attack_range_melee": "攻击距离（近战）",
+}
+EXTRA_LABEL = {
+    "mana_regen": "魔法回复", "cast_range_bonus": "施法距离加成", "bonus_movement": "移动速度",
+    "bonus_aoe": "作用范围", "base_attack_range": "基础攻击距离", "slow_resistance": "减速抗性",
+    "mana_regen_multiplier": "魔法回复", "spell_amp": "技能增强", "hp_regen_amp": "生命回复增幅",
+    "armor": "护甲", "movement_speed_percent_bonus": "移动速度",
+    "bonus_movement_speed_ranged": "移动速度（远程英雄）", "bonus_movement_speed_melee": "移动速度（近战英雄）",
+    "spell_lifesteal": "技能吸血", "bonus_str": "力量", "bonus_attack_speed_pct": "攻击速度",
+    "bonus_movement_speed_pct": "移动速度", "bonus_ms_duration": "移动速度持续时间",
+    "bonus_evasion": "闪避", "bonus_spell_damage": "法术伤害", "bonus_heal": "治疗加成",
+    "bonus_spell_resist": "魔法抗性", "bonus_aoe_radius": "作用范围", "bonus_aoe_armor": "范围护甲加成",
+    "bonus_damage_per_kill": "每次击杀攻击力", "bonus_damage_per_assist": "每次助攻攻击力",
+    "projectile_speed": "弹道速度", "bonus_hp": "生命", "base_attack_range_melee": "近战攻击距离",
+    "strength": "力量", "agility": "敏捷", "damage": "攻击力", "manacost_reduction": "魔法消耗降低",
+    "bonus_chance": "触发几率", "bonus_chance_damage": "触发伤害", "bonus_chance_damage_illu": "触发伤害（幻象）",
+    "bonus_night_vision": "额外夜间视野", "bonus_cooldown": "冷却缩减", "health_regen": "生命回复",
+    "magic_resistance": "魔法抗性", "evasion": "闪避", "status_resistance": "状态抗性",
+    "lifesteal_percent": "吸血", "self_movement_speed": "移动速度", "bonus_agi_active": "敏捷（主动期间）",
+    "cast_speed_pct": "施法速度", "blink_range": "闪烁距离", "blink_damage_cooldown": "受击后禁用时间",
+    "blink_range_clamp": "闪烁距离上限",
+    "cleave_damage_percent": "分裂伤害", "cleave_damage_percent_creep": "分裂伤害（非英雄）", "spell_reduce": "魔法抗性加成",
+}
+TECH_FIELDS = {"AbilityCooldown", "AbilityManaCost", "AbilityCastRange", "AbilityCharges", "AbilityChargeRestoreTime"}
+CORE_STAT_FIELDS = {"crit_chance", "crit_multiplier", "cleave_damage_percent", "cleave_damage_percent_creep", "spell_reduce"}
+NOISE_FIELDS = {"max_level", "model_scale", "images_count", "damage_must_be_player_owned_or_roshan",
+                "value", "affected_by_aoe_increase", "dynamic_value", "fightrecaplevel",
+                "secondary_target_range_bonus"}
 
 NAME_ZH = {  # 客户端无本地化的自定义中立装备：人工中文译名
   "item_carapace_of_qaldin":"卡尔丁之甲","item_glimmerdark_shield":"微光暗盾","item_guardian_shell":"守护者之壳",
@@ -106,13 +148,151 @@ def clean(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
+# ---------- 官方 itemdata 详情解析（标准物品） ----------
+def _first_val(vals):
+    for v in (vals or []):
+        if v is not None:
+            return v
+    return None
+
+
+def _fmt_num(v):
+    try:
+        f = float(v)
+        return str(int(f)) if f == int(f) else ("%g" % f)
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def _is_pct(name, sv):
+    n = (name or "").lower()
+    return bool(sv.get("is_percentage")) or ("percent" in n) or n.endswith("_pct") or ("chance" in n) or n in ("spell_reduce", "crit_multiplier")
+
+
+def _stat_label(sv):
+    """属性标签：优先 heading_loc（中文或 +$token），空则用字段名映射/原名。"""
+    h = re.sub(r"<[^>]+>", "", sv.get("heading_loc") or "").strip()
+    name = sv.get("name") or ""
+    if h:
+        h2 = h.lstrip("+").strip()
+        if h2.startswith("$"):
+            tok = h2[1:]
+            if tok in TOKEN_ZH:
+                return TOKEN_ZH[tok]
+        if re.search(r"[\u4e00-\u9fff]", h2):
+            return h2
+    if name in LABELS:
+        return LABELS[name]
+    if name in EXTRA_LABEL:
+        return EXTRA_LABEL[name]
+    return name.replace("_", " ")
+
+
+def load_official(k, idmap):
+    """读取 raw/datafeed/itemdata/<id>.json，返回 cost/stats/activeInfo/active/desc/charges。
+    拿不到（id 缺失或缓存缺失/损坏）时返回空值，不臆造。"""
+    res = {"ok": False, "cost": None, "stats": [], "activeInfo": [], "active": False,
+           "desc": "", "charges": ""}
+    iid = idmap.get(k)
+    if not iid:
+        return res
+    p = os.path.join(ITEMDATA_DIR, "%s.json" % iid)
+    if not os.path.exists(p):
+        return res
+    try:
+        items = json.load(open(p, encoding="utf-8"))["result"]["data"]["items"]
+        d = items[0]
+    except Exception:
+        return res
+    res["ok"] = True
+    # 价格：优先 item_cost，否则用 gold_costs 合计
+    cost = d.get("item_cost") or 0
+    if not cost:
+        gc = [x for x in (d.get("gold_costs") or []) if isinstance(x, (int, float))]
+        cost = int(sum(gc)) if gc else 0
+    res["cost"] = int(cost) if cost else None
+    sv = d.get("special_values") or []
+    vmap = {}
+    for s in sv:
+        v = _first_val(s.get("values_float"))
+        if v is not None and s.get("name"):
+            vmap.setdefault(s["name"], v)
+
+    def val_of(nm):
+        for s in sv:
+            if s.get("name") == nm:
+                return _first_val(s.get("values_float"))
+        return None
+
+    cd = val_of("AbilityCooldown"); mc = val_of("AbilityManaCost"); cr = val_of("AbilityCastRange")
+    if cd not in (None, ""):
+        res["activeInfo"].append({"l": "冷却", "v": _fmt_num(cd)})
+    if mc not in (None, ""):
+        res["activeInfo"].append({"l": "魔法消耗", "v": _fmt_num(mc)})
+    if cr not in (None, ""):
+        res["activeInfo"].append({"l": "施法距离", "v": _fmt_num(cr)})
+    res["active"] = ("主动" in (d.get("desc_loc") or "")) or (cd not in (None, "", 0))
+
+    # 属性：优先"游戏内展示的加成行"（有 heading_loc 或 bonus_* 字段）；若无则回退到全部可解析字段
+    primary = [s for s in sv
+               if s.get("name") not in TECH_FIELDS and s.get("name") not in NOISE_FIELDS
+               and ((s.get("heading_loc") or "").strip() or (s.get("name") or "").startswith("bonus_")
+                    or (s.get("name") or "") in EXTRA_LABEL or (s.get("name") or "") in CORE_STAT_FIELDS)]
+    if not primary:
+        primary = [s for s in sv if s.get("name") not in TECH_FIELDS and s.get("name") not in NOISE_FIELDS]
+    for s in primary:
+        v = _first_val(s.get("values_float"))
+        if v is None:
+            continue
+        val = _fmt_num(v)
+        if _is_pct(s.get("name"), s):
+            val += "%"
+        res["stats"].append({"l": _stat_label(s), "v": val})
+
+    ic = d.get("item_initial_charges")
+    if ic:
+        res["charges"] = str(ic)
+
+    # 描述：desc_loc；为空时回退 lore_loc（官方背景文本），再拼 notes_loc
+    raw = d.get("desc_loc") or ""
+    used_lore = False
+    if not raw.strip():
+        raw = d.get("lore_loc") or ""
+        used_lore = bool(raw.strip())
+
+    def subst(text):
+        text = text.replace("<br>", " ").replace("<br/>", " ").replace("\\n", " ")
+        text = re.sub(r"<[^>]+>", "", text)
+
+        def rep(m):
+            nm = m.group(1)
+            if nm in vmap and vmap[nm] not in (None, ""):
+                return _fmt_num(vmap[nm])
+            return "?"
+        text = re.sub(r"%([A-Za-z][A-Za-z0-9_]*)%", rep, text)
+        text = text.replace("%%", "%")
+        return re.sub(r"\s+", " ", text).strip()
+
+    parts = []
+    dd = subst(raw) if raw.strip() else ""
+    if dd:
+        parts.append(dd)
+    notes = [subst(n) for n in (d.get("notes_loc") or []) if n and n.strip()]
+    if notes:
+        parts.append("备注：" + "；".join(notes))
+    res["desc"] = " ".join(parts)
+    res["used_lore"] = used_lore
+    return res
+
+
 def main():
     zh = load_tokens(ZH); en = load_tokens(EN)
-    il = {}; il_en = {}
+    il = {}; il_en = {}; il_id = {}
     if os.path.exists(ITEMLIST):
         for it in json.load(open(ITEMLIST, encoding="utf-8"))["result"]["data"]["itemabilities"]:
             il[it["name"]] = it.get("name_loc") or it.get("name_english_loc") or ""
             il_en[it["name"]] = it.get("name_english_loc") or ""
+            il_id[it["name"]] = it.get("id")
     blocks = parse_blocks(NLP)
     # 物品池（权威：dark_carnival_game_mode_item_pool.vdata 解包）与英雄中文名
     POOL_JSON = os.path.join(ROOT, "raw", "npc", "dark_carnival_item_pool.json")
@@ -308,12 +488,24 @@ def main():
             "sources": _srcs, "heroPool": _heroes_here, "inRoster": _in_roster, "unverified": _unverified,
         })
 
-    # ---- 补收标准物品：全局限时特惠池 27 件 + item_boots_of_bearing / item_tranquil_boots ----
+    # ---- 补收标准物品 ----
+    #   A) 全局限时特惠池（28 件含标准鞋）
+    #   B) 英雄池并集中出现、但图鉴未收录的标准物品（约 27 件，如雷神之锤/蝴蝶/撒旦…）
+    #   均用 raw/datafeed/itemdata 官方缓存填 cost/stats/desc；拿不到的留空、不自造。
     _have = set(e["key"] for e in data)
     _std_keys = [k for k in limited if k not in _have]
     for k in ("item_boots_of_bearing", "item_tranquil_boots"):
         if k not in _have and k not in _std_keys:
             _std_keys.append(k)
+    _added_union = []
+    for k in sorted(item2heroes.keys()):
+        if k in _have or k in _std_keys:
+            continue
+        if k.startswith("item_dc_") or "relic" in k:
+            continue  # 仅补标准基础物品
+        _std_keys.append(k)
+        _added_union.append(k)
+    _missing_itemdata = []
     for k in _std_keys:
         _in_roster = (k in ROSTER)
         _srcs = []
@@ -331,12 +523,16 @@ def main():
                 manifest[comp] = icon_vtex(comp)
             rec.append(grp)
         manifest[k] = icon_vtex(k)
-        _unverified = (len(_srcs) == 0)
+        _off = load_official(k, il_id)
+        if not _off["ok"]:
+            _missing_itemdata.append(k)
+        _unverified = (len(_srcs) == 0) and (not _in_roster)
         data.append({
             "key": k, "zh": il.get(k) or NAME_ZH.get(k) or k, "en": il_en.get(k) or "",
-            "cost": 0, "category": "标准物品", "quality": "",
-            "active": False, "activeInfo": [], "stats": [], "recipe": rec,
-            "disassemble": False, "excludeCraftable": False, "charges": "", "desc": "",
+            "cost": _off["cost"], "category": "标准物品", "quality": "",
+            "active": _off["active"], "activeInfo": _off["activeInfo"], "stats": _off["stats"],
+            "recipe": rec, "disassemble": False, "excludeCraftable": False,
+            "charges": _off["charges"], "desc": _off["desc"],
             "icon": "assets/items/" + safe(k) + ".png",
             "upgrade": ("可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。" if _in_roster else ""),
             "source": (" · ".join(_srcs) if _srcs else "未验证"),
@@ -355,7 +551,7 @@ def main():
             for e in _grp:
                 e["zh"] = e["zh"] + ("（DC改版）" if e["key"].startswith("item_dc_") else "（标准）")
 
-    data.sort(key=lambda x: (-x["cost"], x["category"], x["zh"]))
+    data.sort(key=lambda x: (-(x["cost"] or 0), x["category"], x["zh"]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("// 自动生成：装备图鉴（真实字段+官方中文名；图标见 assets/items）。\n")
@@ -386,10 +582,18 @@ def main():
         for _s in _e.get("sources", []): _srcc[_s] += 1
         if _e.get("unverified"): _srcc["未验证"] += 1
     print("装备:", len(data), "| 图标:", len(manifest), "| 来源:", dict(_srcc), "| unverified:", sum(1 for x in data if x.get("unverified")), "| 英雄池:", len(pools_out))
+    _std = [e for e in data if e.get("category") == "标准物品"]
+    print("图鉴总数:", len(data), "| 标准物品条数:", len(_std), "| 补收名单数:", len(_added_union))
+    print("标准物品 有价格:", sum(1 for e in _std if e.get("cost")), "/", len(_std),
+          "| 有属性:", sum(1 for e in _std if e.get("stats")),
+          "| 有描述:", sum(1 for e in _std if (e.get("desc") or "").strip()))
+    print("补收名单:", _added_union)
+    if _missing_itemdata:
+        print("无 itemdata（留空）:", _missing_itemdata)
     for _k in ("item_boots_of_bearing", "item_dc_boots_of_bearing", "item_tranquil_boots", "item_dc_tranquil_boots"):
         for _e in data:
             if _e["key"] == _k:
-                print("  ", _k, "| zh=", _e["zh"], "| sources=", _e["sources"], "| heroPool=", len(_e["heroPool"]), "| inRoster=", _e["inRoster"])
+                print("  ", _k, "| zh=", _e["zh"], "| sources=", _e["sources"], "| heroPool=", len(_e["heroPool"]), "| inRoster=", _e["inRoster"], "| cost=", _e["cost"], "| stats=", len(_e["stats"]))
 
 
 if __name__ == "__main__":
