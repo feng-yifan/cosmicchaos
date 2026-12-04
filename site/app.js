@@ -864,7 +864,7 @@
     var upgrade='<div class="modal-sec"><div class="modal-sec-title">升级</div>'+(upParts.length?upParts.join(""):('<p class="modal-empty">'+(it.inRoster===false?'无升级（未在物品强化名册内）':'无')+'</p>'))+'</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="itemClose" aria-label="关闭">✕</button>'+
-      head+heroPool+tree+desc+stats+active+upgrade+'</div>';
+      head+heroPool+tree+upgrade+desc+stats+active+'</div>';
     m.hidden=false; document.body.classList.add("modal-open");
     var c=document.getElementById("itemClose"); if(c) c.addEventListener("click",closeItem);
     m.querySelectorAll('[data-rtkey]').forEach(function(el){
