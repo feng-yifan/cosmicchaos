@@ -296,8 +296,18 @@ def main():
             il_en[it["name"]] = it.get("name_english_loc") or ""
             il_id[it["name"]] = it.get("id")
             _id2name[it.get("id")] = it["name"]
-    # 合成配方只取本模式插件 npc_items_custom.txt 中定义的真实配方（见下方 recipes 解析）；
-    # 不使用官方 Dota itemlist 的 item_recipe_*.recipes（会导致出现本模式无法合成的装备）。
+    # 标准物品官方配方候选：item_recipe_<base>.recipes[0].items（id→name）。
+    #   是否进入合成树，由下方"判据2"决定：产品本身∈名册 且 全部组件∈名册。
+    std_recipe_official = {}
+    for it in _itemabil:
+        nm = it["name"]
+        if not nm.startswith("item_recipe_") or not it.get("recipes"):
+            continue
+        prod = "item_" + nm[len("item_recipe_"):]
+        comps = [_id2name.get(x) for x in (it["recipes"][0].get("items") or [])]
+        comps = [c for c in comps if c]
+        if comps:
+            std_recipe_official[prod] = comps
     blocks = parse_blocks(NLP)
     # 物品池（权威：dark_carnival_game_mode_item_pool.vdata 解包）与英雄中文名
     POOL_JSON = os.path.join(ROOT, "raw", "npc", "dark_carnival_item_pool.json")
@@ -318,6 +328,12 @@ def main():
         for _ln in open(_lv, encoding="utf-8", errors="replace"):
             _m = re.match(r'^\t"([a-z0-9_]+)"\s*$', _ln)
             if _m: ROSTER.add(_m.group(1))
+
+    # 判据2：标准物品有官方配方，且产品本身∈名册 且 全部组件∈名册 → 才承认其配方关系
+    std_child = {}
+    for _prod, _comps in std_recipe_official.items():
+        if _prod in ROSTER and all(_c in ROSTER for _c in _comps):
+            std_child[_prod] = _comps
 
     def name_of(k):
         b = f"dota_tooltip_ability_{k}".lower()
@@ -403,10 +419,12 @@ def main():
         for _alt in _alts:
             for _c in _alt: recipe_components.add(_c)
 
-    # 合成树：只使用本模式插件定义的配方（recipes），不含官方 Dota 通用配方
+    # 合成树：判据1（本模式插件配方 products）+ 判据2（通过校验的标准官方配方）
     tree_groups = {}
     for _k, _g in recipes.items():
         tree_groups.setdefault(_k, _g)
+    for _k, _comps in std_child.items():
+        tree_groups.setdefault(_k, [_comps])
     # 反向父级：材料 -> 成品集合（遍历所有成品的全部备选方案）
     from collections import defaultdict as _dd0
     _parent_map = _dd0(set)
@@ -501,7 +519,7 @@ def main():
             if mc: active_info.append({"l": "魔法消耗", "v": mc})
             if cr: active_info.append({"l": "施法距离", "v": cr})
         rec = []
-        for alt in recipes.get(k, []):
+        for alt in tree_groups.get(k, []):
             grp = []
             for comp in alt:
                 grp.append({"key": comp, "zh": name_of(comp), "icon": "assets/items/" + safe(comp) + ".png"})
@@ -513,7 +531,7 @@ def main():
         _srcs = []
         if _heroes_here: _srcs.append("英雄商店候选")
         if k in limited: _srcs.append("限时特惠（全英雄）")
-        if has_recipe: _srcs.append("可合成")
+        if k in tree_groups: _srcs.append("可合成")
         _unverified = (len(_srcs) == 0) and (not _in_roster) and (k not in recipe_components)
         data.append({
             "key": k, "zh": name_of(k), "en": en.get(f"dota_tooltip_ability_{k}".lower(), "") or k,
@@ -551,12 +569,12 @@ def main():
         _srcs = []
         if item2heroes.get(k): _srcs.append("英雄商店候选")
         if k in limited: _srcs.append("限时特惠（全英雄）")
-        if k in recipes: _srcs.append("可合成")
+        if k in tree_groups: _srcs.append("可合成")
         if not _srcs and _in_roster:
             # 名册内的标准物品，无池/限时/自定义配方渠道：按"标准商店 / 合成"获得
             _srcs.append("标准商店")
         rec = []
-        for alt in recipes.get(k, []):
+        for alt in tree_groups.get(k, []):
             grp = []
             for comp in alt:
                 grp.append({"key": comp, "zh": name_of(comp), "icon": "assets/items/" + safe(comp) + ".png"})
@@ -588,7 +606,7 @@ def main():
     _miss_missing_itemdata = []
     for k in _roster_missing:
         _ch = children_of(k); _pa = parents_of(k)
-        _is_product = (k in recipes)
+        _is_product = (k in tree_groups)
         _srcs = []
         if item2heroes.get(k):
             _srcs.append("英雄商店候选")
@@ -597,7 +615,7 @@ def main():
         if _is_product:
             _srcs.append("可合成")
         rec = []
-        for alt in (recipes.get(k) or []):
+        for alt in (tree_groups.get(k) or []):
             grp = []
             for comp in alt:
                 grp.append(_chip(comp))
@@ -710,6 +728,23 @@ def main():
         for _e in data:
             if _e["key"] == _k:
                 print("  ", _k, "| zh=", _e["zh"], "| sources=", _e["sources"], "| heroPool=", len(_e["heroPool"]), "| inRoster=", _e["inRoster"], "| cost=", _e["cost"], "| stats=", len(_e["stats"]))
+
+    # ---- 合成树自检（判据1：插件配方 / 判据2：标准官方配方且产品+组件均在名册） ----
+    print("=== 合成树自检 ===")
+    print("有效配方产品数:", len(tree_groups), "| 判据1插件:", len(recipes), "| 判据2标准:", len(std_child))
+    print("有 children:", sum(1 for e in data if e.get("children")),
+          "| 有 parents:", sum(1 for e in data if e.get("parents")),
+          "| sources含可合成:", sum(1 for e in data if "可合成" in (e.get("sources") or [])))
+    _byk = {e["key"]: e for e in data}
+    def _desc(k):
+        e = _byk.get(k)
+        if not e:
+            return "（不在图鉴）"
+        return {"zh": e["zh"], "children": [c["key"] for c in (e.get("children") or [])],
+                "parents": [p["key"] for p in (e.get("parents") or [])],
+                "recipe_alts": len(e.get("recipe") or []), "sources": e.get("sources")}
+    for _k in ("item_mjollnir", "item_boots_of_bearing", "item_dagon_5", "item_dc_trident", "item_boots"):
+        print("自检", _k, "=>", _desc(_k))
 
 
 if __name__ == "__main__":

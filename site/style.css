@@ -192,12 +192,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .item-card:hover{transform:translateY(-3px);border-color:var(--line-2);background:var(--panel-2)}
 /* 装备密集简卡：卡面只保留物品图标 + 中文名称，其余信息仅在点击弹窗中展示 */
 .item-grid--dense{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-.item-card--dense{padding:8px;border-radius:12px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.item-card--dense{padding:2px;border:0;border-radius:0;background:transparent;display:flex;flex-direction:column;gap:4px;align-items:stretch;overflow:visible}
 .item-card--dense::before{display:none}
-.item-card--dense .ic-fig{width:100%;aspect-ratio:1/1;border-radius:9px;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.02));border:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:6px}
+.item-card--dense .ic-fig{width:100%;aspect-ratio:1/1;border:0;border-radius:0;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
 .item-card--dense .ic-img{width:100%;height:100%;object-fit:contain;display:block}
 .item-card--dense .ic-name{font-size:11.5px;line-height:1.25;color:#e7dcf5;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item-card--dense:hover{transform:translateY(-2px)}
+.item-card--dense:hover{transform:translateY(-2px);background:transparent;border:0}
+.item-card--dense:hover .ic-name{color:var(--gold)}
 .item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .item-head h4{margin:0;font-size:16px;line-height:1.25;min-width:0}
 .item-head h4 small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.3px;margin-top:1px}
