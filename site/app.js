@@ -318,6 +318,7 @@
 
   /* ---------- 渲染纪念品（可筛选） ---------- */
   var relicState={q:"",tag:"全部",hideDisabled:false};
+  var itemState={q:""};
   function relicAccent(cost){return {"5200":"#ffcf6b","4400":"#ff3d8b","4000":"#a768ff","3600":"#3ee0cf"}[cost]||"#3ee0cf";}
 
   function allTags(data){
@@ -377,7 +378,7 @@
         '<div class="relic-head">'+
           '<div class="relic-ico-wrap"><img class="relic-ico" src="'+esc(r.icon)+'" alt="" loading="lazy" onerror="this.remove()"></div>'+
           '<div class="relic-titlewrap"><h4>'+esc(r.zh)+'<small>'+esc(r.en)+'</small></h4>'+
-            '<div class="relic-tags">'+r.tags.map(function(t){return '<span class="rtag">'+esc(t)+'</span>';}).join("")+((r.hero||r.restrict)?('<span class="relic-limit">'+(r.hero?('限定：'+esc(r.hero)):((r.restrict==='Melee')?'近战限定':(r.restrict==='Ranged')?'远程限定':esc(r.restrict)))+'</span>'):'')+'</div></div>'+
+            '<div class="relic-tags">'+r.tags.map(function(t){return '<span class="rtag">'+esc(t)+'</span>';}).join("")+((r.hero||r.restrict)?((r.hero?'<span class="relic-limit relic-owner">专属：'+esc(r.hero)+'</span>':'')+(r.restrict?'<span class="relic-limit relic-range">'+((r.restrict==='Melee')?'近战限定':(r.restrict==='Ranged')?'远程限定':esc(r.restrict))+'</span>':'')):'')+'</div></div>'+
           '<span class="cost" data-tier="'+esc(r.cost)+'">'+(r.cost?("¥"+r.cost):"—")+'</span>'+
         '</div>'+
         '<p class="relic-desc">'+esc(r.desc||"（暂无描述）")+'</p>'+
@@ -389,6 +390,62 @@
     grid.querySelectorAll(".relic").forEach(function(el){
       el.addEventListener("click",function(){el.classList.toggle("open");});
     });
+  }
+
+  /* ---------- 装备图鉴 ---------- */
+  function renderItems(){
+    var data=window.ITEM_DATA||[];
+    var grid=document.getElementById("itemGrid");
+    var empty=document.getElementById("itemEmpty");
+    var count=document.getElementById("itemCount");
+    if(!grid) return;
+    if(!data.length){
+      if(count) count.textContent="暂无装备数据";
+      if(empty) empty.hidden=false;
+      grid.innerHTML="";
+      return;
+    }
+    var q=itemState.q.trim().toLowerCase();
+    var list=data.filter(function(it){
+      if(!q) return true;
+      var hay=[it.zh||"",it.en||"",it.key||"",(it.tags||[]).join(" ")].join(" ");
+      (it.stats||[]).forEach(function(s){hay+=" "+(s.l||"")+" "+(s.v||"");});
+      (it.recipe||[]).forEach(function(r){hay+=" "+r;});
+      hay+=" "+(it.desc||"");
+      return hay.toLowerCase().indexOf(q)>=0;
+    });
+    if(count) count.textContent="显示 "+list.length+" / "+data.length+" 件装备";
+    if(empty) empty.hidden=list.length>0;
+    grid.innerHTML=list.map(function(it){
+      var tags=(it.tags||[]).map(function(t){return '<span class="rtag">'+esc(t)+'</span>';}).join("");
+      var stats=it.stats||[];
+      var preview=stats.slice(0,4).map(function(s){return '<span class="pv"><b>'+esc(s.l)+'</b>'+esc(s.v)+'</span>';}).join("");
+      var full=stats.map(function(s){return '<span class="pv"><b>'+esc(s.l)+'</b>'+esc(s.v)+'</span>';}).join("");
+      var recipe=(it.recipe&&it.recipe.length)
+        ? '<div class="item-sub"><div class="rp-title">配方</div><div class="rp-grid">'+it.recipe.map(function(r){return '<span class="pv item-comp">'+esc(r)+'</span>';}).join("")+'</div></div>'
+        : '';
+      var desc=it.desc
+        ? '<div class="item-sub"><div class="rp-title">描述</div><p class="item-desc">'+esc(it.desc)+'</p></div>'
+        : '';
+      return '<article class="item-card">'+
+        '<div class="item-head"><h4>'+esc(it.zh)+'<small>'+esc(it.en||"")+'</small></h4>'+
+          '<span class="cost item-cost">'+(it.cost?("¥"+it.cost):"—")+'</span></div>'+
+        (tags?'<div class="item-tags">'+tags+'</div>':'')+
+        (preview?'<div class="item-stats">'+preview+'</div>':'<div class="item-stats item-stats-empty">无数值</div>')+
+        '<div class="item-full">'+
+          (full?'<div class="item-sub"><div class="rp-title">全部数值</div><div class="rp-grid">'+full+'</div></div>':'')+
+          recipe+desc+
+        '</div>'+
+        '<div class="item-more">▾ 点击展开全部数值 · 配方 · 描述</div>'+
+        '</article>';
+    }).join("");
+    grid.querySelectorAll(".item-card").forEach(function(el){
+      el.addEventListener("click",function(){el.classList.toggle("open");});
+    });
+  }
+  function setupItemControls(){
+    var s=document.getElementById("itemSearch");
+    if(s){s.addEventListener("input",function(){itemState.q=s.value;renderItems();});}
   }
 
   /* ---------- 顶栏 / 滚动 ---------- */
@@ -488,7 +545,21 @@
     var d=heroMeta(key);
     var abs=(d.abilities||[]).map(function(a){return buildAbilityCard(a,{hero:true,heroKey:key});}).join("");
     var note=(d.abilities&&d.abilities.length)?"":'<p class="hm-note">该英雄在本模式沿用基础技能，暂无专属改动记录。</p>';
-    var rel=(d.relics&&d.relics.length)?'<div class="hm-relics"><div class="rp-title">专属纪念品</div>'+d.relics.map(function(r){return '<span class="pv"><b>'+esc(r)+'</b></span>';}).join("")+'</div>':"";
+    /* 专属纪念品：优先按 RELIC_DATA.bindHero 匹配；无 bindHero 时回退 hero 中文名 */
+    var RD=window.RELIC_DATA||[];
+    var heroRelics=RD.filter(function(r){
+      if(r.bindHero) return r.bindHero===key;
+      return r.hero===d.zh;
+    });
+    var rel='<div class="hm-relics"><div class="rp-title">专属纪念品</div>'+
+      (heroRelics.length
+        ? heroRelics.map(function(r){
+            return '<div class="hm-relic"><div class="hm-relic-top"><b>'+esc(r.zh)+'</b>'+
+              (r.cost?'<span class="hm-relic-cost">¥'+esc(r.cost)+'</span>':'')+'</div>'+
+              (r.desc?'<p class="hm-relic-desc">'+esc(r.desc)+'</p>':'')+'</div>';
+          }).join("")
+        : '<p class="hm-relic-empty">该英雄暂无专属纪念品</p>')+
+      '</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="hmClose" aria-label="关闭">✕</button>'+
       '<div class="hm-head"><div class="hm-portraitwrap"><img class="hm-portrait" src="'+d.portrait+'" alt="" onerror="this.remove()"></div>'+
@@ -557,8 +628,11 @@
     html+='<div class="planner-head"><h3 class="planner-hero">'+esc(zh)+'</h3>'+
       '<div class="chips planner-tags">'+chipHtml+'</div></div>';
 
-    /* b. 专属纪念品 */
-    var dedicated=RD.filter(function(r){return r.hero && r.hero===zh;});
+    /* b. 专属纪念品：优先按 bindHero 判定；无 bindHero 字段/值为空时回退 r.hero===中文名 */
+    var dedicated=RD.filter(function(r){
+      if(r.bindHero) return r.bindHero===key;
+      return r.hero && r.hero===zh;
+    });
     html+='<div class="planner-group"><h4 class="planner-group-title">专属纪念品</h4>';
     if(dedicated.length){
       html+='<div class="planner-relic-list">'+dedicated.map(plannerRelicCard).join("")+'</div>';
@@ -567,9 +641,9 @@
     }
     html+='</div>';
 
-    /* c. 推荐通用纪念品：hero 为空且与 heroTags 有交集，按价格降序取前 12 */
+    /* c. 推荐通用纪念品：无专属（无 bindHero 且无 hero）且与 heroTags 有交集，按价格降序取前 12 */
     var recs=RD.filter(function(r){
-      if(r.hero) return false;
+      if(r.bindHero || r.hero) return false;
       return (r.tags||[]).some(function(t){return tags.indexOf(t)>=0;});
     }).sort(function(a,b){return (b.cost||0)-(a.cost||0);}).slice(0,12);
     html+='<div class="planner-group"><h4 class="planner-group-title">推荐通用纪念品'+
@@ -647,9 +721,10 @@
     renderAugments();
     renderTagFilters(window.RELIC_DATA||[]);
     renderRelics();
+    renderItems();
     renderEnemyAccordion();
     setupEnemyControls();
-    setupNav(); setupReveal(); setupRelicControls(); setupEnemyModal(); setupHeroModal();
+    setupNav(); setupReveal(); setupRelicControls(); setupItemControls(); setupEnemyModal(); setupHeroModal();
     renderPlanner();
     var planSel=document.getElementById("planHero");
     if(planSel) planSel.addEventListener("change",renderPlanner);

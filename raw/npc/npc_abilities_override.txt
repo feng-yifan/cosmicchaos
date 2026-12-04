@@ -164,9 +164,29 @@
 		}
 	}
 
+	"snapfire_lil_shredder"
+	{
+		"AbilityCooldown"		"17 15 13 11"
+		"AbilityValues"
+		{
+			"damage_pct"
+			{
+				"value"								"75"
+			}
+			"buffed_attacks"
+			{
+				"value"								"4 5 6 7"
+			}
+		}
+	}
+
 	"snapfire_mortimer_kisses"
 	{
 		"AbilityCooldown"		"70 60 50"
+		"AbilityValues"
+		{
+			"min_range"		"0"
+		}
 	}
 
 	"mirana_arrow"
@@ -1039,6 +1059,27 @@
 		{
 			"AbilityCharges"	"2"
 			"AbilityManaCost"	"90"
+			"AbilityChargeRestoreTime"
+			{
+				"value"								"20 17 14"
+				"special_bonus_unique_void_spirit_1"	"-3"
+			}
+		}
+	}
+
+	"lina_laguna_blade"
+	{
+		"AbilityValues"
+		{
+			"damage"
+			{
+				"value"							"500 650 800"
+			}
+			"AbilityCooldown"
+			{
+				"value"							"60 50 40"
+				"special_bonus_unique_lina_6"	"-20"
+			}
 		}
 	}
 

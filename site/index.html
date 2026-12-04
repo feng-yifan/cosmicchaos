@@ -23,6 +23,7 @@
     <a href="#heroes">英雄</a>
     <a href="#enemies">敌人</a>
     <a href="#relics">纪念品</a>
+    <a href="#items">装备</a>
     <a href="#augments">强化</a>
     <a href="#planner">配装</a>
     <a href="#levels">关卡</a>
@@ -209,6 +210,21 @@
     <div class="empty" id="relicEmpty" hidden>没有匹配的纪念品，换个关键词试试。</div>
   </section>
 
+  <!-- ============ ITEMS ============ -->
+  <section class="section" id="items">
+    <div class="section-head" data-reveal>
+      <span class="kicker">装备 · 商店物品</span>
+      <h2>装备图鉴</h2>
+      <p class="section-sub">本模式装备与数值（来自解包数据，供参考）</p>
+    </div>
+    <div class="relic-toolbar" data-reveal>
+      <input id="itemSearch" class="search" type="search" placeholder="搜索装备名称 / 标签 / 数值…" autocomplete="off" />
+    </div>
+    <div class="relic-meta" data-reveal><span id="itemCount"></span></div>
+    <div class="item-grid" id="itemGrid" data-reveal></div>
+    <div class="empty" id="itemEmpty" hidden>没有匹配的装备，换个关键词试试。</div>
+  </section>
+
   <!-- ============ AUGMENTS ============ -->
   <section class="section" id="augments">
     <div class="section-head" data-reveal>
@@ -373,6 +389,7 @@
 <script src="data_enemies.js"></script>
 <script src="data_augments.js"></script>
 <script src="data_tarot.js"></script>
+<script src="data_items.js"></script>
 <script src="data_heroes.js"></script>
 <script src="app.js"></script>
 </body>

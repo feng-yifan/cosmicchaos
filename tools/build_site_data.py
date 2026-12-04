@@ -11,6 +11,33 @@ OUT = os.path.join(ROOT, "site", "data.js")
 # 限定英雄 key -> 中文名（仅少数遗物有 RelicHero）
 HERO_ZH = {"gyrocopter": "矮人直升机", "disruptor": "干扰者", "kunkka": "昆卡", "kez": "凯兹", "earthshaker": "撼地者"}
 
+# 缺中文描述 token 的遗物：key -> 中文描述（人工译文，数值已代入）
+ZH_DESC_FIX = {
+    "oyo_malt_draught": "获得20%状态抗性。每1秒在25%移动速度加成与10%移动减速之间交替。生命低于25%时获得2%最大生命回复。",
+    "moon_glaive": "你的攻击会射出月刃，在500范围内最多弹跳3次，每次弹跳伤害降低50%。",
+    "tether": "自动与600范围内最近的1名友方英雄连接，彼此获得8%移动速度加成。当你回复生命或魔法时，被连接的友军获得该数值的60%。当友军离你超过1000距离时连接断开。",
+    "side_gunner": "获得1个侧翼机枪手，每隔1.5秒用你的攻击攻击敌人。",
+    "clasureme_cloak": "受到伤害时有20%几率进入相位、无敌并提升1000移动速度，持续1.5秒，冷却若干秒触发一次。",
+    "gorgons_gem": "你100%的基础力量转化为智力。魔法值转化为全伤害护盾。施法回复相当于所造成伤害15%的魔法。",
+    "spectral_prowlers": "永久处于相位状态并获得20%移动速度。移动时留下持续1秒的幽影轨迹，轨迹上的友军也进入相位并获得同样移速；轨迹上的敌人每秒受到20+50%敏捷的纯粹伤害。",
+    "trample_hooves": "每移动350距离，对周围300范围内的敌人造成相当于你60%攻击伤害的伤害。",
+    "frostbite_skull": "对敌人造成魔法或纯粹伤害时施加一层霜燃（4秒）。该减益每秒造成10基础伤害，每层减速3%并额外造成10%智力的魔法伤害。",
+    "supernova": "死亡时化作燃烧的太阳，每秒对周围敌人造成40+100%力量的魔法伤害。6秒后太阳爆炸，眩晕周围敌人1.5秒，并以满血复活、技能刷新。太阳有8格生命，只能触发一次。",
+    "shopkeepers_favor": "每关前2次商店重roll免费，且不提高重roll价格。",
+    "bone_guard": "每次击杀召唤一个持续10秒的骷髅战士或骷髅弓手，会自动作战、不可控制。战士200血/30伤，弓手150血/25伤，最多20个。",
+    "tiny_boat": "施放潮汐波时，一只小型幽灵船冲向潮汐波并在爆发处撞毁。船体为幽灵船的20%大小，对穿过的敌人造成其20%伤害，并为友方英雄提供其20%的朗姆酒效果与持续时间。",
+    "conifer_caltrops": "迅捷生效期间立即种下一棵树，之后每移动300距离种一棵。树会立即向500范围内一名敌人发射一次爆栗出击，弹跳次数为其30%。",
+    "squirrel_scope": "狙击可在1级学习且最大等级+1。用狙击击杀敌方队长会刷新其冷却，并永久获得1%法术增强，每关最多叠加3%。",
+    "pyrebrand": "压制会每秒对600范围内的敌人造成相当于被强化单位总生命回复100%的魔法伤害。",
+    "bronze_legion_emblem": "当敌人处于压倒性优势范围内时，每3.0秒会有一个25%大小的压倒性优势打击该范围内的随机敌人，并提供其25%的攻击速度与魔晶护盾。",
+    "runic_infusion": "每关开始时及每隔50秒，获得一个随机能量神符的效果（100%效果）。",
+    "rocket_rig": "火箭弹幕持续时间延长1秒。火箭弹幕变为可对友军或地面施放（施法距离650）：对友军释放使其发射弹幕；对地面释放会部署一个发射弹幕、且对敌人无敌的炮台。",
+    "dancing_dragon": "神龙摆尾施法距离+100。当神龙摆尾处于备选施法时，莉娜会骑乘其飞向目标地点，途中无敌且脱离世界直到抵达。",
+    "training_scope": "暗杀可在1级学习且最大等级+1。暗杀会击穿目标并在其身后锥形区域造成其60%伤害。每次用暗杀击杀队长，永久给予火枪+3敏捷、+50暗杀伤害、5%暗杀施法速度。",
+    "death_ward": "施放终极技能时在自身位置召唤一个持续7秒的死亡守卫，攻击附近敌人造成75纯粹伤害，其攻击可在575范围内最多弹跳6次。冷却20秒。",
+    "false_prophets_manuscripts": "当虚妄诺言结束、或任意友方英雄阵亡后复活时，他们会获得15%移动速度与20%伤害增幅，持续到本关结束并叠加。神谕者获得1.5倍加成。",
+}
+
 # 结构性 / 非展示字段
 SKIP = {
     "affected_by_aoe_increase", "damagetypetooltip", "calculatespelldamagetooltip",
@@ -18,6 +45,9 @@ SKIP = {
     "affix_percent_reduction", "health_bar_offset", "model_scale", "apply_stat_bonus",
     "apply_active_bonus", "maxlevel", "itemcost",
 }
+# 误绑排除：遗物自带减益/技能名与某英雄技能同名，但实为通用
+BIND_EXCLUDE = {"frostbite_skull"}
+
 # 常用字段中文标签（当缺少逐遗物标签 token 时兜底）
 GLOBAL_LABELS = {
     "abilitycooldown": "冷却", "cooldown": "冷却", "duration": "持续时间", "radius": "半径",
@@ -43,6 +73,72 @@ def load_tokens(path):
         if m:
             d[m.group(1)] = m.group(2).replace('\\"', '"')
     return d
+
+
+HEROES_JS = os.path.join(ROOT, "site", "data_heroes.js")
+EN_ABILITIES = os.path.join(ROOT, "raw", "localization", "abilities_english.txt")
+
+
+def load_hero_data():
+    """读取 site/data_heroes.js 的 window.HERO_DATA（heroKey -> 英雄详情）。"""
+    try:
+        txt = open(HEROES_JS, encoding="utf-8").read()
+    except OSError:
+        return {}
+    m = re.search(r'window\.HERO_DATA\s*=\s*(\{.*\})\s*;', txt, re.S)
+    return json.loads(m.group(1)) if m else {}
+
+
+def build_skill_maps(hero_data):
+    """建立「技能中文名 -> heroKey」与「技能英文名 -> heroKey」。"""
+    zh2h = {}
+    for hk, h in hero_data.items():
+        for a in h.get("abilities", []) or []:
+            n = (a.get("n") or "").strip()
+            if len(n) >= 2:  # 避免超短名误匹配
+                zh2h.setdefault(n, hk)
+    en_tokens = {k.lower(): v for k, v in load_tokens(EN_ABILITIES).items()}
+    en2h = {}
+    for hk, h in hero_data.items():
+        for a in h.get("abilities", []) or []:
+            aid = (a.get("id") or "").lower()
+            cands = [aid]
+            if aid.endswith("_dc"):
+                cands.append(aid[:-3])
+            if aid.startswith("darkcarnival_"):
+                cands.append(aid[len("darkcarnival_"):])
+            nm = None
+            for c in cands:
+                nm = en_tokens.get("dota_tooltip_ability_" + c)
+                if nm:
+                    break
+            if nm and len(nm.strip()) >= 4:  # 避免超短名误匹配
+                en2h.setdefault(nm.strip(), hk)
+    return zh2h, en2h
+
+
+def detect_bind(desc_zh, desc_en, zh2h, en2h):
+    """按描述点名的英雄技能判定专属英雄，返回命中 heroKey（无则空串）。
+
+    为避免「突袭/跳跃」这类 2 字通用动词造成误判：若某英雄的唯一证据是
+    单个中文技能名、且该名只有 2 字，则不予采信（需更长名或英文名佐证）。
+    """
+    evidence = {}  # heroKey -> [(lang, name), ...]
+    for nm, hk in zh2h.items():
+        if nm and nm in (desc_zh or ""):
+            evidence.setdefault(hk, []).append(("zh", nm))
+    for nm, hk in en2h.items():
+        if nm and nm in (desc_en or ""):
+            evidence.setdefault(hk, []).append(("en", nm))
+    scores = {}
+    for hk, evs in evidence.items():
+        if len(evs) == 1 and evs[0][0] == "zh" and len(evs[0][1]) < 3:
+            continue  # 超短中文名单独出现，不采信
+        scores[hk] = len(evs)
+    if not scores:
+        return ""
+    # 命中最多者；并列时取固定顺序（dict 插入顺序）第一个
+    return max(scores.items(), key=lambda kv: kv[1])[0]
 
 
 def parse_relics():
@@ -174,6 +270,14 @@ def main():
     en_l = {k.lower(): v for k, v in en.items()}
     zh_l = {k.lower(): v for k, v in zh.items()}
     relics = parse_relics()
+    hero_data = load_hero_data()
+    zh2h, en2h = build_skill_maps(hero_data)
+
+    def hero_zh(hk):
+        if not hk:
+            return ""
+        return HERO_ZH.get(hk) or (hero_data.get(hk, {}) or {}).get("zh") or hk
+
     data = []
     no_desc = 0
     for r in relics:
@@ -184,8 +288,10 @@ def main():
         desc_zh_raw = zh_l.get(base + "_description", "")
         vals = parse_values(r["block"])
         params = build_params(k, vals, zh_l)
-        if desc_zh_raw:
-            desc = subst(clean_desc(desc_zh_raw), vals)
+        desc_en = subst(clean_desc(desc_en_raw), vals)
+        desc_zh = subst(clean_desc(desc_zh_raw), vals) if desc_zh_raw else ZH_DESC_FIX.get(k, "")
+        if desc_zh:
+            desc = desc_zh
         else:
             no_desc += 1
             loc = [p for p in params if p["l"] != p["k"].replace("_", " ")]
@@ -194,20 +300,29 @@ def main():
                 desc = "核心效果：" + "；".join(f"{p['l']} {p['v']}" for p in use[:6])
             else:
                 desc = "—"
+        bind = detect_bind(desc_zh, desc_en, zh2h, en2h)
+        if k in BIND_EXCLUDE:  # 同名巧合（如遗物自带“霜燃”减益与水友技能同名），非专属
+            bind = ""
+        bind_zh = hero_zh(bind)
+        # 归属：优先 RelicHero，否则用专属英雄（bindHeroZh）
+        hero = hero_zh(r["hero"]) if r.get("hero") else bind_zh
         data.append({
             "k": k, "en": name_en, "zh": name_zh, "cost": r["cost"],
             "tags": tag_of(desc_en_raw), "desc": desc, "params": params,
             "icon": "assets/relics/" + k + ".png", "disabled": r["disabled"],
-            "hero": (HERO_ZH.get(r["hero"], r["hero"]) if r.get("hero") else ""),
+            "hero": hero,
+            "bindHero": bind, "bindHeroZh": bind_zh,
             "restrict": r.get("restrict") or "",
         })
     data.sort(key=lambda x: (-(x["cost"] or 0), x["zh"]))
+    generic = sum(1 for x in data if not x["bindHero"] and not x["hero"])
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("// 自动生成：纪念品（中文描述 + 详细参数 + 图标路径）。数据来自解包。\n")
         f.write("window.RELIC_DATA = ")
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         f.write(";\n")
-    print("relics:", len(data), "缺中文描述(回退参数生成):", no_desc, "->", OUT)
+    print("relics:", len(data), "缺中文描述(回退参数生成):", no_desc,
+          "bindHero:", sum(1 for x in data if x["bindHero"]), "通用款:", generic, "->", OUT)
 
 
 if __name__ == "__main__":

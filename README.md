@@ -7,6 +7,10 @@
 - 所属活动：**暗黑狂欢 · 最终幕「混乱寰宇 / Cosmic Chaos」**
 - 类型：**四人合作 PvE 肉鸽（roguelite）**，玩法血统接近《阿哈利姆的天地迷宫 / Aghanim's Labyrinth》
 
+## 🌐 在线站点（GitHub Pages）
+
+**https://feng-yifan.github.io/cosmicchaos/**
+
 > 说明：仅分析本机已安装游戏中的**数据与文本**（数值配置、脚本、本地化字符串），不含任何反编译的逻辑代码；模式主流程编排编译在 `libserver.so`/`libclient.so` 中，不在散装文件里，本文的「流程」结论以数据 + 官方/社区资料互证。
 
 ## 目录结构

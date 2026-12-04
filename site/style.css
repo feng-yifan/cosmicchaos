@@ -185,6 +185,27 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .relic .disabled-badge{position:absolute;top:10px;right:10px;font-size:10px;color:#ffb0b0;background:rgba(255,80,80,.15);border:1px solid rgba(255,80,80,.4);padding:1px 7px;border-radius:6px}
 .empty{text-align:center;color:var(--muted);padding:40px}
 
+/* ===== 装备图鉴 ===== */
+.item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.item-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 17px;transition:.2s;cursor:pointer;position:relative;overflow:hidden}
+.item-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--gold),var(--pink))}
+.item-card:hover{transform:translateY(-3px);border-color:var(--line-2);background:var(--panel-2)}
+.item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.item-head h4{margin:0;font-size:16px;line-height:1.25;min-width:0}
+.item-head h4 small{display:block;font-size:11px;color:var(--muted);font-weight:500;letter-spacing:.3px;margin-top:1px}
+.item-cost{flex:0 0 auto;font-size:12px;font-weight:800;padding:3px 9px;border-radius:8px;white-space:nowrap;background:rgba(255,207,107,.14);color:var(--gold);border:1px solid rgba(255,207,107,.4)}
+.item-tags{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0 8px}
+.item-stats{display:flex;flex-wrap:wrap;gap:6px}
+.item-stats-empty{font-size:12px;color:var(--muted);font-style:italic}
+.item-full{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.item-card.open .item-full{display:block}
+.item-sub{margin-top:8px}
+.item-sub:first-child{margin-top:0}
+.item-comp{color:#e7dcf5}
+.item-desc{margin:0;font-size:12.8px;color:#c9bede;line-height:1.6}
+.item-more{font-size:11px;color:var(--muted);margin-top:9px;letter-spacing:.5px}
+.item-card.open .item-more{display:none}
+
 /* rarity */
 .rarity-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .rarity{border-radius:16px;padding:20px;border:1px solid var(--line);position:relative;overflow:hidden}
@@ -335,6 +356,13 @@ body.modal-open{overflow:hidden}
 .dcchg{color:var(--teal);font-weight:700}
 .hm-note{color:var(--muted);font-size:14px;padding:10px 0}
 .hm-relics{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.hm-relic{padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.hm-relic:last-child{border-bottom:0}
+.hm-relic-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.hm-relic-top b{font-size:13.5px;color:#fff}
+.hm-relic-cost{font-size:12px;font-weight:800;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hm-relic-desc{margin:3px 0 0;font-size:12.2px;color:var(--muted);line-height:1.55}
+.hm-relic-empty{margin:4px 0 0;font-size:12.5px;color:var(--muted);font-style:italic}
 @media (max-width:560px){.hm-head{flex-direction:column;align-items:flex-start}}
 .innate-ico{width:14px;height:14px;vertical-align:-2px;margin:0;opacity:.9;display:inline-block}
 
@@ -396,6 +424,8 @@ body.modal-open{overflow:hidden}
 
 /* 英雄限定标记 */
 .relic-limit{font-size:10.5px;padding:2px 8px;border-radius:999px;background:rgba(255,154,61,.16);border:1px solid rgba(255,154,61,.5);color:#ffb877;font-weight:700;white-space:nowrap}
+.relic-limit.relic-owner{background:rgba(167,104,255,.16);border-color:rgba(167,104,255,.55);color:#c9a4ff}
+.relic-limit.relic-range{background:rgba(62,224,207,.12);border-color:rgba(62,224,207,.45);color:#7ff0e4}
 
 /* ===== 强化图鉴（装备 / 事件NPC / 技能 / 纪念品） ===== */
 .aug-h4{margin-top:26px}
