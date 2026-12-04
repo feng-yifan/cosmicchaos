@@ -327,7 +327,7 @@
   <section class="section" id="levels">
     <div class="section-head" data-reveal>
       <span class="kicker">06 · 关卡节奏</span>
-      <h2>杂耍、陷阱与欢乐屋</h2>
+      <h2>杂耍、机关与欢乐屋</h2>
       <p class="section-sub">战斗之间穿插大量随机元素：小游戏、机关走廊、以及会给你「交易/赌博」的欢乐屋 NPC。</p>
     </div>
 
@@ -341,14 +341,11 @@
       <div class="mini"><span class="mini-ic">🤼</span><h4>大帐篷乱斗</h4><p>玩家互相乱斗竞速得分，最后一条命会持续流失。</p></div>
     </div>
 
-    <h3 class="sub-h" data-reveal>🔥 陷阱房（靠走位与应急技能穿越）</h3>
-    <div class="mini-grid" data-reveal>
-      <div class="mini"><span class="mini-ic">🔥</span><h4>火焰陷阱</h4><p>直线喷火，造成约 35% 最大生命纯伤；四档循环冷却 1.5/2.0/2.5/3.9 秒。</p></div>
-      <div class="mini"><span class="mini-ic">🌵</span><h4>尖刺</h4><p>踏板触发、延迟 AOE 落刺。</p></div>
-      <div class="mini"><span class="mini-ic">🕰️</span><h4>摆锤</h4><p>接触即秒杀，只有在相位/无敌时免疫。</p></div>
-      <div class="mini"><span class="mini-ic">🏹</span><h4>箭矢</h4><p>直线投射物纯伤，随难度层数提升。</p></div>
-      <div class="mini"><span class="mini-ic">☣️</span><h4>喷毒</h4><p>直线毒弹，魔法伤害并减速持续伤。</p></div>
-      <div class="mini"><span class="mini-ic">🌀</span><h4>随机化</h4><p>每局机关按权重洗牌，冷却随机，越往上越密。</p></div>
+    <h3 class="sub-h" data-reveal>⚠️ 陷阱房（天地迷宫残留 · 本模式并不使用）</h3>
+    <div class="trap-note" data-reveal>
+      <p><b>结论（源码核实）：本模式没有"陷阱房"。</b>遭遇表 51 项全是 <code>arena_*</code> 战斗场地 + 小游戏 + 首领，回合结构为「各阶段 3 战斗 + 终章、Sideshow、GrandFinale、Encore」，均无陷阱房回合；地图 prefab 无陷阱房，本地化无"陷阱房"词条。</p>
+      <p>插件里的 <code>scripts/vscripts/traps/*.lua</code>（火焰/尖刺/摆锤/箭矢/喷毒）与引擎中的 <code>CDOTA_Modifier_AghsFort_TrapRoom_*</code> 均为<b>阿哈利姆的天地迷宫（AghsFort）遗留代码</b>（脚本里还用的是 <code>GameRules.Aghanim:</code> 命名空间），本模式不参与。</p>
+      <p class="muted">（早前本节据残留脚本写成"陷阱房机制"，属误判，已更正。）</p>
     </div>
 
     <h3 class="sub-h" data-reveal>🎟️ 欢乐屋事件 NPC</h3>

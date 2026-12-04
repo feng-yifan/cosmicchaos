@@ -613,3 +613,8 @@ body.modal-open{overflow:hidden}
 .acq-chip{font-size:12px;padding:3px 10px;border-radius:999px;background:rgba(62,224,207,.10);border:1px solid rgba(62,224,207,.32);color:#bff7ef}
 .acq-growth{margin:12px 0 0;padding-top:11px;border-top:1px dotted rgba(255,255,255,.14);font-size:12.5px;color:#d6cbe8;line-height:1.65}
 .acq-growth b{color:var(--gold);font-weight:700;margin-right:4px}
+
+/* 陷阱房残留说明 */
+.trap-note{border:1px solid var(--line-2);border-left:3px solid #ffcf6b;background:rgba(255,207,107,.05);border-radius:10px;padding:14px 18px;margin:8px 0 4px;line-height:1.7;color:#d7dbe8;}
+.trap-note code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;font-size:12.5px;color:#ffcf9a;}
+.trap-note .muted{color:#9aa0b5;font-size:12.5px;margin-top:6px;}
