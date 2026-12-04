@@ -705,33 +705,22 @@
     if(count) count.textContent="显示 "+list.length+" / "+data.length+" 件装备";
     if(empty) empty.hidden=list.length>0;
 
-    /* 分组：shopGroup -> shopCat -> items */
-    var byGroup={};
+    /* 一层维度：直接按“类别(shopCat)”分组，不再有 基础分类/合成分类 两层；古董本身就是一个类别 */
+    var byCat={};
     list.forEach(function(it){
-      var g=it.shopGroup||"其它", c=it.shopCat||"未分类";
-      if(!byGroup[g]) byGroup[g]={};
-      if(!byGroup[g][c]) byGroup[g][c]=[];
-      byGroup[g][c].push(it);
+      var c=it.shopCat||"其它";
+      if(!byCat[c]) byCat[c]=[];
+      byCat[c].push(it);
     });
-    var groupOrder=SHOP_GROUP_ORDER.slice();
-    Object.keys(byGroup).forEach(function(g){ if(groupOrder.indexOf(g)<0) groupOrder.push(g); });
+    var FLAT=["消耗品","属性","装备","神秘商店","配件","辅助","法器","防具","兵刃","宝物","古董","其它","未分类"];
+    var catOrder=FLAT.slice();
+    Object.keys(byCat).forEach(function(c){ if(catOrder.indexOf(c)<0) catOrder.push(c); });
     var html="";
-    groupOrder.forEach(function(g){
-      var cats=byGroup[g]; if(!cats) return;
-      var itemsCount=0; Object.keys(cats).forEach(function(c){ itemsCount+=cats[c].length; });
-      var catOrder=(SHOP_CAT_ORDER[g]||[]).slice();
-      Object.keys(cats).forEach(function(c){ if(catOrder.indexOf(c)<0) catOrder.push(c); });
-      var _singleCat = (catOrder.filter(function(c){return cats[c]&&cats[c].length;}).length === 1);
-      var subsections=catOrder.filter(function(c){return cats[c]&&cats[c].length;}).map(function(c){
-        var cards=cats[c].map(itemCard).join("");
-        var subHead = _singleCat ? '' : '<div class="item-subgroup-head">'+esc(c)+'<span class="item-subgroup-count">'+cats[c].length+'</span></div>';
-        return '<div class="item-subgroup">'+ subHead+
-          '<div class="item-grid item-grid--dense">'+cards+'</div>'+
-        '</div>';
-      }).join("");
+    catOrder.forEach(function(c){
+      var arr=byCat[c]; if(!arr||!arr.length) return;
       html+='<div class="item-group">'+
-        '<div class="item-group-head"><h3>'+esc(g)+'</h3><span class="item-group-count">'+itemsCount+' 件</span></div>'+
-        subsections+
+        '<div class="item-group-head"><h3>'+esc(c)+'</h3><span class="item-group-count">'+arr.length+' 件</span></div>'+
+        '<div class="item-grid item-grid--dense">'+arr.map(itemCard).join("")+'</div>'+
       '</div>';
     });
     grid.innerHTML=html;
