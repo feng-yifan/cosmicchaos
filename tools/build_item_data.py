@@ -164,8 +164,9 @@ def main():
 
     def safe(k): return re.sub(r'[^a-z0-9]', '_', k)
 
-    # 配方：product -> [component keys]
+    # 配方：product -> [ [组件...], ... ] ；recipe_cost：配方合成费
     recipes = {}
+    recipe_cost = {}
     for k, buf in blocks.items():
         if not k.startswith("item_recipe_"): continue
         res = get_field(buf, "ItemResult")
@@ -182,7 +183,10 @@ def main():
                 comps = [part.strip() for part in re.split(r'[;,]', m.group(1)) if part.strip()]
                 if comps: alts.append(comps)   # 每个编号=一套备选配方（多选一）
             if depth < 0: inreq = False
-        if alts: recipes[res] = alts
+        if alts:
+            recipes[res] = alts
+            rc = get_field(buf, "ItemCost")
+            if rc is not None and rc.isdigit(): recipe_cost[res] = int(rc)
 
     # 装备集合
     equip = []
@@ -210,8 +214,17 @@ def main():
         charges = get_field(buf, "ItemInitialCharges")
         disassemble = get_field(buf, "ItemDisassembleRule") not in (None, "", "DOTA_ITEM_DISASSEMBLE_NEVER")
         exclude_craft = get_field(buf, "ExcludeInCraftables") == "1"
-        neutral = ("neutral_box" in model) or (not purch and not antique)
-        cat = "古董" if antique else ("中立" if neutral else ("消耗品" if (quality == "consumable") else "普通"))
+        has_recipe = k in recipes
+        neutral = ("neutral_box" in model)
+        # 只保留真实可获得的装备：古董 / 可合成 / 可商店购买；其余（活动道具/拾取物等）排除
+        usable = bool(antique or has_recipe or purch)
+        if not usable:
+            continue
+        if antique: cat = "古董"
+        elif has_recipe: cat = "可合成"
+        elif purch: cat = "商店"
+        else: cat = "其它"
+        if not cost and k in recipe_cost: cost = recipe_cost[k]
         # stats: 被动 vs 主动字段拆分
         passive = []; active_info = []
         for f, v in vals:
@@ -251,7 +264,7 @@ def main():
             "charges": charges or "", "desc": desc_of(k),
             "icon": "assets/items/" + safe(k) + ".png",
             "upgrade": "可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。",
-            "source": ("商店购买" if purch else "") + ("；可打造" if k in recipes or (recipes.get(k)) else ""),
+            "source": " · ".join([x for x in [("商店购买" if purch else ""), ("可合成" if has_recipe else ""), ("古董·打造" if antique else "")] if x]) or "未知",
         })
     data.sort(key=lambda x: (-x["cost"], x["category"], x["zh"]))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
