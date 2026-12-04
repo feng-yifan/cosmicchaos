@@ -217,6 +217,11 @@
   var enemyState={q:"",open:{}};
 
   function enemyEmoji(cat){return ENEMY_EMOJI[cat]||"❓";}
+  /* 分类徽章：分类是启发式推断，徽章统一带「· 推断」并提供命中规则提示 */
+  function enemyBadge(e){
+    var tip="分类为按 key/血量/字段启发式推断，非游戏官方字段"+(e.catRule?"（依据："+e.catRule+"）":"");
+    return '<span class="e-badge" data-cat="'+esc(e.cat)+'" title="'+esc(tip)+'">'+esc(e.cat)+' · 推断</span>';
+  }
 
   /* 按分类分组的可折叠手风琴：搜索时过滤并自动展开命中分组 */
   function renderEnemyAccordion(){
@@ -240,7 +245,7 @@
     function match(e){
       if(!q) return true;
       var abis=(e.abilities||[]).map(function(a){return a.n;}).join(" ");
-      var hay=(e.n+" "+(e.cat||"")+" "+abis).toLowerCase();
+      var hay=(e.n+" "+(e.key||"")+" "+(e.cat||"")+" "+abis).toLowerCase();
       return hay.indexOf(q)>=0;
     }
 
@@ -249,11 +254,12 @@
         ? '<img class="e-ico" src="'+esc(e.icon)+'" alt="" loading="lazy" onerror="this.remove()">'
         : '<div class="e-ico e-ico-ph" data-cat="'+esc(e.cat)+'">'+esc(enemyEmoji(e.cat))+'</div>';
       var hptxt=(e.hp==null||e.hp==="")?"HP —":"HP "+Number(e.hp).toLocaleString();
+      var atk=e.noAttack?' · <span class="e-noatk">无普攻</span>':'';
       return '<article class="enemy-card" data-key="'+esc(e.key)+'" role="button" tabindex="0">'+
         ico+
         '<div class="e-body"><h4 title="'+esc(e.n)+'">'+esc(e.n)+'</h4>'+
-          '<span class="e-badge" data-cat="'+esc(e.cat)+'">'+esc(e.cat)+'</span>'+
-          '<div class="e-hp">'+hptxt+'</div>'+
+          enemyBadge(e)+
+          '<div class="e-hp">'+hptxt+atk+'</div>'+
         '</div></article>';
     }
 
@@ -303,6 +309,13 @@
     return null;
   }
 
+  /* 聚光灯技能数按数据实际派生（避免硬编码漂移） */
+  function updateBossSpotlight(){
+    var el=document.getElementById("cogSkillCount"); if(!el) return;
+    var e=findEnemy("npc_dota_boss_cogliacci");
+    if(e && e.abilities) el.textContent=String(e.abilities.length);
+  }
+
   function openEnemy(key){
     var m=document.getElementById("enemyModal"); if(!m) return;
     var e=findEnemy(key); if(!e) return;
@@ -311,9 +324,11 @@
       : '<div class="em-ico em-ico-ph" data-cat="'+esc(e.cat)+'">'+esc(enemyEmoji(e.cat))+'</div>';
     function stat(k,v){return '<div class="em-stat"><span class="em-k">'+k+'</span><span class="em-v">'+v+'</span></div>';}
     var dmg=(e.dmgMin==null&&e.dmgMax==null)?"—":(esc(e.dmgMin)+" – "+esc(e.dmgMax));
+    var atkTxt=e.noAttack?'<span class="em-noatk">无普攻</span>':dmg;
     var stats=stat("生命", e.hp==null?"—":Number(e.hp).toLocaleString())+
-      stat("攻击", dmg)+
+      stat("攻击", atkTxt)+
       stat("护甲", e.armor==null?"—":esc(e.armor))+
+      stat("魔法抗性", e.mr==null?"—":esc(e.mr)+"%")+
       stat("移速", e.ms==null?"—":esc(e.ms))+
       stat("攻击距离", e.rng==null?"—":esc(e.rng))+
       stat("等级", e.level==null?"—":esc(e.level));
@@ -327,7 +342,7 @@
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="emClose" aria-label="关闭">✕</button>'+
       '<div class="em-head"><div class="em-icowrap">'+ico+'</div>'+
-        '<div><h3>'+esc(e.n)+'</h3><span class="e-badge" data-cat="'+esc(e.cat)+'">'+esc(e.cat)+'</span></div></div>'+
+        '<div><h3>'+esc(e.n)+'</h3>'+enemyBadge(e)+'</div></div>'+
       desc+
       '<div class="em-stats">'+stats+'</div>'+
       '<div class="em-abi-block"><div class="rp-title">技能</div>'+absHtml+'</div>'+
@@ -898,10 +913,13 @@
     opts=opts||{};
     var isHero=!!opts.hero;
     var ic=a.icon?'<img src="'+a.icon+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
-                  :'<span class="abi-l">'+esc((a.n||"?").charAt(0))+'</span>';
+                  :(isHero?'<span class="abi-l">'+esc((a.n||"?").charAt(0))+'</span>'
+                          :'<span class="abi-l abi-l-ph" title="暂无技能图标">?</span>');
     var namewrap='<span class="hm-abi-namewrap">'+
       (isHero&&a.innate?'<img class="innate-ico" src="assets/ui/innate.png" alt="先天" title="先天技能">':'')+
-      '<b>'+esc(a.n)+'</b></span>';
+      '<b>'+esc(a.n)+'</b>'+
+      (!isHero&&a.nameFallback?'<span class="abi-fb" title="本地化无此技能名，显示原始 id">未本地化</span>':'')+
+      '</span>';
     var badge=isHero?(a.changed?'<span class="badge changed">改动/重做</span>':'<span class="badge same">沿用基础</span>'):'';
     var params=(a.params||[]);
     var paramHtml=params.length
@@ -911,7 +929,8 @@
       : '<div class="hm-params-empty">'+esc(opts.emptyText||"标准数值暂缺")+'</div>';
     var descHtml=isHero
       ? '<p class="hm-abi-desc">'+(a.d||"")+'</p>'
-      : (a.d?'<p class="hm-abi-desc">'+(opts.escDesc?esc(a.d):a.d)+'</p>':'');
+      : (a.d?'<p class="hm-abi-desc">'+(opts.escDesc?esc(a.d):a.d)+'</p>'
+            :'<p class="hm-abi-desc hm-abi-desc-missing">暂无技能描述</p>');
     var lore=(isHero&&a.lore)?'<p class="hm-abi-lore">'+esc(a.lore)+'</p>':'';
     /* 可用强化：仅英雄弹窗显示，按 技能 id 从 AUGMENT_DATA 取；敌人弹窗不传 heroKey */
     var augHtml="";
@@ -1186,6 +1205,7 @@
     renderRelics();
     renderItems();
     renderEnemyAccordion();
+    updateBossSpotlight();
     setupEnemyControls();
     setupNav(); setupReveal(); setupRelicControls(); setupItemControls(); setupEnemyModal(); setupHeroModal(); setupRelicModal(); setupItemModal();
     renderPlanner();

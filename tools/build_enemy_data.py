@@ -4,19 +4,16 @@
 数据来源与规则（详见任务说明）：
   * 单位：raw/npc/npc_units_custom.txt 的 DOTAUnits 块，逐个顶层 `npc_*` 子块解析
     （KeyValues：顶层键可能用制表符或空格缩进，块内还有 Creature 等嵌套子块，需按花括号深度区分）。
-  * 字段：StatusHealth(HP)、AttackDamageMin/Max、ArmorPhysical、MovementSpeed、AttackRange、
-    Level、ConsideredHero、IsAncient、IsBossCreature、Model、Ability1..20。
+  * 字段：StatusHealth(HP)、AttackDamageMin/Max、ArmorPhysical、MagicalResistance(魔抗)、
+    MovementSpeed、AttackRange、Level、AttackCapabilities(无普攻)、Model、Ability1..20。
+  * 过滤：内部非战斗单位 / Boss 子对象 / 护盾子体 / 任务目标物、按钮、友方护送 VIP 等从图鉴剔除（见 FILTERED_UNITS）。
   * 中文名：token `<key>` → `<key>:n`，dark_carnival_game_mode_schinese 优先、其次 english；
     都取不到时回退到 key 去掉 npc_dota_/npc_ 前缀与尾部 _dc 后的可读文本。
   * 技能名：`dota_tooltip_ability_<id>`（大小写不敏感），dark_carnival_game_mode_schinese →
     abilities_schinese；先精确 id，再按变体（去 dark_carnival_ 前缀 / 保留首尾去中段 / 取后段）匹配；
-    取不到回退为技能 id（详见下方「技能数据」）。
+    取不到时显示原始 id 并输出 nameFallback=true（前端标注「未本地化」）。
   * 分类 cat：事件NPC / 首领 / 机关 / 召唤物 / 精英 / 小兵（启发式，见 classify）。
-    在任务给定关键词之外有小幅补充（已尽量准确）：首领补充 roshan / automaton 结尾；
-    机关补充 proximity_mine、capture_point、channel_outpost、press_button、retrieval_object、
-    rescue_prison、zealot_mound；召唤物补充 egg/spiderling/tombstone/zombie/lamp/minion/
-    courier/minor_imp/hawk/side_gunner/wingman/revenant/cub/turret/scarab；
-    精英补充「ConsideredHero=1 且 HP>=10000」的高血量英雄单位。
+    分类非游戏字段，每条带 catConfidence="推断" 与 catRule（命中的规则）。
   * 图标 icon：自动机首领复用 site/assets/bosses/<hero>.png；Cogliacci / Aghanim 从 pak
     `panorama/images/econ/showcase_decorations/` 解码立绘到 site/assets/enemies/ 并引用；
     其余单位 icon=""（前端用分类占位）。
@@ -24,17 +21,18 @@
       - 名称/描述：本地化 zh_gm / zh_ab 的 token `dota_tooltip_ability_<技能id>`、`..._description`。
         先按技能 id 精确匹配；取不到时按「去掉 dark_carnival_ 前缀 / 保留首尾去中段 / 取后段」
         生成变体再匹配（如 dark_carnival_axe_automaton_berserkers_call → axe_berserkers_call）。
-        仍取不到：名称回退为技能 id，描述留空。
+        仍取不到：名称回退为技能 id（nameFallback=true），描述留空。
       - 数值：在 raw/npc 下列出的技能文件里按「行 strip == \"技能id\"」定位技能块并解析
         `AbilityValues`；字段标签优先 token `dota_tooltip_ability_<技能id>_<字段>`（同样支持变体），
-        取不到用字段名（下划线换空格）。过滤结构性字段与全 0；数组值 join "/"。
+        其次通用字段中文表（GLOBAL_LABELS + 英雄 FIELD_LABELS），最后字段名。
+        过滤结构性字段、FX/内部调参字段（如 fx/gravity/leash/think/height…）与全 0；数组值 join "/"。
       - 描述里的 %var% 用该技能 AbilityValues 代入（未知用 ?），%%→%，保留 dcchg 高亮，清掉其它标签。
-      - 图标：在 pak `panorama/images/spellicons/` 里按技能 id（含变体）匹配 basename，
-        先精确 `<id>_png.vtex_c`、再「包含 id」，命中则用 VRF 解码到
+      - 图标：优先读技能块 `AbilityTextureName`（161 处）→ 在「插件 spellicons 目录 + pak spellicons」里
+        按纹理名匹配 basename（含逐级去尾段回退）；取不到再按技能 id 变体兜底。命中则用 VRF 解码到
         site/assets/enemies/abilities/<safeid>.png，icon 填相对路径；找不到留 ""。
 
-输出：window.ENEMY_DATA = [ { key, n, cat, hp, dmgMin, dmgMax, armor, ms, rng, level,
-                              abilities:[{id,n,d,icon,params:[{l,v}]}], icon }, ... ]
+输出：window.ENEMY_DATA = [ { key, n, cat, catConfidence, catRule, hp, dmgMin, dmgMax, armor, mr,
+                              ms, rng, level, noAttack, abilities:[{id,n,nameFallback,d,icon,params:[{l,v}]}], icon }, ... ]
 """
 import os
 import re
@@ -44,10 +42,15 @@ import subprocess
 import tempfile
 import itertools
 
-try:  # 复用 relics 的「结构性/非展示字段」过滤表
-    from build_site_data import SKIP as _BASE_SKIP
+try:  # 复用 relics 的「结构性字段」过滤表与「字段中文名」
+    from build_site_data import SKIP as _BASE_SKIP, GLOBAL_LABELS as _GLOBAL_LABELS
 except Exception:  # noqa: BLE001
     _BASE_SKIP = set()
+    _GLOBAL_LABELS = {}
+try:  # 复用英雄模块的通用字段中文表（技能常用字段，避免重复维护）
+    from build_hero_data import FIELD_LABELS as _HERO_FIELD_LABELS
+except Exception:  # noqa: BLE001
+    _HERO_FIELD_LABELS = {}
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NPC_DIR = os.path.join(ROOT, "raw", "npc")
@@ -71,6 +74,9 @@ ABILITY_FILES = [
 ]
 
 SPELLICON_PREFIX = "panorama/images/spellicons/"
+# 插件自带 spellicons（自定义技能图标）目录：AbilityTextureName 指向的自定义图标多在此（文件系统，非 pak01_dir）
+ADDON_SPELLICONS = ("/home/viktor/.local/share/Steam/steamapps/common/dota 2 beta/"
+                    "game/dota_addons/dark_carnival/panorama/images/spellicons")
 
 # 结构性 / 非展示字段（在 build_site_data.SKIP 之外补充技能块常见项；非数值项另有数值校验兜底）
 STRUCT_SKIP = set(_BASE_SKIP) | {
@@ -78,6 +84,157 @@ STRUCT_SKIP = set(_BASE_SKIP) | {
     "abilitybehavior", "abilitycastanimation", "abilitycastgestureslot",
     "damagetypetooltip", "calculatespelldamagetooltip",
 }
+
+# 参数中文标签：GLOBAL_LABELS（站点通用）+ FIELD_LABELS（英雄技能通用），键统一小写
+PARAM_LABELS = {}
+for _m in (_GLOBAL_LABELS, _HERO_FIELD_LABELS):
+    for _k, _v in _m.items():
+        PARAM_LABELS.setdefault(_k.lower(), _v)
+
+# FX / 内部调参字段：不属于玩家关心的战斗属性，从「属性」表剔除（如 whip_fx_hand_height / gravity / home_leash_radius / think interval）
+INTERNAL_FIELD_PATTERNS = [re.compile(p) for p in (
+    r"(^|_)fx(_|$)", r"visual", r"animation", r"model", r"playback_rate",
+    r"(^|_)camera(_|$)", r"cinematic", r"(^|_)vo(_|$)", r"laugh", r"wobble",
+    r"gravity", r"leash", r"think", r"search_step", r"slot_search",
+    r"spacing", r"offset", r"(^|_)yaw", r"(^|_)pitch", r"rotation", r"turn_rate",
+    r"arc_height", r"spring_k", r"resistance_power", r"resistance_coefficient",
+    r"min_height_above", r"randomize", r"phase_timeout", r"height", r"(^|_)hold(_|$)",
+    r"(^|_)ai(_|$)", r"process_procs", r"new_behavior", r"partner_check_interval",
+    r"respawn_box", r"warning_lead_time", r"death_cinematic",
+)]
+
+# 英文单词 -> 中文（字段名按 _ / 空格分词后逐词翻译，覆盖通用战斗字段；无法全译则保留原字段名）
+EN_WORD_ZH = {
+    "attack": "攻击", "damage": "伤害", "pct": "百分比", "percent": "百分比",
+    "radius": "半径", "min": "最小", "max": "最大", "minimum": "最小", "maximum": "最大",
+    "range": "范围", "speed": "速度", "slow": "减速", "duration": "持续时间",
+    "count": "数量", "delay": "延迟", "width": "宽度", "distance": "距离",
+    "cooldown": "冷却", "health": "生命", "threshold": "阈值", "per": "每",
+    "second": "秒", "sec": "秒", "cast": "施法", "trigger": "触发", "chase": "追击",
+    "order": "指令", "timeout": "超时", "wait": "等待", "after": "后", "self": "自身",
+    "stun": "眩晕", "spawn": "生成", "pull": "牵引", "blast": "冲击波", "enrage": "狂暴",
+    "aoe": "范围", "bleed": "流血", "throw": "投掷", "status": "状态", "resist": "抗性",
+    "channel": "引导", "end": "结束", "wave": "波", "rage": "狂暴", "infest": "寄生",
+    "leap": "跳跃", "knockback": "击退", "split": "分裂", "fling": "抛掷", "crush": "碾碎",
+    "puddle": "水洼", "partner": "伙伴", "check": "检查", "interval": "间隔",
+    "strike": "打击", "acceleration": "加速度", "z": "Z 轴", "bonus": "加成",
+    "barrier": "护盾", "block": "格挡", "sidegunner": "侧翼机枪", "fire": "火力",
+    "rate": "速率", "pie": "馅饼", "cluster": "集束", "rock": "岩石", "stagger": "失衡",
+    "scale": "缩放", "projectile": "弹射物", "volley": "齐射", "line": "线",
+    "length": "长度", "lob": "抛投", "travel": "飞行", "time": "时间",
+    "initial": "初始", "base": "基础", "impact": "冲击", "swing": "挥击",
+    "ground": "地面", "air": "空中", "freeze": "冰冻", "gaze": "凝视", "heal": "治疗",
+    "healing": "治疗", "mana": "魔法", "siphon": "虹吸", "drain": "汲取", "regen": "回复",
+    "reduction": "降低", "increase": "增加", "multiplier": "倍率", "chance": "几率",
+    "proc": "触发", "stack": "层", "stacks": "层数", "charges": "充能",
+    "target": "目标", "targets": "目标", "unit": "单位", "units": "单位",
+    "hero": "英雄", "enemy": "敌方", "ally": "友方", "allies": "友方",
+    "move": "移动", "movement": "移动", "movespeed": "移速", "attackspeed": "攻击速度",
+    "dps": "每秒伤害", "area": "范围", "vision": "视野", "ward": "守卫", "turret": "炮台",
+    "missile": "导弹", "homing": "追踪", "remnant": "残迹", "egg": "卵",
+    "spiderling": "小蜘蛛", "zombie": "僵尸", "tombstone": "墓碑", "skeleton": "骷髅",
+    "golem": "傀儡", "imp": "小鬼", "cc": "控制", "stage": "阶段", "phase": "阶段",
+    "cycle": "循环", "period": "周期", "tick": "结算", "pulse": "脉冲", "ring": "环",
+    "orb": "球", "beam": "光束", "portal": "传送门", "crystal": "水晶",
+    "spear": "长矛", "staff": "法杖", "wheel": "轮盘", "num": "数量",
+}
+EN_WORD_ZH.update({
+    "explosion": "爆炸", "creep": "小兵", "dist": "距离", "extra": "额外",
+    "drift": "漂移", "chain": "连锁", "frost": "冰霜", "bounce": "弹跳",
+    "spire": "尖塔", "impending": "即将", "destination": "目的地", "gloat": "狂笑",
+    "push": "推", "icicle": "冰锥", "additional": "额外", "start": "起始",
+    "whips": "鞭击", "whip": "鞭击", "crack": "裂痕", "escalation": "递进",
+    "scatter": "散落", "fear": "恐惧", "hit": "命中", "whoopee": "呼噜", "cloud": "云",
+    "step": "步长", "number": "数量", "granted": "给予", "grow": "成长",
+    "restore": "恢复", "restoration": "恢复", "charges": "充能", "max": "最大",
+    "small": "小", "medium": "中", "big": "大", "large": "大", "dagger": "匕首",
+    "scuttle": "疾行", "rear": "后", "blind": "致盲", "pattern": "轨迹", "hook": "钩",
+    "spotlight": "聚光", "single": "单体", "away": "远离", "darkness": "黑暗",
+    "separation": "分离", "transformed": "变身", "return": "返回", "release": "释放",
+    "suppression": "抑制", "debuff": "减益", "armor": "护甲", "linger": "残留",
+    "create": "生成", "absorb": "吸收", "reflect": "反弹", "leech": "汲取",
+    "root": "定身", "silence": "沉默", "disarm": "缴械", "immunity": "免疫",
+    "pierce": "穿透", "duration": "持续时间",
+})
+# 个别字段整词直译更准确（优先于逐词翻译）
+ENEMY_FIELD_LABELS = {
+    "aoe": "范围", "base_swing_speed": "基础攻击间隔", "status_resist": "状态抗性",
+    "attack_damage_pct": "攻击伤害百分比", "attack_damage_pct_per_second": "每秒攻击伤害百分比",
+    "stagger_pct_per_cc_second": "每控制秒失衡百分比", "impact_radius": "冲击半径",
+    "initial_cooldown": "初始冷却", "health_threshold_pct": "生命阈值百分比",
+    "damage_threshold_pct_of_max": "最大生命伤害阈值百分比",
+    "attack_width_initial": "攻击初始宽度", "attack_width_end": "攻击末端宽度",
+    "slow_movement_speed": "移动速度减速", "slow_attack_speed": "攻击速度减速",
+    "self_stun_duration": "自身眩晕时间", "min_range": "最小射程", "max_range": "最大射程",
+    "attack_distance": "攻击距离", "attack_count": "攻击次数", "attack_time": "攻击时间",
+}
+ENEMY_FIELD_LABELS.update({
+    "abilitychargerestoretime": "充能恢复时间", "abilitycastrange": "施法距离",
+    "abilitycharges": "充能", "abilitycooldown": "冷却", "abilityduration": "持续时间",
+    "abilitymanacost": "魔法消耗", "abilitydamage": "技能伤害",
+    "whips_per_phase": "每阶段鞭击次数", "crack_initial_time": "裂痕初始延迟",
+    "crack_duration": "裂痕持续时间", "crack_interval": "裂痕间隔",
+    "crack_end_width_step": "裂痕末端宽度步长", "whip_interval": "鞭击间隔",
+})
+
+
+def _zh_field(field):
+    """字段中文名：总表 → 整词表 → 逐词翻译；无法翻译返回 None。"""
+    fl = field.lower()
+    if fl in PARAM_LABELS:
+        return PARAM_LABELS[fl]
+    if fl in ENEMY_FIELD_LABELS:
+        return ENEMY_FIELD_LABELS[fl]
+    toks = [t for t in re.split(r"[_\s]+", fl) if t]
+    def _tr(t):
+        if t in EN_WORD_ZH:
+            return EN_WORD_ZH[t]
+        if t.endswith("s") and t[:-1] in EN_WORD_ZH:
+            return EN_WORD_ZH[t[:-1]]
+        return None
+    outs = [_tr(t) for t in toks]
+    if toks and all(outs):
+        return "".join(outs)
+    return None
+
+
+def _is_internal_field(field):
+    fl = field.lower()
+    return any(p.search(fl) for p in INTERNAL_FIELD_PATTERNS)
+
+
+# ---- 过滤：非敌人内部单位 / 子对象 / 目标物 ----
+# 判据：这些不是「要打的敌人」。宁可少列内部体，也不把它们塞进敌人列表。
+# 【实测】公告员（invisiblebox）、Aghanim 可击毁晶体/长矛子对象、Sven 自动机护盾子体；
+# 【推断·按命名】护送/守护友方 VIP、路径点、取回/占领/按钮/营救等任务目标物、无 HP 指示器；
+# 奖励金鸡（掉金袋，非战斗）。
+FILTERED_UNITS = {
+    "npc_dota_announcer_cogliacci": "公告员（隐形盒模型，非战斗内部单位）",
+    "npc_dota_boss_aghanim_crystal": "Aghanim 可击毁晶体子对象（HP10，npc_dota_base_additive）",
+    "npc_dota_boss_aghanim_spear": "Aghanim 长矛子对象（HP10，npc_dota_base_additive）",
+    "npc_dota_dark_carnival_sven_automaton_warcry_orbit_shield": "Sven 自动机护盾子体（HP8）",
+    "npc_dota_dark_carnival_escort_vip": "护送任务友方 VIP（目标单位）",
+    "npc_dota_dark_carnival_defend_vip": "守护任务友方 VIP（目标单位）",
+    "npc_dota_dark_carnival_escort_waypoints": "护送路径点标记",
+    "npc_dota_dark_carnival_retrieval_object": "取回任务目标物",
+    "npc_dota_dark_carnival_channel_outpost": "引导占领点",
+    "npc_dota_dark_carnival_press_button": "机关按钮",
+    "npc_dota_dark_carnival_rescue_prison": "营救任务囚笼",
+    "npc_dota_dark_carnival_capture_point": "占领点",
+    "npc_dota_dark_carnival_zealot_mound": "狂热者土堆（任务目标物）",
+    "npc_dota_building_airlock_indicator": "空气闸指示器（无 HP）",
+    "npc_dota_creature_bonus_chicken": "奖励金鸡（掉落金袋，非战斗单位）",
+}
+# 内部体命名兜底（防新增单位漏网）：护盾子体 / 公告员
+INTERNAL_KEY_PATTERNS = [
+    re.compile(r"_orbit_shield$"),
+    re.compile(r"^npc_dota_announcer_"),
+]
+
+
+def is_filtered(key):
+    k = key.lower()
+    return k in FILTERED_UNITS or any(p.search(k) for p in INTERNAL_KEY_PATTERNS)
 
 LOC_FILES = {
     "zh_gm": "dark_carnival_game_mode_schinese.txt",
@@ -141,7 +298,8 @@ ELITE_KEYS = [
 
 FIELD_NAMES = {
     "hp": "StatusHealth", "dmgMin": "AttackDamageMin", "dmgMax": "AttackDamageMax",
-    "armor": "ArmorPhysical", "ms": "MovementSpeed", "rng": "AttackRange", "level": "Level",
+    "armor": "ArmorPhysical", "mr": "MagicalResistance",
+    "ms": "MovementSpeed", "rng": "AttackRange", "level": "Level",
 }
 
 
@@ -294,23 +452,38 @@ def to_int(v):
         return 0
 
 
+def is_no_attack(d):
+    """单位是否为无普攻（AttackCapabilities 含 DOTA_UNIT_CAP_NO_ATTACK）。"""
+    return "DOTA_UNIT_CAP_NO_ATTACK" in str(d.get("AttackCapabilities", "")).upper()
+
+
 def classify(key, d):
+    """启发式分类，返回 (类别, 命中规则)。类别非游戏字段，前端须标注「推断」。"""
     k = key.lower()
     if "funhouse_event_npc" in k or "event_npc" in k:
-        return "事件NPC"
-    # 首领：IsBossCreature 标记、键含 boss / roshan，或以 automaton 结尾（排除 *_warcry_orbit_shield 之类子物体）
-    if d.get("IsBossCreature") == "1" or "boss" in k or "roshan" in k or k.endswith("automaton"):
-        return "首领"
-    if any(s in k for s in MECH_KEYS):
-        return "机关"
-    if any(s in k for s in SUMMON_KEYS):
-        return "召唤物"
-    if any(s in k for s in ELITE_KEYS):
-        return "精英"
+        return "事件NPC", "key:funhouse_event_npc"
+    # 首领：IsBossCreature 标记、键含 boss / roshan，或以 automaton 结尾
+    if d.get("IsBossCreature") == "1":
+        return "首领", "字段 IsBossCreature=1"
+    if "boss" in k:
+        return "首领", "key:boss"
+    if "roshan" in k:
+        return "首领", "key:roshan"
+    if k.endswith("automaton"):
+        return "首领", "key:automaton"
+    for s in MECH_KEYS:
+        if s in k:
+            return "机关", "keyword:" + s
+    for s in SUMMON_KEYS:
+        if s in k:
+            return "召唤物", "keyword:" + s
+    for s in ELITE_KEYS:
+        if s in k:
+            return "精英", "keyword:" + s
     # 补充：显赫但不含关键词的高血量英雄单位，按精英处理
     if d.get("ConsideredHero") == "1" and to_int(d.get("StatusHealth")) >= 10000:
-        return "精英"
-    return "小兵"
+        return "精英", "字段 ConsideredHero=1 且 HP>=10000"
+    return "小兵", "default"
 
 
 # ---------------------------------------------------------------------------
@@ -519,7 +692,7 @@ def ability_name(display, tokens):
 
 
 def ability_field_label(display, field, tokens):
-    """字段中文标签：优先逐技能 token（含变体），否则字段名（下划线换空格）。"""
+    """字段中文标签：优先逐技能 token（含变体），其次通用字段中文表，最后字段名。"""
     for v in ability_variants(display):
         tok = ("dota_tooltip_ability_" + v + "_" + field).lower()
         for src in (tokens["zh_gm"], tokens["zh_ab"]):
@@ -527,15 +700,20 @@ def ability_field_label(display, field, tokens):
                 lab = clean_label(src[tok])
                 if lab and re.search(r"[\u4e00-\u9fff]", lab):
                     return lab
+    zh = _zh_field(field)
+    if zh:
+        return zh
     return field.replace("_", " ")
 
 
 def build_params(vals, display, tokens):
-    """AbilityValues → [{l,v}]：过滤结构性字段与全 0；数组按级别 join "/"。"""
+    """AbilityValues → [{l,v}]：剔除结构性字段、FX/内部调参字段与全 0；数组按级别 join "/"。"""
     params = []
     for field, raw in vals.items():
         fl = field.lower()
         if fl in STRUCT_SKIP or fl.startswith("special_bonus"):
+            continue
+        if _is_internal_field(fl):
             continue
         v = fmt_val(raw)
         if not v or not re.match(r"^[\d.\- /%]+$", v):
@@ -583,30 +761,73 @@ def ability_desc(display, tokens, vals, name_variant):
     return ""
 
 
+def ability_texture(display, blocks):
+    """读取技能块内的 AbilityTextureName（自定义技能图标名）；无则 None。"""
+    for fn in ABILITY_FILES:
+        ls = blocks.get(fn)
+        if not ls:
+            continue
+        blk = find_block_lines(ls, display)
+        if blk:
+            for line in blk:
+                m = re.match(r'^\s*"AbilityTextureName"\s+"([^"]+)"', line, re.I)
+                if m:
+                    return m.group(1).strip()
+    return None
+
+
 def enrich_ability(display, tokens, blocks):
     vals = ability_values(display, blocks)
     name, nvar = ability_name(display, tokens)
     desc = ability_desc(display, tokens, vals, nvar)
     params = build_params(vals, display, tokens)
-    return {"id": display, "n": name, "d": desc, "icon": "", "params": params}
+    return {"id": display, "n": name, "nameFallback": nvar is None,
+            "d": desc, "icon": "", "params": params}
 
 
 def build_spellicon_index(pak):
+    """basename -> ("pak"|"fs", 路径)。插件自带 spellicons（文件系统）优先覆盖基础 pak。"""
     idx = {}
     for path in pak:
         if path.startswith(SPELLICON_PREFIX) and path.endswith(".vtex_c"):
-            idx[os.path.basename(path)] = path
+            idx[os.path.basename(path)] = ("pak", path)
+    if os.path.isdir(ADDON_SPELLICONS):
+        for bn in os.listdir(ADDON_SPELLICONS):
+            if bn.endswith(".vtex_c"):
+                idx[bn] = ("fs", os.path.join(ADDON_SPELLICONS, bn))
     return idx
 
 
-def find_icon_pak(display, idx):
+def _name_candidates(name):
+    """把技能 id / 纹理名展开为可能的 spellicon basename：逐级去掉尾段（如 ringmaster_impalement_arts → ringmaster_impalement → ringmaster）。"""
+    toks = (name or "").split("_")
+    out = []
+    for i in range(len(toks), 0, -1):
+        n = "_".join(toks[:i])
+        if n:
+            out.append(n)
+    return out
+
+
+def find_icon_pak(display, texture, idx):
+    """按 AbilityTextureName 优先、技能 id 变体兜底定位 spellicon。返回 (kind, path) 或 None。"""
+    # 1) AbilityTextureName：精确，或逐级去掉尾段（如 ringmaster_impalement_arts → ringmaster_impalement）
+    if texture:
+        for n in _name_candidates(texture):
+            key = n + "_png.vtex_c"
+            if key in idx:
+                return idx[key]
     variants = ability_variants(display)
-    for v in variants:  # 先精确 <id>_png.vtex_c
+    # 2) 技能 id 变体：精确 <variant>_png.vtex_c
+    for v in variants:
         key = v + "_png.vtex_c"
         if key in idx:
             return idx[key]
-    for v in variants:  # 再包含 id
-        matches = [bn for bn in idx if v and v in bn]
+    # 3) 技能 id 变体：包含匹配（只对足够具体的变体，避免 dark_carnival 之类泛前缀误命中）
+    for v in variants:
+        if len(v) < 8:
+            continue
+        matches = [bn for bn in idx if v in bn]
         if matches:
             matches.sort(key=lambda b: (len(b), b))
             return idx[matches[0]]
@@ -614,42 +835,45 @@ def find_icon_pak(display, idx):
 
 
 def extract_ability_icons(pending, pak):
-    """pending: {safe_id: pakpath}，解码到 ABILITY_ICON_DIR/<safe_id>.png。"""
-    if not pending:
-        return set()
+    """pending: {safe_id: (kind, path)}；解码到 ABILITY_ICON_DIR/<safe_id>.png，并清理已不再使用的旧图标。"""
     os.makedirs(ABILITY_ICON_DIR, exist_ok=True)
-    existing = {s for s in pending
-                if os.path.isfile(os.path.join(ABILITY_ICON_DIR, s + ".png"))}
-    need = {s: p for s, p in pending.items() if s not in existing}
-    if not need:
-        return existing
+    # 清理上一轮遗留、本轮不再生成的图标，保证数据与资产一致
+    for fn in os.listdir(ABILITY_ICON_DIR):
+        if fn.endswith(".png") and fn[:-4] not in pending:
+            try:
+                os.remove(os.path.join(ABILITY_ICON_DIR, fn))
+            except OSError:
+                pass
+    if not pending:
+        print("[图标] 技能图标输出 0 / 0")
+        return set()
     if not os.path.isfile(VRF):
         print("[图标] 未找到 VRF（%s），跳过技能图标提取" % VRF)
-        return existing
+        return {s for s in pending if os.path.isfile(os.path.join(ABILITY_ICON_DIR, s + ".png"))}
     tmp = tempfile.mkdtemp(prefix="enemy_ab_icons_")
     tin, tout = os.path.join(tmp, "in"), os.path.join(tmp, "out")
     os.makedirs(tin, exist_ok=True)
     os.makedirs(tout, exist_ok=True)
-    done = set(existing)
     try:
-        for safe, pakpath in need.items():
+        for safe, (kind, path) in pending.items():
             try:
-                with open(os.path.join(tin, safe + ".vtex_c"), "wb") as f:
-                    f.write(pak.get_file(pakpath).read())
+                if kind == "pak":
+                    with open(os.path.join(tin, safe + ".vtex_c"), "wb") as f:
+                        f.write(pak.get_file(path).read())
+                else:
+                    shutil.copyfile(path, os.path.join(tin, safe + ".vtex_c"))
             except Exception as exc:  # noqa: BLE001
-                print("[图标] 技能图标提取失败 %s：%s" % (pakpath, exc))
+                print("[图标] 技能图标提取失败 %s：%s" % (path, exc))
         subprocess.run([VRF, "-i", tin, "--recursive", "--decompile",
                         "-o", tout, "--threads", "8", "-q"],
                        capture_output=True, text=True)
-        for safe in need:
+        for safe in pending:
             src = os.path.join(tout, safe + ".png")
             if os.path.isfile(src):
                 shutil.copyfile(src, os.path.join(ABILITY_ICON_DIR, safe + ".png"))
-        for safe in pending:
-            if os.path.isfile(os.path.join(ABILITY_ICON_DIR, safe + ".png")):
-                done.add(safe)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+    done = {s for s in pending if os.path.isfile(os.path.join(ABILITY_ICON_DIR, s + ".png"))}
     print("[图标] 技能图标输出 %d / %d" % (len(done), len(pending)))
     return done
 
@@ -671,9 +895,14 @@ def collect_abilities(d):
 
 def main():
     tokens = {name: load_tokens(os.path.join(LOC, fn)) for name, fn in LOC_FILES.items()}
-    units, block_count, duplicates = parse_units(NPC_UNITS)
+    units_all, block_count, duplicates = parse_units(NPC_UNITS)
     blocks = load_ability_blocks()
     extract_boss_portraits()
+
+    # ---- 过滤非敌人内部单位 / 子对象 / 目标物 ----
+    filtered = [(k, FILTERED_UNITS.get(k.lower()) or "内部体命名规则")
+                for k, _ in units_all if is_filtered(k)]
+    units = [(k, d) for k, d in units_all if not is_filtered(k)]
 
     # pak 技能图标索引（vpk 可用时）
     pak = None
@@ -685,22 +914,28 @@ def main():
     except Exception as exc:  # noqa: BLE001
         print("[图标] 无法读取 pak（%s），技能图标留空" % exc)
 
-    # ---- 技能富化（按技能 id 去重）----
+    # ---- 技能富化（按技能 id 去重；同时读取 AbilityTextureName）----
     ab_ids, seen = [], set()
     for _key, d in units:
         for a in collect_abilities(d):
             if a not in seen:
                 seen.add(a)
                 ab_ids.append(a)
+    ab_tex = {aid: ability_texture(aid, blocks) for aid in ab_ids}
     ab_info = {aid: enrich_ability(aid, tokens, blocks) for aid in ab_ids}
 
-    # ---- 技能图标：定位 → 统一解码 → 回填 ----
+    # ---- 技能图标：AbilityTextureName 优先 → id 变体兜底 → 统一解码 → 回填 ----
+    tex_hit = 0
     if pak is not None:
         pending = {}
         for aid in ab_ids:
-            pakpath = find_icon_pak(aid, icon_index)
-            if pakpath:
-                pending[safe_ability_id(aid)] = pakpath
+            src = find_icon_pak(aid, ab_tex.get(aid), icon_index)
+            if src:
+                pending[safe_ability_id(aid)] = src
+                if ab_tex.get(aid):
+                    tnames = {c + "_png.vtex_c" for c in _name_candidates(ab_tex[aid])}
+                    if os.path.basename(src[1]) in tnames:
+                        tex_hit += 1
         extract_ability_icons(pending, pak)
     for aid in ab_ids:
         safe = safe_ability_id(aid)
@@ -714,9 +949,11 @@ def main():
         name = unit_name(key, tokens)
         if name == fallback_name(key):
             fallback_names.append(key)
-        cat = classify(key, d)
+        cat, cat_rule = classify(key, d)
         abilities = [ab_info[a] for a in collect_abilities(d)]
-        entry = {"key": key, "n": name, "cat": cat}
+        entry = {"key": key, "n": name, "cat": cat,
+                 "catConfidence": "推断", "catRule": cat_rule,
+                 "noAttack": is_no_attack(d)}
         for field, kv in FIELD_NAMES.items():
             raw = d.get(kv, "")
             val = to_num(raw)
@@ -743,22 +980,32 @@ def main():
     import collections
     cat_count = collections.Counter(e["cat"] for e in data)
     icon_n = sum(1 for e in data if e["icon"])
+    mr_n = sum(1 for e in data if e["mr"] is not None)
+    noatk_n = sum(1 for e in data if e["noAttack"])
     with_ab = sum(1 for e in data if e["abilities"])
     all_ab = [a for e in data for a in e["abilities"]]
     ab_total = len(all_ab)
-    ab_named = sum(1 for a in all_ab if a["n"] != a["id"])
+    ab_named = sum(1 for a in all_ab if not a.get("nameFallback"))
     ab_desc = sum(1 for a in all_ab if a["d"])
     ab_params = sum(1 for a in all_ab if a["params"])
     ab_icon = sum(1 for a in all_ab if a["icon"])
+    by_key = {e["key"]: e for e in data}
+    cog = by_key.get("npc_dota_boss_cogliacci")
 
-    print("单位块: %d | 去重后单位: %d | 重复键: %s" % (block_count, len(data), duplicates or "无"))
-    print("分类计数: " + " | ".join("%s=%d" % (c, cat_count.get(c, 0))
+    print("单位块: %d | 去重后单位: %d | 过滤内部体: %d | 输出单位: %d | 重复键: %s"
+          % (block_count, len(units_all), len(filtered), len(data), duplicates or "无"))
+    print("过滤的内部体名单（%d）:" % len(filtered))
+    for k, why in filtered:
+        print("  - %s（%s）" % (k, why))
+    print("分类计数（均为启发式推断）: " + " | ".join("%s=%d" % (c, cat_count.get(c, 0))
                               for c in ("首领", "精英", "小兵", "机关", "召唤物", "事件NPC")))
-    print("有图标单位: %d" % icon_n)
+    print("有图标单位: %d | 有魔法抗性: %d / %d | 无普攻: %d / %d"
+          % (icon_n, mr_n, len(data), noatk_n, len(data)))
+    print("Cogliacci 技能数（数据实际）: %d" % (len(cog["abilities"]) if cog else 0))
     print("技能: 条目 %d 个（%d 个含技能）" % (ab_total, with_ab))
-    print("  有中文名: %d / %d | 有描述: %d | 有 params: %d | 有图标: %d"
-          % (ab_named, ab_total, ab_desc, ab_params, ab_icon))
-    print("名称回退（本地化无 token，用 key 末段）: %d 个" % len(fallback_names))
+    print("  有中文名: %d / %d | 有描述: %d | 有 params: %d | 有图标: %d（其中按 AbilityTextureName 命中 %d）"
+          % (ab_named, ab_total, ab_desc, ab_params, ab_icon, tex_hit))
+    print("名称回退（本地化无 token，显示 id 并标「未本地化」）: %d 个" % len(fallback_names))
     if fallback_names:
         print("  回退样例: " + ", ".join(fallback_names[:12]) + (" ..." if len(fallback_names) > 12 else ""))
     if missing_fields:
@@ -767,16 +1014,15 @@ def main():
 
     samples = ["npc_dota_boss_cogliacci", "npc_dota_clown_melee_creep",
                "npc_dota_giga_melee_clown", "npc_dota_axe_automaton"]
-    by_key = {e["key"]: e for e in data}
     print("---- 样例单位 ----")
     for k in samples:
         e = by_key.get(k)
         if not e:
             print("%s: 缺失" % k)
             continue
-        print("%s | %s | 分类=%s | HP=%s 攻=%s-%s 甲=%s 移速=%s 距离=%s 等级=%s | 技能=%s | 图标=%s"
-              % (k, e["n"], e["cat"], e["hp"], e["dmgMin"], e["dmgMax"], e["armor"],
-                 e["ms"], e["rng"], e["level"],
+        print("%s | %s | 分类=%s(%s) | HP=%s 攻=%s-%s 甲=%s 魔抗=%s 移速=%s 距离=%s 等级=%s | 无普攻=%s | 技能=%s | 图标=%s"
+              % (k, e["n"], e["cat"], e["catRule"], e["hp"], e["dmgMin"], e["dmgMax"], e["armor"],
+                 e["mr"], e["ms"], e["rng"], e["level"], e["noAttack"],
                  [(a["id"], a["n"]) for a in e["abilities"]], e["icon"] or "（无）"))
 
     print("---- 抽查技能 ----")
@@ -786,8 +1032,8 @@ def main():
         if not a:
             print("%s: 不存在" % aid)
             continue
-        print("%s | n=%s | icon=%s | params(%d)=%s"
-              % (aid, a["n"], a["icon"] or "（无）", len(a["params"]),
+        print("%s | n=%s | fallback=%s | icon=%s | params(%d)=%s"
+              % (aid, a["n"], a.get("nameFallback"), a["icon"] or "（无）", len(a["params"]),
                  [(p["l"], p["v"]) for p in a["params"][:6]]))
         print("    d=%s" % (a["d"] or "（空）"))
 

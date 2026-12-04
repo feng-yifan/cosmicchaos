@@ -435,6 +435,15 @@ body.modal-open{overflow:hidden}
 .em-abilities li b{font-size:14px}
 .em-abi-id{font-size:11px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 .em-empty{color:var(--muted);font-size:13px;font-style:italic;margin:8px 0 0}
+
+/* ===== 敌人：分类推断说明 / 无普攻 / 缺失占位 ===== */
+.enemy-legend{color:var(--muted);font-size:12.5px;line-height:1.6;margin:2px 0 12px;padding:8px 12px;border-left:3px solid rgba(167,104,255,.5);background:rgba(167,104,255,.06);border-radius:8px}
+.enemy-legend b{color:#c9b3ff}
+.e-noatk{color:#ff9a3d;font-weight:700}
+.em-noatk{color:#ff9a3d;font-weight:800}
+.abi-l-ph{color:var(--muted);font-weight:800;font-size:22px;width:44px;height:44px;border:1px dashed rgba(255,255,255,.28);border-radius:10px;display:grid;place-items:center}
+.abi-fb{font-size:10.5px;font-weight:800;color:#ffb27a;background:rgba(255,154,61,.14);border:1px solid rgba(255,154,61,.5);border-radius:999px;padding:1px 7px;margin-left:2px;white-space:nowrap}
+.hm-abi-desc-missing{color:var(--muted);font-style:italic;opacity:.8}
 @media (max-width:640px){.em-stats{grid-template-columns:1fr 1fr}.em-head{flex-direction:column;align-items:flex-start}}
 
 /* 英雄限定标记 */

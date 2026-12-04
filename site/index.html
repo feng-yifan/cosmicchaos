@@ -147,7 +147,7 @@
     <div class="section-head" data-reveal>
       <span class="kicker">03 · 敌人与首领</span>
       <h2>从杂兵到自动机，再到木偶王</h2>
-      <p class="section-sub">七类威胁构成战斗关的血肉，自动机首领与最终 Boss 构成关卡的高潮。</p>
+      <p class="section-sub">六类威胁构成战斗关的血肉（分类为按单位 key/血量/字段启发式推断，非游戏官方字段），自动机首领与最终 Boss 构成关卡的高潮。</p>
     </div>
 
     <div class="mini-grid" data-reveal>
@@ -163,7 +163,7 @@
       <div class="boss-figure">
         <div class="boss-emblem">🎭</div>
         <div class="boss-hp"><span style="width:100%"></span></div>
-        <div class="boss-hp-label">最终首领 · 木偶王 Cogliacci · 150000 HP · 7 技能</div>
+        <div class="boss-hp-label">最终首领 · 木偶王 Cogliacci · 150000 HP · <span id="cogSkillCount">9</span> 技能</div>
       </div>
       <div class="boss-body">
         <h3>木偶王 · Cogliacci</h3>
@@ -184,6 +184,7 @@
     <div class="boss-grid" id="bossGrid" data-reveal></div>
 
     <h3 class="sub-h">敌人图鉴 · 全部单位</h3>
+    <p class="enemy-legend">分类（首领 / 精英 / 小兵 / 机关 / 召唤物 / 事件NPC）为按单位 key、血量与字段启发式<b>推断</b>，非游戏官方分档；徽章「· 推断」悬停可看判定依据。已剔除公告员、Boss 子物体、护盾子体与任务目标物等内部单位。</p>
     <div class="relic-toolbar"><input id="enemySearch" class="search" type="search" placeholder="搜索敌人名称…" autocomplete="off"></div>
     <div class="relic-meta"><span id="enemyCount"></span></div>
     <div id="enemyAccordion" class="acc"></div>
