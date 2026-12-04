@@ -1077,12 +1077,27 @@
       '<p class="hm-relic-note">注：RelicHero 仅为关联英雄（技能来源/主题），非获取限定；无 RelicHero 的条目据技能描述推断，标【推断】。</p>'+
       (relatedRelics.length?relatedRelics.map(oneRelic).join(""):'<p class="hm-relic-empty">该英雄暂无相关纪念品</p>');
     rel+='</div>';
+    var skillCount=(d.abilities||[]).length;
+    var tabs='<div class="hm-tabs" role="tablist">'+
+      '<button type="button" class="hm-tab active" data-tab="skills" role="tab" aria-selected="true">技能<span class="hm-tab-n">'+skillCount+'</span></button>'+
+      '<button type="button" class="hm-tab" data-tab="relics" role="tab" aria-selected="false">纪念品<span class="hm-tab-n">'+relatedRelics.length+'</span></button>'+
+    '</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="hmClose" aria-label="关闭">✕</button>'+
       '<div class="hm-head"><div class="hm-portraitwrap"><img class="hm-portrait" src="'+d.portrait+'" alt="" onerror="this.remove()"></div>'+
         '<div><h3>'+esc(d.zh)+'</h3><div class="hm-en">'+esc(d.en)+'</div></div></div>'+
-      note+'<div class="hm-abis">'+abs+'</div>'+rel+'</div>';
+      tabs+
+      '<div class="hm-panel" data-panel="skills">'+note+'<div class="hm-abis">'+abs+'</div></div>'+
+      '<div class="hm-panel" data-panel="relics" hidden>'+rel+'</div>'+
+    '</div>';
     m.hidden=false; document.body.classList.add("modal-open");
+    m.querySelectorAll('.hm-tab').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var t=btn.getAttribute('data-tab');
+        m.querySelectorAll('.hm-tab').forEach(function(b){var on=(b===btn);b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false');});
+        m.querySelectorAll('.hm-panel').forEach(function(pnl){pnl.hidden = pnl.getAttribute('data-panel')!==t;});
+      });
+    });
     var c=document.getElementById("hmClose"); if(c) c.addEventListener("click",closeHero);
   }
   function closeHero(){var m=document.getElementById("heroModal"); if(m) m.hidden=true; document.body.classList.remove("modal-open");}

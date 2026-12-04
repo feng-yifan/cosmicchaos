@@ -719,3 +719,12 @@ body.modal-open{overflow:hidden}
 .item-subgroup-count{font-size:11px;font-weight:800;color:var(--gold);background:rgba(255,207,107,.12);border:1px solid rgba(255,207,107,.35);padding:0 7px;border-radius:999px}
 .item-grid--dense .item-card--dense .ic-name{font-size:10.5px}
 .rtag .rtag-disabled,.rtag-disabled{color:#ffb0b0;background:rgba(255,80,80,.14);border-color:rgba(255,80,80,.42)}
+
+/* 英雄弹窗：技能 / 纪念品 标签页切换 */
+.hm-tabs{display:flex;gap:8px;margin:12px 0 10px;border-bottom:1px solid var(--line)}
+.hm-tab{background:transparent;border:0;color:var(--muted);font-size:14px;padding:8px 12px;cursor:pointer;border-bottom:2px solid transparent;transition:.15s}
+.hm-tab:hover{color:#e7dcf5}
+.hm-tab.active{color:#fff;border-bottom-color:var(--gold,#ffcf6b);font-weight:600}
+.hm-tab-n{margin-left:6px;font-size:11px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:0 6px;color:var(--muted)}
+.hm-tab.active .hm-tab-n{color:#fff}
+.hm-panel{padding-top:4px}
