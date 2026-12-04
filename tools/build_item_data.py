@@ -693,8 +693,14 @@ def main():
     _re_num = re.compile(r"_\d+$")
     def _cat_of(_k):
         if _k in _cat_map: return _cat_map[_k]
-        _b = _re_num.sub("", _k)  # 等级变体别名：item_dagon_5 -> item_dagon
-        return _cat_map.get(_b)
+        # DC 改版别名：item_dc_X -> item_X（如 宽容之靴DC改版 -> 标准宽容之靴 的分类）
+        if _k.startswith("item_dc_"):
+            _b = "item_" + _k[len("item_dc_"):]
+            if _b in _cat_map: return _cat_map[_b]
+            _b2 = _re_num.sub("", _b)
+            if _b2 in _cat_map: return _cat_map[_b2]
+        # 等级变体别名：item_dagon_5 -> item_dagon
+        return _cat_map.get(_re_num.sub("", _k))
     for _e in data:
         if _e.get("category") == "古董":
             _sg, _sc = "古董", "古董"
