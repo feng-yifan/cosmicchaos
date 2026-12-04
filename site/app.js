@@ -723,10 +723,11 @@
       var itemsCount=0; Object.keys(cats).forEach(function(c){ itemsCount+=cats[c].length; });
       var catOrder=(SHOP_CAT_ORDER[g]||[]).slice();
       Object.keys(cats).forEach(function(c){ if(catOrder.indexOf(c)<0) catOrder.push(c); });
+      var _singleCat = (catOrder.filter(function(c){return cats[c]&&cats[c].length;}).length === 1);
       var subsections=catOrder.filter(function(c){return cats[c]&&cats[c].length;}).map(function(c){
         var cards=cats[c].map(itemCard).join("");
-        return '<div class="item-subgroup">'+
-          '<div class="item-subgroup-head">'+esc(c)+'<span class="item-subgroup-count">'+cats[c].length+'</span></div>'+
+        var subHead = _singleCat ? '' : '<div class="item-subgroup-head">'+esc(c)+'<span class="item-subgroup-count">'+cats[c].length+'</span></div>';
+        return '<div class="item-subgroup">'+ subHead+
           '<div class="item-grid item-grid--dense">'+cards+'</div>'+
         '</div>';
       }).join("");

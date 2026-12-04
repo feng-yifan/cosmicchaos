@@ -694,7 +694,7 @@ def main():
         if _e.get("category") == "古董":
             _sg, _sc = "古董", "古董"
         else:
-            _sg, _sc = _cat_map.get(_e["key"], ("其它", "未分类"))
+            _sg, _sc = _cat_map.get(_e["key"], ("基础分类", "其它"))
         _e["shopGroup"] = _sg
         _e["shopCat"] = _sc
 
