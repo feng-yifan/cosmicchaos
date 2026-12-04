@@ -153,7 +153,7 @@ def parse_relics():
     for line in lines:
         m = re.match(r'^\t"item_dark_carnival_relic_([a-z0-9_]+)"\s*$', line)
         if m:
-            flush(); cur = {"key": m.group(1), "cost": None, "disabled": False, "hero": None, "restrict": None}; buf = []
+            flush(); cur = {"key": m.group(1), "cost": None, "disabled": False, "hero": None, "restrict": None, "activatable": False, "exclude": False, "active": None}; buf = []
             continue
         if cur is None:
             continue
@@ -165,6 +165,10 @@ def parse_relics():
         if mh: cur["hero"] = mh.group(1)
         mr = re.match(r'^\s*"RelicRestriction"\s+"([^"]+)"', line)
         if mr: cur["restrict"] = mr.group(1)
+        if re.match(r'^\s*"RelicActivatable"\s+"1"', line): cur["activatable"] = True
+        if re.match(r'^\s*"RelicExcludeFromDoorPrize"\s+"1"', line): cur["exclude"] = True
+        mb = re.match(r'^\s*"AbilityBehavior"\s+"([^"]+)"', line)
+        if mb: cur["active"] = ("PASSIVE" not in mb.group(1))
     flush()
     return out
 
@@ -219,25 +223,17 @@ def clean_desc(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
-TAG_RULES = [
-    ("召唤/宠物", r"summon|skeleton|zombie|illusion|clone|golem|spirit|raptor|\bbear|bear scout|cub|turret|\bward|familiar|revenant|serpent"),
-    ("暴击", r"crit"),
-    ("吸血/回复", r"lifesteal|heal|regen"),
-    ("护盾/减伤", r"barrier|damage reduction|reduction|shield|block"),
-    ("弹射/多目标", r"bounce|extra target|chain|split|splash|cleave|spread|multi"),
-    ("控制", r"stun|slow|root|taunt|silence|hex|fear|leash"),
-    ("移速", r"movement speed|move speed"),
-    ("攻速/攻击", r"attack speed|attack damage|attack range|damage per"),
-    ("法术/施法", r"spell|magic|cast range|mana|cooldown"),
-    ("经济/商店", r"gold|reroll|bounty|shop"),
-]
-
-
-def tag_of(desc):
-    low = (desc or "").lower()
-    tags = [n for n, p in TAG_RULES if re.search(p, low)]
-    return tags[:2] if tags else ["特殊机制"]
-
+def real_types(r):
+    """只依据游戏真实字段生成"类型"标签（非关键词推断）。"""
+    t = []
+    t.append("主动" if r.get("active") else "被动")
+    if r.get("hero"): t.append("英雄限定")
+    if r.get("restrict") == "Melee": t.append("近战限定")
+    elif r.get("restrict") == "Ranged": t.append("远程限定")
+    if r.get("activatable"): t.append("可主动使用")
+    if r.get("disabled"): t.append("已禁用")
+    if r.get("exclude"): t.append("非门奖")
+    return t
 
 def build_params(key, vals, zh_l):
     params = []
@@ -308,7 +304,8 @@ def main():
         hero = hero_zh(r["hero"]) if r.get("hero") else bind_zh
         data.append({
             "k": k, "en": name_en, "zh": name_zh, "cost": r["cost"],
-            "tags": tag_of(desc_en_raw), "desc": desc, "params": params,
+            "tags": real_types(r), "desc": desc, "params": params,
+            "active": bool(r.get("active")), "activatable": bool(r.get("activatable")), "neutralDrop": True,
             "icon": "assets/relics/" + k + ".png", "disabled": r["disabled"],
             "hero": hero,
             "bindHero": bind, "bindHeroZh": bind_zh,

@@ -1,388 +1,234 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""生成装备图鉴数据 site/data_items.js（window.ITEM_DATA）。
-
-数据来源（只读，不修改）：
-  raw/npc/npc_items_custom.txt                       KeyValues 物品定义
-  raw/localization/dark_carnival_game_mode_schinese.txt  中文名称/描述/字段标签
-  raw/localization/dark_carnival_game_mode_english.txt   英文名称（可选，取不到回退 key）
-
-可重复运行：python3 tools/build_item_data.py
-输出：site/data_items.js
-"""
-import json
-import os
-import re
-import sys
+"""构建 site/data_items.js：装备图鉴（依据真实 KV 字段 + 官方中文名）。
+字段：icon / zh / en / cost / category / quality / active(bool) / activeInfo / passiveStats /
+      recipe[{key,zh,icon}] / disassemble / excludeCraftable / charges / upgrade / desc / source
+并输出 icons 清单 site/assets/_item_icon_manifest.tsv（物品key<TAB>vtex路径）供解码。"""
+import re, json, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ITEMS_FILE = os.path.join(ROOT, "raw", "npc", "npc_items_custom.txt")
-ZH_FILE = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_schinese.txt")
-EN_FILE = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_english.txt")
-OUT_FILE = os.path.join(ROOT, "site", "data_items.js")
+NLP = os.path.join(ROOT, "raw", "npc", "npc_items_custom.txt")
+ZH = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_schinese.txt")
+EN = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_english.txt")
+ITEMLIST = os.path.join(ROOT, "raw", "datafeed", "itemlist.json")
+OUT = os.path.join(ROOT, "site", "data_items.js")
+MANIFEST = os.path.join(ROOT, "site", "assets", "_item_icon_manifest.tsv")
 
-# 排除的非装备条目（key 子串，小写匹配）
-EXCLUDE_SUBSTRINGS = ["recipe", "socket_tool", "enchantment", "activator", "pickup", "potion", "bag_of_gold"]
+EXCLUDE_SUB = ("recipe", "socket_tool", "enchantment", "activator", "pickup", "potion", "bag_of_gold", "tome", "scroll_of_aghanim")
+SKIP_FIELDS = {"value", "affected_by_aoe_increase", "dynamic_value", "fightrecaplevel"}
 
-# AbilityValues 字段 → 内置中文标签（取不到本地化标签时使用）
-FIELD_LABELS = {
-    "bonus_damage": "攻击力",
-    "bonus_all_stats": "全属性",
-    "bonus_health": "生命",
-    "bonus_armor": "护甲",
-    "bonus_move_speed": "移动速度",
-    "bonus_attack_speed": "攻击速度",
-    "bonus_mana": "魔法",
-    "bonus_health_regen": "生命回复",
-    "bonus_mana_regen": "魔法回复",
-    "bonus_strength": "力量",
-    "bonus_agility": "敏捷",
-    "bonus_intelligence": "智力",
-    "crit_chance": "暴击几率",
-    "crit_multiplier": "暴击倍率",
-    "bonus_evasion": "闪避",
-    "bonus_spell_damage": "法术伤害",
-    "attack_damage_pct": "攻击力%",
-    "life_steal": "吸血",
-    # 常见补充
-    "bonus_attack_damage": "攻击力",
-    "magic_resistance": "魔法抗性",
-    "movement_speed_percent_bonus": "移动速度%",
-    "spell_amp": "技能增强",
-    "status_resistance": "状态抗性",
-    "slow_resistance": "减速抗性",
-    "hp_regen_amp": "生命回复增强",
-    "mana_regen_multiplier": "魔法回复%",
-    "attack_range_bonus": "攻击距离",
-    "bonus_attack_range": "攻击距离",
-    "cast_speed_pct": "施法速度%",
-    "cooldown_reduction": "冷却缩减",
-    "damage": "伤害",
-    "cast_range_bonus": "施法距离",
-    "mana_cost_tooltip": "魔法消耗",
-    "damage_per_level": "每级伤害",
-    "cast_range_bonus_per_level": "每级施法距离",
-    # 常见字段补充（实际 AbilityValues 中出现的写法）
-    "bonus_intellect": "智力",
-    "bonus_int": "智力",
-    "bonus_str": "力量",
-    "bonus_agi": "敏捷",
-    "bonus_hp": "生命",
-    "bonus_movement_speed": "移动速度",
-    "bonus_move_speed_pct": "移动速度%",
-    "bonus_hp_regen": "生命回复",
-    "bonus_regen": "生命回复",
-    "hp_regen": "生命回复",
-    "mana_regen": "魔法回复",
-    "spell_lifesteal": "法术吸血",
-    "evasion": "闪避",
-    "max_health": "最大生命",
-    "magic_resist": "魔法抗性",
-    "status_resist": "状态抗性",
-    "attack_speed": "攻击速度",
-    "damage_block": "伤害格挡",
-    "radius": "范围",
-    "aoe_bonus": "范围加成",
-    "duration": "持续时间",
-    "stun_duration": "眩晕持续时间",
-    "slow_duration": "减速持续时间",
-    "knockback_duration": "击退持续时间",
-    "knockback_distance": "击退距离",
-    "manacost_reduction": "魔法消耗降低",
-    "cooldown_reduction_pct": "冷却缩减%",
-    "bonus_magical_armor": "魔法护甲",
-    "heal_amount": "治疗量",
-    "bonus_physical_damage": "物理伤害",
-    "bonus_damage_per_kill": "每次击杀攻击力",
-    "attack_range": "攻击距离",
-    "movespeed": "移动速度",
-    "movement_speed": "移动速度",
-    "attack_rate": "攻击频率",
-    "count": "数量",
+NAME_ZH = {  # 客户端无本地化的自定义中立装备：人工中文译名
+  "item_carapace_of_qaldin":"卡尔丁之甲","item_glimmerdark_shield":"微光暗盾","item_guardian_shell":"守护者之壳",
+  "item_stonework_pendant":"石工吊坠","item_bogduggs_lucky_femur":"博格达格的幸运股骨","item_stony_coat":"石皮大衣",
+  "item_bogduggs_cudgel":"博格达格之棍","item_gravel_foot":"砾石之足","item_preserved_skull":"保存的颅骨",
+  "item_sign_of_the_arachnid":"蛛形印记","item_pelt_of_the_old_wolf":"老狼之皮","item_ambient_sorcery":"氛围巫术",
+  "item_ice_dragon_maw":"冰龙之喉","item_bogduggs_baldric":"博格达格肩带","item_paw_of_lucius":"卢修斯之爪",
+  "item_bear_cloak":"熊皮斗篷","item_creed_of_omniscience":"全知信条","item_longclaws_amulet":"长爪护符",
+  "item_winter_embrace":"寒冬拥抱","item_oblivions_locket":"湮灭吊坠","item_precious_egg":"珍贵之卵",
+  "item_dark_carnival_huge_stuffed_animal":"巨型玩偶",
+}
+
+LABELS = {
+    "bonus_damage": "攻击力", "bonus_all_stats": "全属性", "bonus_health": "生命", "bonus_mana": "魔法",
+    "bonus_armor": "护甲", "bonus_movement_speed": "移动速度", "bonus_move_speed": "移动速度", "bonus_attack_speed": "攻击速度",
+    "bonus_health_regen": "生命回复", "bonus_mana_regen": "魔法回复", "bonus_strength": "力量", "bonus_agility": "敏捷",
+    "bonus_intellect": "智力", "bonus_evasion": "闪避", "bonus_spell_damage": "法术伤害", "attack_damage_pct": "攻击力%",
+    "crit_chance": "暴击几率", "crit_multiplier": "暴击倍率", "spell_amp": "法术强度", "lifesteal_pct": "吸血",
+    "bonus_attack_range": "攻击距离", "bonus_cast_range": "施法距离", "status_resistance": "状态抗性",
+    "slow_resistance": "减速抗性", "hp_regen_amp": "生命回复增幅", "mana_regen_multiplier": "魔法回复%",
+    "movement_speed_percent_bonus": "移动速度%", "cast_speed_pct": "施法速度", "manacost_reduction": "耗蓝降低",
+    "bonus_physical_damage": "物理伤害", "magic_resistance": "魔法抗性", "bonus_hp_regen": "生命回复",
 }
 
 
-def read_text(path):
-    with open(path, "r", encoding="utf-8-sig", errors="replace") as f:
-        return f.read()
+def load_tokens(path):
+    d = {}
+    for line in open(path, encoding="utf-8-sig", errors="replace"):
+        m = re.match(r'^\s*"([^"]+)"\s+"(.*)"\s*$', line)
+        if m:
+            d[m.group(1).lower()] = m.group(2).replace('\\"', '"')
+    return d
 
 
-# ---------- KeyValues 解析 ----------
-TOKEN_RE = re.compile(r'"(?:[^"\\]|\\.)*"|[{}]|[^\s{}"]+')
-
-
-def tokenize(text):
-    text = text.replace("\r\n", "\n").replace("\r", "\n")
-    out = []
-    i = 0
-    n = len(text)
-    while i < n:
-        c = text[i]
-        if c in " \t\n":
-            i += 1
+def parse_blocks(path):
+    lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
+    blocks = {}; cur = None; buf = None
+    for ln in lines:
+        m = re.match(r'^\t"([a-z0-9_]+)"\s*$', ln)
+        if m:
+            if cur: blocks[cur] = buf
+            cur = m.group(1); buf = []
             continue
-        if c == "/" and i + 1 < n and text[i + 1] == "/":
-            j = text.find("\n", i)
-            i = n if j < 0 else j + 1
-            continue
-        if c == '"':
-            j = i + 1
-            buf = []
-            while j < n:
-                if text[j] == "\\" and j + 1 < n:
-                    buf.append(text[j + 1])
-                    j += 2
-                    continue
-                if text[j] == '"':
-                    break
-                buf.append(text[j])
-                j += 1
-            out.append(("str", "".join(buf)))
-            i = j + 1
-            continue
-        if c == "{":
-            out.append(("{", "{"))
-            i += 1
-            continue
-        if c == "}":
-            out.append(("}", "}"))
-            i += 1
-            continue
-        j = i
-        while j < n and text[j] not in ' \t\n{}"':
-            j += 1
-        out.append(("word", text[i:j]))
-        i = j
-    return out
+        if cur is not None: buf.append(ln)
+    if cur: blocks[cur] = buf
+    return blocks
 
 
-def parse_kv(tokens):
-    """把 token 列表解析为嵌套 dict；返回 (root_dict, pos)。"""
-    root = {}
-    stack = [root]
-    i = 0
-    n = len(tokens)
-    while i < n:
-        typ, val = tokens[i]
-        if typ == "}":
-            if len(stack) > 1:
-                stack.pop()
-            i += 1
-            continue
-        if typ in ("str", "word"):
-            key = val
-            # 形如 key { ... } 或 key value
-            if i + 1 < n:
-                nxt_typ, nxt_val = tokens[i + 1]
-                if nxt_typ == "{":
-                    new = {}
-                    stack[-1][key] = new
-                    stack.append(new)
-                    i += 2
-                    continue
-                else:
-                    stack[-1][key] = nxt_val
-                    i += 2
-                    continue
-            i += 1
-            continue
-        i += 1
-    return root
-
-
-# ---------- 本地化 ----------
-def load_loc(path):
-    """返回 token(小写) → 值 的字典。"""
-    loc = {}
-    if not os.path.exists(path):
-        return loc
-    text = read_text(path)
-    for m in re.finditer(r'"((?:[^"\\]|\\.)*)"\s+"((?:[^"\\]|\\.)*)"', text):
-        k = m.group(1)
-        v = m.group(2)
-        loc[k.lower()] = v
-    return loc
-
-
-def clean_text(s):
-    """去 HTML 标签、换行与转义。"""
-    if not s:
-        return ""
-    s = re.sub(r"<[^>]+>", "", s)
-    s = s.replace("\\n", " ").replace("\n", " ").replace("\\t", " ")
-    s = s.replace("&nbsp;", " ")
-    s = re.sub(r"\s+", " ", s).strip()
-    return s
-
-
-def lookup(loc, *token_names):
-    for name in token_names:
-        v = loc.get(name.lower())
-        if v:
-            return v
+def get_field(buf, name):
+    for ln in buf:
+        m = re.match(r'^\s*"' + re.escape(name) + r'"\s+"([^"]*)"', ln)
+        if m: return m.group(1)
     return None
 
 
-def has_cjk(s):
-    return bool(re.search(r"[\u4e00-\u9fff]", s or ""))
+def parse_ability_values(buf):
+    vals = []; inav = False; depth = 0
+    for ln in buf:
+        s = ln.strip()
+        if s.lower() == '"abilityvalues"': inav = True; depth = 0; continue
+        if not inav: continue
+        opens = s.count("{"); closes = s.count("}")
+        m = re.match(r'^"([A-Za-z0-9_]+)"\s+"([^"]*)"$', s)
+        if m:
+            vals.append((m.group(1), m.group(2)))
+            depth += opens - closes
+            if depth < 0: inav = False
+            continue
+        depth += opens - closes
+        if depth < 0: inav = False
+    return vals
 
 
-NUMERIC_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
+def fmt_num(v):
+    v = v.strip()
+    if re.match(r'^[\d.\- ]+$', v):
+        p = [x for x in v.split() if x]
+        return "/".join(p) if len(p) > 1 else p[0] if p else v
+    return v
 
 
-def is_numeric_value(v):
-    if v is None:
-        return False
-    v = str(v).strip()
-    if not v:
-        return False
-    parts = re.split(r"[/,]", v)
-    parts = [p.strip() for p in parts if p.strip() != ""]
-    if not parts:
-        return False
-    return all(NUMERIC_RE.match(p) or re.match(r"^-?\d+(?:\.\d+)?%$", p) for p in parts)
-
-
-def collect_ability_values(av):
-    """把 AbilityValues 字典压平成 [(field, value_str)]，嵌套块取 value。"""
-    out = []
-    if not isinstance(av, dict):
-        return out
-    for field, v in av.items():
-        if isinstance(v, dict):
-            inner = v.get("value")
-            if inner is not None:
-                v = inner
-            else:
-                # 嵌套结构里没有 value，跳过（如复杂 aoe 描述）
-                continue
-        if isinstance(v, str) and is_numeric_value(v):
-            out.append((field, v.strip()))
-    return out
-
-
-def field_label(loc, key, field):
-    tok = lookup(loc, "DOTA_Tooltip_ability_%s_%s" % (key, field))
-    if tok and has_cjk(tok):
-        return clean_text(tok)
-    if field in FIELD_LABELS:
-        return FIELD_LABELS[field]
-    return field.replace("_", " ")
-
-
-def split_components(raw):
-    raw = re.sub(r"[\s]+", "", raw or "")
-    parts = re.split(r"[;,]", raw)
-    return [p for p in parts if p]
+def clean(s):
+    if not s: return ""
+    s = s.replace("<br>", " ").replace("<br/>", " ").replace("\\n", " ")
+    s = re.sub(r"<[^>]+>", "", s)
+    return re.sub(r"\s+", " ", s).strip()
 
 
 def main():
-    text = read_text(ITEMS_FILE)
-    root = parse_kv(tokenize(text))
-    items = root.get("DOTAAbilities", root)
+    zh = load_tokens(ZH); en = load_tokens(EN)
+    il = {}
+    if os.path.exists(ITEMLIST):
+        for it in json.load(open(ITEMLIST, encoding="utf-8"))["result"]["data"]["itemabilities"]:
+            il[it["name"]] = it.get("name_loc") or it.get("name_english_loc") or ""
+    blocks = parse_blocks(NLP)
 
-    zh_loc = load_loc(ZH_FILE)
-    en_loc = load_loc(EN_FILE)
+    def name_of(k):
+        b = f"dota_tooltip_ability_{k}".lower()
+        return zh.get(b) or il.get(k) or en.get(b) or NAME_ZH.get(k) or k
 
-    # 直接用 zh_loc 作为字段标签来源；en 只取名称
-    def name_of(key):
-        zh = lookup(zh_loc, "DOTA_Tooltip_ability_%s" % key, "DOTA_Tooltip_ability_%s" % key)
-        en = lookup(en_loc, "DOTA_Tooltip_ability_%s" % key)
-        return zh, en
+    def desc_of(k):
+        b = f"dota_tooltip_ability_{k}_description".lower()
+        return clean(zh.get(b) or "")
 
-    # 先扫描 recipe 块，建立 result -> 组件列表
-    req_map = {}
-    for key, block in items.items():
-        if not isinstance(block, dict):
-            continue
-        result = block.get("ItemResult")
-        reqs = block.get("ItemRequirements")
+    def tex_of(k):
+        return get_field(blocks.get(k, []), "AbilityTextureName")
+
+    def icon_vtex(k):
+        t = tex_of(k)
+        if t:
+            if t.startswith("item_dark_carnival_game_mode/"):
+                return "panorama/images/items/" + t.replace("item_dark_carnival_game_mode/", "dark_carnival_game_mode/") + "_png.vtex_c"
+            return "panorama/images/items/" + t + "_png.vtex_c"
+        # fallback: strip prefixes from key
+        base = re.sub(r'^item_(dc_|recipe_|dark_carnival_)?', '', k)
+        return "panorama/images/items/" + base + "_png.vtex_c"
+
+    def safe(k): return re.sub(r'[^a-z0-9]', '_', k)
+
+    # 配方：product -> [component keys]
+    recipes = {}
+    for k, buf in blocks.items():
+        if not k.startswith("item_recipe_"): continue
+        res = get_field(buf, "ItemResult")
+        if not res: continue
         comps = []
-        if isinstance(reqs, dict):
-            for _, rv in reqs.items():
-                if isinstance(rv, str):
-                    comps.extend(split_components(rv))
-            # 也处理单行字符串形式
-        elif isinstance(reqs, str):
-            comps.extend(split_components(reqs))
-        if isinstance(result, str) and comps:
-            req_map.setdefault(result, [])
-            req_map[result].extend(comps)
+        inreq = False; depth = 0
+        for ln in buf:
+            s = ln.strip()
+            if s.lower() == '"itemrequirements"': inreq = True; depth = 0; continue
+            if not inreq: continue
+            depth += s.count("{") - s.count("}")
+            m = re.match(r'^"[0-9]{2}"\s+"([^"]+)"$', s)
+            if m:
+                for part in re.split(r'[;,]', m.group(1)):
+                    part = part.strip()
+                    if part: comps.append(part)
+            if depth < 0: inreq = False
+        if comps: recipes[res] = comps
 
-    out_items = []
-    for key, block in items.items():
-        if not isinstance(block, dict):
-            continue
-        kl = key.lower()
-        if any(sub in kl for sub in EXCLUDE_SUBSTRINGS):
-            continue
-        # 只处理 item_ 前缀
-        if not kl.startswith("item_"):
-            continue
-        # 技能书（DarkCarnivalTome）与消耗品（ItemQuality=consumable）不属于「装备类」
-        if str(block.get("DarkCarnivalTome", "0")).strip() not in ("", "0"):
-            continue
-        if str(block.get("ItemQuality", "")).strip().lower() == "consumable":
-            continue
-        try:
-            cost = int(str(block.get("ItemCost", "0")).strip() or "0")
-        except ValueError:
-            cost = 0
-        values = collect_ability_values(block.get("AbilityValues", {}))
-        if cost <= 0 and not values:
-            continue
+    # 装备集合
+    equip = []
+    for k in blocks:
+        kl = k.lower()
+        if any(x in kl for x in EXCLUDE_SUB): continue
+        if not kl.startswith("item_"): continue
+        vals = parse_ability_values(blocks[k])
+        cost = get_field(blocks[k], "ItemCost")
+        if not vals and (cost in (None, "0")): continue
+        equip.append(k)
 
-        zh, en = name_of(key)
-        zh = clean_text(zh) if zh else None
-        en = clean_text(en) if en else None
-        if not zh and not en:
-            zh = key.replace("item_", "").replace("_", " ")
-
-        shop_tags = block.get("ItemShopTags", "")
-        tags = [t for t in re.split(r"[\s,;]+", str(shop_tags)) if t] if isinstance(shop_tags, str) else []
-
-        stats = [{"l": field_label(zh_loc, key, f), "v": v} for f, v in values]
-
-        # 描述
-        desc_raw = lookup(zh_loc, "DOTA_Tooltip_ability_%s_Description" % key)
-        desc = clean_text(desc_raw) if desc_raw else ""
-
-        # 配方（该物品若是某配方的产物）
-        recipe = []
-        for comp in req_map.get(key, []):
-            c_zh, c_en = name_of(comp)
-            label = clean_text(c_zh) if c_zh else (clean_text(c_en) if c_en else comp.replace("item_", "").replace("_", " "))
-            if label and label not in recipe:
-                recipe.append(label)
-
-        out_items.append({
-            "key": key,
-            "zh": zh or (en or key),
-            "en": en or "",
-            "cost": cost,
-            "tags": tags,
-            "stats": stats,
-            "recipe": recipe,
-            "desc": desc,
+    manifest = {}
+    data = []
+    for k in equip:
+        buf = blocks[k]
+        vals = parse_ability_values(buf)
+        cost = int(get_field(buf, "ItemCost") or 0)
+        behavior = get_field(buf, "AbilityBehavior") or ""
+        active = ("PASSIVE" not in behavior)
+        antique = get_field(buf, "IsAntique") == "1"
+        model = get_field(buf, "Model") or ""
+        quality = get_field(buf, "ItemQuality")
+        purch = get_field(buf, "ItemPurchasable") == "1"
+        charges = get_field(buf, "ItemInitialCharges")
+        disassemble = get_field(buf, "ItemDisassembleRule") not in (None, "", "DOTA_ITEM_DISASSEMBLE_NEVER")
+        exclude_craft = get_field(buf, "ExcludeInCraftables") == "1"
+        neutral = ("neutral_box" in model) or (not purch and not antique)
+        cat = "古董" if antique else ("中立" if neutral else ("消耗品" if (quality == "consumable") else "普通"))
+        # stats: 被动 vs 主动字段拆分
+        passive = []; active_info = []
+        for f, v in vals:
+            fl = f.lower()
+            if fl in SKIP_FIELDS: continue
+            vv = fmt_num(v)
+            if not vv: continue
+            lab = None
+            tok = zh.get(f"dota_tooltip_ability_{k}_{f}".lower())
+            if tok:
+                tc = clean(tok).strip().rstrip("：:").lstrip("%+").strip()
+                if tc and "$" not in tc and "%" not in tc.replace("%%", "") and "{" not in tc:
+                    lab = tc
+            if not lab: lab = LABELS.get(fl) or f.replace("_", " ")
+            passive.append({"l": lab, "v": vv})
+        cd = get_field(buf, "AbilityCooldown"); mc = get_field(buf, "AbilityManaCost"); cr = get_field(buf, "AbilityCastRange")
+        if active:
+            if cd: active_info.append({"l": "冷却", "v": cd})
+            if mc: active_info.append({"l": "魔法消耗", "v": mc})
+            if cr: active_info.append({"l": "施法距离", "v": cr})
+        rec = []
+        for comp in recipes.get(k, []):
+            rec.append({"key": comp, "zh": name_of(comp), "icon": "assets/items/" + safe(comp) + ".png"})
+            manifest[comp] = icon_vtex(comp)
+        manifest[k] = icon_vtex(k)
+        data.append({
+            "key": k, "zh": name_of(k), "en": en.get(f"dota_tooltip_ability_{k}".lower(), "") or k,
+            "cost": cost, "category": cat, "quality": quality or "",
+            "active": active, "activeInfo": active_info, "stats": passive,
+            "recipe": rec, "disassemble": disassemble, "excludeCraftable": exclude_craft,
+            "charges": charges or "", "desc": desc_of(k),
+            "icon": "assets/items/" + safe(k) + ".png",
+            "upgrade": "可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。",
+            "source": ("商店购买" if purch else "") + ("；可打造" if k in recipes or (recipes.get(k)) else ""),
         })
-
-    # 稳定排序：价格高→低，其次中文名
-    out_items.sort(key=lambda x: (-x["cost"], x["zh"]))
-
-    payload = json.dumps(out_items, ensure_ascii=False, separators=(",", ":"))
-    content = (
-        "// 自动生成：装备图鉴（名称/价格/标签/数值/配方/描述）。数据来自解包。\n"
-        "// 由 tools/build_item_data.py 生成，请勿手工编辑。\n"
-        "window.ITEM_DATA = %s;\n" % payload
-    )
-    with open(OUT_FILE, "w", encoding="utf-8") as f:
-        f.write(content)
-
-    print("装备条数: %d" % len(out_items))
-    print("输出: %s" % OUT_FILE)
-    with_stats = sum(1 for x in out_items if x["stats"])
-    with_recipe = sum(1 for x in out_items if x["recipe"])
-    print("含数值: %d，含配方: %d" % (with_stats, with_recipe))
+    data.sort(key=lambda x: (-x["cost"], x["category"], x["zh"]))
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write("// 自动生成：装备图鉴（真实字段+官方中文名；图标见 assets/items）。\n")
+        f.write("window.ITEM_DATA = ")
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+        f.write(";\n")
+    with open(MANIFEST, "w", encoding="utf-8") as f:
+        for k, v in sorted(manifest.items()):
+            f.write(f"{k}\t{v}\n")
+    print("装备:", len(data), "| 图标清单:", len(manifest), "->", OUT)
 
 
 if __name__ == "__main__":
