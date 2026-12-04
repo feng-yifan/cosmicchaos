@@ -658,12 +658,30 @@ def main():
             _e["parents"]  = [c for c in (_e.get("parents")  or []) if c["key"] not in _dup]
     print("剔除与DC版同名的标准重复项:", len(_dup), sorted(_dup))
 
-    # ---- 装备图鉴集合 = 英雄商店池 ∪ 限时特惠池（模式实际可获得的物品）----
-    #   合成树所需的标准组件(如魔力箭袋/漩涡)不计入图鉴，但保留在其“合成树”节点(灰置显示)。
+    # ---- 可获得集合：种子=英雄商店池∪限时特惠；闭包=递归配方组件 ----
+    #   图鉴 = 池∪限时 + 其配方所需组件(递归闭包)；非配方材料的模式外成品(如恐鳌之心)排除。
+    _childmap = {}
+    for _prod, _comps in std_recipe_official.items():
+        _childmap.setdefault(_prod, set()).update(_comps)
+    for _prod, _alts in tree_groups.items():
+        for _alt in _alts:
+            _childmap.setdefault(_prod, set()).update(_alt)
     _seed = set(item2heroes.keys()) | set(limited)
+    _closure = set(_seed); _stack = list(_seed)
+    while _stack:
+        _x = _stack.pop()
+        for _c in _childmap.get(_x, ()):
+            if _c not in _closure:
+                _closure.add(_c); _stack.append(_c)
     _before = len(data)
-    data = [e for e in data if e["key"] in _seed]
-    print("图鉴集合(池∪限时): 保留", len(data), "/", _before, "| 不计入图鉴(仅作合成树组件):", _before-len(data))
+    data = [e for e in data if e["key"] in _closure]
+    _allowed = set(e["key"] for e in data)
+    for _e in data:
+        _e["children"] = [c for c in (_e.get("children") or []) if c["key"] in _allowed]
+        _e["parents"]  = [c for c in (_e.get("parents")  or []) if c["key"] in _allowed]
+        _e["recipe"] = [[c for c in alt if c["key"] in _allowed] for alt in (_e.get("recipe") or [])]
+        _e["recipe"] = [alt for alt in _e["recipe"] if alt]
+    print("可获得集合(池+组件闭包): 保留", len(data), "/", _before, "| 剔除(模式外成品):", _before-len(data))
 
     # ---- 同名分列：DC 改版与标准版同名时加后缀 ----
     from collections import defaultdict as _dd
