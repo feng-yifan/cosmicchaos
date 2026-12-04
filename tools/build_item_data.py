@@ -27,6 +27,9 @@ NAME_ZH = {  # 客户端无本地化的自定义中立装备：人工中文译�
   "item_dark_carnival_huge_stuffed_animal":"巨型玩偶",
 }
 
+
+FIELD_ZH = {"aoe bonus": "作用范围", "spell lifesteal": "技能吸血", "duration": "持续时间", "damage": "伤害", "knockback duration": "击退持续时间", "bonus hp": "生命值加成", "bonus cooldown": "冷却加成", "cast range bonus": "施法距离加成", "stun duration": "眩晕持续时间", "bonus intelligence": "智力加成", "bonus attack damage": "攻击力加成", "attack range bonus": "攻击距离加成", "active bonus attack range": "主动攻击距离加成", "knockback distance": "击退距离", "bonus magical armor": "魔法护甲加成", "phase movement speed": "相位移动速度", "phase movement speed range": "相位远程移动速度", "slow duration": "减速持续时间", "aura movement speed": "光环移动速度", "aura health regen": "光环生命回复", "bonus str": "力量加成", "heal amount": "治疗量", "heal duration": "治疗持续时间", "cooldown reduction pct": "冷却缩减%", "aura mana regen": "光环魔法回复", "tree duration": "树木持续时间", "bonus movement": "移动加成", "replenish amount": "恢复量", "mana cost tooltip": "魔法消耗", "damage per level": "每级伤害", "cast range bonus per level": "每级施法距离加成", "captain kills first level": "首级所需队长击杀", "captain kills increase": "队长击杀递增", "spell lifesteal while active": "主动期间技能吸血", "buff duration": "增益持续时间", "hp cost": "生命消耗", "aura spell vulnerability": "光环法术易伤", "melee attack range": "近战攻击距离", "maim slow movement": "残废减速（移动）", "maim slow attack": "残废减速（攻击）", "maim duration": "残废持续时间", "certain strike damage": "必然打击伤害", "summon count": "召唤数量", "summon duration": "召唤持续时间", "bonus restore pct": "恢复加成%", "damage return pct": "伤害反弹%", "corruption armor": "腐蚀护甲", "corruption duration": "腐蚀持续时间", "bonus damage per kill": "每次击杀攻击力", "bonus damage per assist": "每次助攻攻击力", "max damage": "最大伤害", "bonus regen": "回复加成", "stone duration": "石化持续时间", "cone angle": "锥形角度", "initial fade delay": "初始渐隐延迟", "secondary fade delay": "二次渐隐延迟", "active movement speed": "主动移动速度", "target armor": "目标护甲", "target attack speed": "目标攻击速度", "target movement speed": "目标移动速度", "barrier block": "护盾吸收", "lifesteal percent": "吸血%", "sprint duration": "冲刺持续时间", "berserk bonus attack speed": "狂暴攻击速度加成", "berserk slow resist melee": "狂暴减速抗性（近战）", "berserk slow resist": "狂暴减速抗性", "corruption": "腐蚀", "model scale": "模型大小", "pct str damage per second": "每秒力量伤害%", "self cast range": "自身施法距离", "prism duration": "棱镜持续时间", "prism bonus magic dmg": "棱镜魔法伤害加成", "tooltip prism bonus magic dmg": "棱镜魔法伤害加成", "bubble duration": "泡泡持续时间", "bubble heal per tick": "每跳治疗量", "heal tick interval": "治疗间隔", "bonus selected stat": "所选属性加成", "bonus selected health": "所选生命加成", "bonus selected health regen": "所选生命回复加成", "bonus selected max mana percentage": "所选最大魔法%", "bonus selected mana regen": "所选魔法回复加成", "bonus selected armor": "所选护甲加成", "bonus selected attack speed": "所选攻击速度加成", "slow": "减速", "angle": "角度", "pull distance": "牵引距离", "nuke base dmg": "爆发基础伤害", "nuke str dmg": "爆发力量伤害", "outgoing damage": "输出伤害", "attack lifesteal": "攻击吸血", "hp regen": "生命回复", "push length": "推动距离", "push duration": "推动持续时间", "hex duration": "妖术持续时间", "movespeed": "移动速度", "cc immune damage": "免控期间伤害", "burn dps": "每秒灼烧", "burn duration": "灼烧持续时间", "burn tick interval": "灼烧间隔", "debuff amp": "减益增幅", "bonus int": "智力加成", "bonus attack speed pct": "攻击速度%", "bonus movement speed pct": "移动速度%", "bonus ms duration": "移动加成持续时间", "movement speed": "移动速度", "vision duration": "视野持续时间", "movement speed damage multiplier": "移速伤害倍率", "windup time": "前摇时间", "min movespeed bonus pct": "最低移速加成%", "debuff immune duration": "免减益持续时间", "hp cost multiplier": "生命消耗倍率", "max mana penalty": "最大魔法惩罚", "intelligence penalty": "智力惩罚", "mana regen sec": "每秒魔法回复", "refresh pct": "刷新%", "boulder chance": "巨石几率", "boulder damage": "巨石伤害", "boulder stun duration": "巨石眩晕持续时间", "boulder speed": "巨石速度", "damage threshold": "伤害阈值", "attack speed penalty pct": "攻击速度惩罚%", "damage block": "伤害格挡", "bonus move speed pct": "移动速度%", "attack speed": "攻击速度", "attack speed bonus": "攻击速度加成", "magic resistance reduction": "魔法抗性削减", "debuff duration": "减益持续时间", "bonus primary stat": "主属性加成", "bonus secondary stat": "副属性加成", "bonus max mana percentage": "最大魔法%", "chance to freeze": "冰冻几率", "freeze duration": "冰冻持续时间", "freeze cooldown": "冰冻冷却", "aura magic reduction": "光环魔法减免", "aura magic reduction tooltip": "光环魔法减免", "arc duration": "弧光持续时间", "disable resist pct": "控制抗性%", "move speed penalty": "移动速度惩罚", "rupture chance": "撕裂几率", "rupture duration": "撕裂持续时间", "movement damage pct": "移动伤害%", "hp pct": "生命%", "knockback": "击退", "bonus xp": "经验加成", "movespeed slow": "移动减速", "attackspeed slow": "攻击减速", "bonus magic resist": "魔法抗性加成", "aura bonus magic resist": "光环魔法抗性加成", "spell lifesteal pct": "技能吸血%", "mana cost reduction pct": "魔法消耗降低%", "extra spell damage percent": "额外法术伤害%", "chance to resist death": "抗死亡几率", "phase duration": "相位持续时间", "block damage melee": "格挡伤害（近战）", "block damage ranged": "格挡伤害（远程）", "block chance": "格挡几率", "health portion as damage pct": "生命值转化为伤害%", "unholy bonus damage": "邪恶伤害加成", "unholy bonus strength": "邪恶力量加成", "unholy bonus armor": "邪恶护甲加成", "unholy bonus slow resistance": "邪恶减速抗性加成", "unholy health drain per second": "邪恶每秒生命流失", "toggle cooldown": "开关冷却", "max health": "最大生命", "magic resist": "魔法抗性", "status resist": "状态抗性", "acorn shot chance pct": "爆栗出击几率%", "chain chance": "连锁几率", "chain damage": "连锁伤害", "chain strikes": "连锁次数", "chain radius": "连锁半径", "chain delay": "连锁延迟", "chain cooldown": "连锁冷却", "extra projectiles": "额外弹体", "extra projectile delay": "额外弹体延迟", "max health damage pct": "最大生命伤害%", "agility": "敏捷", "count": "数量", "secondary target range bonus": "次级目标距离加成", "secondary target angle": "次级目标角度", "proc chance": "触发几率", "base proc dmg": "触发基础伤害", "proc dmg pct": "触发伤害%", "tree distance": "树木间距", "mana regen": "魔法回复", "tick interval": "跳数间隔", "evasion": "闪避", "aura damage": "光环伤害", "aura damage illusions": "光环伤害（幻象）", "blind pct": "致盲%", "distance per mine": "每颗雷间距", "max live mines": "最大同时雷数", "think interval": "思考间隔", "max step distance": "最大步距", "cast speed bonus": "施法速度加成", "extra hops": "额外弹跳", "hop distance": "弹跳距离", "hop damage pct": "弹跳伤害%", "hop duration pct": "弹跳持续时间%", "pulse interval": "脉冲间隔", "extra bombs": "额外炸弹", "search radius": "搜索半径", "attach detect radius": "附着侦测半径", "max live bombs": "最大同时炸弹数", "launch interval": "发射间隔", "attack rate": "攻击速率", "root duration": "缠绕持续时间", "search interval": "搜索间隔", "bonus health": "生命", "bonus mana": "魔法", "bonus armor": "护甲", "bonus damage": "攻击力", "bonus all stats": "全属性", "bonus strength": "力量", "bonus agility": "敏捷", "bonus intellect": "智力", "bonus health regen": "生命回复", "bonus mana regen": "魔法回复", "bonus spell damage": "法术伤害", "attack damage pct": "攻击力%", "crit chance": "暴击几率", "crit multiplier": "暴击倍率", "spell amp": "法术强度", "bonus attack speed": "攻击速度", "bonus movement speed": "移动速度", "bonus move speed": "移动速度", "bonus evasion": "闪避", "lifesteal pct": "吸血", "status resistance": "状态抗性", "slow resistance": "减速抗性", "hp regen amp": "生命回复增幅", "mana regen multiplier": "魔法回复%", "movement speed percent bonus": "移动速度%", "cast speed pct": "施法速度", "manacost reduction": "耗蓝降低", "bonus physical damage": "物理伤害", "magic resistance": "魔法抗性"}
+
 LABELS = {
     "bonus_damage": "攻击力", "bonus_all_stats": "全属性", "bonus_health": "生命", "bonus_mana": "魔法",
     "bonus_armor": "护甲", "bonus_movement_speed": "移动速度", "bonus_move_speed": "移动速度", "bonus_attack_speed": "攻击速度",
@@ -115,9 +118,36 @@ def main():
         b = f"dota_tooltip_ability_{k}".lower()
         return zh.get(b) or il.get(k) or en.get(b) or NAME_ZH.get(k) or k
 
+    SPECIAL_PH = {"current_level": "（当前等级）", "bonus_selected_stat": "所选属性",
+                  "bonus_selected_health": "所选生命", "bonus_selected_mana": "所选魔法",
+                  "bonus_selected_value": "所选数值"}
+    def av_map(buf):
+        m = {}
+        text = "\n".join(buf)
+        idx = text.lower().find('"abilityvalues"')
+        seg = text[idx:] if idx >= 0 else text
+        for mm in re.finditer(r'"([A-Za-z0-9_]+)"\s*\{\s*"value"\s*"([^"]*)"', seg):
+            m[mm.group(1).lower()] = fmt_num(mm.group(2))
+        for mm in re.finditer(r'"([A-Za-z0-9_]+)"\s+"([0-9.\-]+(?:[ ][0-9.\-]+)*)"', seg):
+            f = mm.group(1).lower()
+            if f in ("value", "01"): continue
+            m.setdefault(f, fmt_num(mm.group(2)))
+        return m
+    def subst_desc(desc, buf):
+        av = av_map(buf)
+        def rep(mm):
+            name = mm.group(1).lower()
+            if name in av and av[name] != "": return av[name]
+            if name in SPECIAL_PH: return SPECIAL_PH[name]
+            return "?"
+        out = re.sub(r'%([A-Za-z][A-Za-z0-9_]*)%', rep, desc)
+        out = out.replace("%%", "%")
+        return out
     def desc_of(k):
         b = f"dota_tooltip_ability_{k}_description".lower()
-        return clean(zh.get(b) or "")
+        raw = clean(zh.get(b) or "")
+        if not raw: return ""
+        return subst_desc(raw, blocks.get(k, []))
 
     def tex_of(k):
         return get_field(blocks.get(k, []), "AbilityTextureName")
@@ -197,6 +227,9 @@ def main():
                 if tc and "$" not in tc and "%" not in tc.replace("%%", "") and "{" not in tc:
                     lab = tc
             if not lab: lab = LABELS.get(fl) or f.replace("_", " ")
+            if lab:
+                _lz = FIELD_ZH.get(lab.strip().lower())
+                if _lz: lab = _lz
             passive.append({"l": lab, "v": vv})
         cd = get_field(buf, "AbilityCooldown"); mc = get_field(buf, "AbilityManaCost"); cr = get_field(buf, "AbilityCastRange")
         if active:

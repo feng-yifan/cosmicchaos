@@ -604,6 +604,16 @@ def build():
     for _n in event_npcs:
         for _a in (_n.get("augments", []) if isinstance(_n, dict) else []): _norm(_a)
 
+    def _fill_item_desc(it):
+        d = it.get("desc")
+        if not d: return
+        vv = it.get("v") or []
+        joined = "/".join(str(x) for x in vv)
+        d2 = re.sub(r'%[A-Za-z][A-Za-z0-9_]*%', joined, d)
+        d2 = d2.replace("%%", "%")
+        it["desc"] = d2
+    for _it in items: _fill_item_desc(_it)
+
     counts = {
         "rawBlocks": stats["raw_blocks"],
         "skillAugments": stats["skillAugments"],
