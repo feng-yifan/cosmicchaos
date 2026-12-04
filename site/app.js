@@ -705,24 +705,26 @@
     if(count) count.textContent="显示 "+list.length+" / "+data.length+" 件装备";
     if(empty) empty.hidden=list.length>0;
 
-    /* 一层维度：直接按“类别(shopCat)”分组，不再有 基础分类/合成分类 两层；古董本身就是一个类别 */
+    /* 多列布局：每列一个类别，图标竖向堆叠；古董列最左；消耗品(仅1件)并入“第二短的列” */
     var byCat={};
-    list.forEach(function(it){
-      var c=it.shopCat||"其它";
-      if(!byCat[c]) byCat[c]=[];
-      byCat[c].push(it);
-    });
-    var FLAT=["消耗品","属性","装备","神秘商店","配件","辅助","法器","防具","兵刃","宝物","古董","其它","未分类"];
-    var catOrder=FLAT.slice();
-    Object.keys(byCat).forEach(function(c){ if(catOrder.indexOf(c)<0) catOrder.push(c); });
-    var html="";
-    catOrder.forEach(function(c){
-      var arr=byCat[c]; if(!arr||!arr.length) return;
-      html+='<div class="item-group">'+
-        '<div class="item-group-head"><h3>'+esc(c)+'</h3><span class="item-group-count">'+arr.length+' 件</span></div>'+
-        '<div class="item-grid item-grid--dense">'+arr.map(itemCard).join("")+'</div>'+
-      '</div>';
-    });
+    list.forEach(function(it){ var c=it.shopCat||"其它"; (byCat[c]=byCat[c]||[]).push(it); });
+    var consum=byCat["消耗品"]||[];
+    var mergedInfo="";
+    if(consum.length){
+      var others=Object.keys(byCat).filter(function(c){return c!=="消耗品";});
+      others.sort(function(a,b){return byCat[a].length-byCat[b].length;});
+      var tgt=others[0];
+      if(tgt){ byCat[tgt]=byCat[tgt].concat(consum); mergedInfo="（含消耗品）"; }
+      delete byCat["消耗品"];
+    }
+    var ORDER=["古董","属性","装备","神秘商店","配件","辅助","法器","防具","兵刃","宝物","其它"];
+    var cols=ORDER.filter(function(c){return byCat[c]&&byCat[c].length;});
+    Object.keys(byCat).forEach(function(c){ if(cols.indexOf(c)<0 && byCat[c].length) cols.push(c); });
+    var html='<div class="item-cols">'+cols.map(function(c){
+      var arr=byCat[c];
+      return '<div class="item-col"><div class="item-col-head">'+esc(c)+'<span class="item-col-n">'+arr.length+'</span></div>'+
+        arr.map(function(it){return heroPoolCard(it);}).join("")+'</div>';
+    }).join("")+'</div>';
     grid.innerHTML=html;
     grid.querySelectorAll(".item-card").forEach(function(el){
       el.addEventListener("click",function(){openItem(el.getAttribute("data-key"));});
