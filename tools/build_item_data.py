@@ -654,6 +654,25 @@ def main():
             _e["parents"]  = [c for c in (_e.get("parents")  or []) if c["key"] not in _drop]
     print("剔除自定义未收录(DC切剩)物品:", len(_drop), sorted(_drop))
 
+    # ---- 剔除与 DC 版同名的“标准版”重复项（模式内玩家只见到一个；标准版是我早前同名分列时误加）----
+    from collections import defaultdict as _dd2
+    _byzh = _dd2(list)
+    for _e in data: _byzh[_e["zh"]].append(_e)
+    _dup = set()
+    for _zh, _arr in _byzh.items():
+        _hasdc = any(e["key"].startswith("item_dc_") for e in _arr)
+        _std = [e for e in _arr if not e["key"].startswith("item_dc_")]
+        if _hasdc and _std:
+            for e in _std: _dup.add(e["key"])
+    if _dup:
+        data = [e for e in data if e["key"] not in _dup]
+        for _e in data:
+            _e["recipe"] = [[c for c in alt if c["key"] not in _dup] for alt in (_e.get("recipe") or [])]
+            _e["recipe"] = [alt for alt in _e["recipe"] if alt]
+            _e["children"] = [c for c in (_e.get("children") or []) if c["key"] not in _dup]
+            _e["parents"]  = [c for c in (_e.get("parents")  or []) if c["key"] not in _dup]
+    print("剔除与DC版同名的标准重复项:", len(_dup), sorted(_dup))
+
     # ---- 同名分列：DC 改版与标准版同名时加后缀 ----
     from collections import defaultdict as _dd
     _byname = _dd(list)
