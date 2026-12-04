@@ -690,11 +690,22 @@ def main():
                 for _ik in _sec.get("items", []):
                     if _ik not in _cat_map:
                         _cat_map[_ik] = (_grp_name, _cat)
+    _re_num = re.compile(r"_\d+$")
+    def _cat_of(_k):
+        if _k in _cat_map: return _cat_map[_k]
+        _b = _re_num.sub("", _k)  # 等级变体别名：item_dagon_5 -> item_dagon
+        return _cat_map.get(_b)
     for _e in data:
         if _e.get("category") == "古董":
             _sg, _sc = "古董", "古董"
         else:
-            _sg, _sc = _cat_map.get(_e["key"], ("基础分类", "其它"))
+            _r = _cat_of(_e["key"])
+            if _r:
+                _sg, _sc = _r
+            elif _e.get("recipe") or ("可合成" in (_e.get("sources") or [])):
+                _sg, _sc = "合成分类", "其它"
+            else:
+                _sg, _sc = "基础分类", "其它"
         _e["shopGroup"] = _sg
         _e["shopCat"] = _sc
 
