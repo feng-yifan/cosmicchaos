@@ -156,6 +156,42 @@ EN_WORD_ZH.update({
     "root": "定身", "silence": "沉默", "disarm": "缴械", "immunity": "免疫",
     "pierce": "穿透", "duration": "持续时间",
 })
+# 补齐残余的英文属性字段分词（覆盖「嚎叫团块/滚石/螺旋弹幕」等 Boss 技能内部参数，
+# 目标是把仍以英文内部字段名直出的标签种类降到最低；词表沿用逐词翻译机制）。
+EN_WORD_ZH.update({
+    "howling": "嚎叫", "mass": "团块", "box": "箱", "tentacle": "触手",
+    "roll": "滚动", "spiral": "螺旋", "ramp": "递进", "victory": "胜利",
+    "ball": "球", "burn": "灼烧", "banish": "放逐", "to": "至",
+    "fart": "臭气", "arc": "弧", "transform": "变身", "transformation": "变身",
+    "strength": "强度", "search": "搜寻", "agi": "敏捷", "str": "力量",
+    "magic": "魔法", "latch": "钩连", "pool": "水池", "pulverize": "粉碎",
+    "web": "蛛网", "forward": "前向", "clown": "小丑", "item": "物品",
+    "angle": "角度", "orbit": "环绕", "fall": "下落", "depth": "深度",
+    "clearing": "清除", "stop": "停止", "buffer": "缓冲", "enraged": "狂暴",
+    "bolt": "闪电", "shield": "护盾", "gods": "神之", "donkies": "驴",
+    "insanity": "疯狂", "counter": "计数", "before": "前", "aura": "光环",
+    "break": "挣脱", "hop": "跳跃", "windup": "前摇", "zone": "区域",
+    "spinner": "旋转", "spread": "散布", "burrow": "潜地", "trail": "轨迹",
+    "half": "半", "bulge": "凸出", "swap": "交换", "slop": "余量",
+    "stolen": "被窃", "player": "玩家", "revive": "复活", "enabled": "启用",
+    "ascension": "升华", "first": "第一", "form": "形态", "expand": "扩张",
+    "closest": "最近", "fan": "扇", "behind": "后方", "land": "着陆",
+    "home": "归位", "tolerance": "容差", "velocity": "速度", "in": "内",
+    "allowance": "余量", "arrive": "抵达", "constant": "恒定", "force": "力",
+    "rest": "剩余", "mult": "倍率", "engorge": "吞噬", "death": "死亡",
+    "door": "门", "destroy": "摧毁", "nether": "幽冥", "structure": "建筑",
+    "mod": "修正", "fired": "发射", "interrupt": "打断", "life": "生命",
+    "heroes": "英雄", "gale": "狂风", "acquisition": "获取", "expire": "到期",
+    "kill": "击杀", "spell": "技能", "exit": "退出", "tar": "焦油",
+    "hp": "生命", "activation": "激活", "tiers": "层数", "shorten": "缩短",
+    "grab": "抓取", "turn": "转向", "total": "总计", "change": "变化",
+    "gaps": "缺口", "missing": "缺失", "decay": "衰减", "charge": "蓄力",
+    "post": "后", "forced": "强制", "pin": "钉住", "roared": "咆哮",
+    "roar": "咆哮", "should": "是否", "dispell": "驱散", "preferred": "偏好",
+    "mound": "土堆", "summons": "召唤物", "horizontal": "水平", "horiz": "水平",
+    "next": "下次", "shock": "震击", "circle": "圈", "deathlust": "嗜死",
+    "lead": "提前", "level": "等级", "hatch": "孵化", "drag": "拖拽",
+})
 # 个别字段整词直译更准确（优先于逐词翻译）
 ENEMY_FIELD_LABELS = {
     "aoe": "范围", "base_swing_speed": "基础攻击间隔", "status_resist": "状态抗性",
@@ -1011,6 +1047,19 @@ def main():
     if missing_fields:
         print("字段缺失（相关单位数）: " + " | ".join(
             "%s=%d" % (f, len(v)) for f, v in missing_fields.items()))
+
+    # 技能「属性」标签本地化统计：仍为纯英文（无中文）的标签种类
+    eng_labels = {}
+    for e in data:
+        for a in e["abilities"]:
+            for p in a["params"]:
+                lab = p.get("l", "")
+                if re.search(r"[A-Za-z]", lab) and not re.search(r"[\u4e00-\u9fff]", lab):
+                    eng_labels[lab] = eng_labels.get(lab, 0) + 1
+    print("技能属性标签：仍为英文的标签种类 %d（目标 ≤30）" % len(eng_labels))
+    if eng_labels:
+        top = sorted(eng_labels.items(), key=lambda kv: (-kv[1], kv[0]))
+        print("  英文标签样例: " + ", ".join("%s(%d)" % (k, v) for k, v in top[:30]))
 
     samples = ["npc_dota_boss_cogliacci", "npc_dota_clown_melee_creep",
                "npc_dota_giga_melee_clown", "npc_dota_axe_automaton"]

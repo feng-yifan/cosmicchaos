@@ -47,8 +47,34 @@ GENERIC_FIELD_LABELS = {
     "abilitycharges": "充能",
     "abilitychargerestoretime": "充能恢复时间",
     "abilitydamage": "伤害",
+    "abilityduration": "持续时间",
     "additional_levels": "额外等级",
+    # 以下为本地化缺失、原先以英文内部字段名直出的常见字段（AUG-06）
+    "affix_bonus_pct": "强化加成百分比",
+    "max_target_distance": "最大目标距离",
+    "min_target_distance": "最小目标距离",
+    "radius": "半径",
+    "ricochet_radius_end": "弹射末端半径",
+    "blast_width_end": "爆炸末端宽度",
+    "starfall_secondary_radius": "星落次级半径",
+    "num_cannon_volleys": "炮弹齐射次数",
+    "scepter_mark_pct": "神杖标记百分比",
+    "max_charges": "最大充能",
+    "stun_damage_amp_pct": "眩晕伤害增幅百分比",
+    "stun_damage_amp_duration": "眩晕伤害增幅持续时间",
+    "tether_mana_amp": "羁绊魔法增幅",
+    "illusion_damage_out_pct": "幻象造成伤害百分比",
+    "movespeed_bonus_burst": "移速加成爆发",
 }
+
+# 卡名兜底：slug 常见词的逐词中文（用于本地化 token 与合并名都取不到时）
+SLUG_WORD_ZH = {
+    "support": "支援", "ability": "", "shredder": "伐木机", "twisted": "锯齿",
+    "chakram": "轮旋", "range": "范围", "damage": "伤害", "armor": "护甲",
+    "speed": "速度", "mana": "魔法", "health": "生命", "attack": "攻击",
+    "cooldown": "冷却", "duration": "持续时间", "radius": "半径",
+}
+
 
 # 邪异（Eldritch）强化无 AbilityValues，只有 EldritchModifier；从后缀取中文属性名做卡名
 ELDRITCH_STAT_LABELS = {
@@ -236,6 +262,12 @@ def humanize(field):
     return field.replace("_", " ").strip().lower()
 
 
+def is_english_label(s):
+    """纯英文（含拉丁字母且无中文）→ 视为未本地化。"""
+    s = s or ""
+    return bool(re.search(r"[A-Za-z]", s)) and not re.search(r"[\u4e00-\u9fff]", s)
+
+
 def classify_kind(field, label, pct_reduce=False):
     """数值语义分类：pct_reduce（百分比降低）/ pct（百分比）/ flat（数值）。"""
     if pct_reduce:
@@ -367,14 +399,16 @@ def build():
             "dota_tooltip_ability_%s_%s" % (target, field),
             ("dota_tooltip_ability_%s_%s" % (matched, field)) if matched else None,
         )
-        if lab:
+        if lab and not is_english_label(lab):
             return lab, "loc"
         if matched and field.lower() in ab_param_labels.get(matched, {}):
             v = ab_param_labels[matched][field.lower()]
-            if v:
+            if v and not is_english_label(v):
                 return v, "hero_param"
         if field.lower() in GENERIC_FIELD_LABELS:
             return GENERIC_FIELD_LABELS[field.lower()], "generic"
+        if lab and is_english_label(lab):
+            return lab, "loc_unlocalized"  # 保留英文占位，前端统一标「未本地化」
         return humanize(field), "humanize"
 
     def relic_field_label(relic_key, target, field):
@@ -382,17 +416,38 @@ def build():
             "dota_tooltip_ability_%s_%s" % (target, field),
             "dota_tooltip_ability_%s%s_%s" % (RELIC_PREFIX, relic_key, field),
         )
-        if lab:
+        if lab and not is_english_label(lab):
             return lab, "loc"
         rp = relic_param_labels.get(relic_key, {})
-        if field.lower() in rp and rp[field.lower()]:
+        if field.lower() in rp and rp[field.lower()] and not is_english_label(rp[field.lower()]):
             return rp[field.lower()], "relic_param"
         if field.lower() in GENERIC_FIELD_LABELS:
             return GENERIC_FIELD_LABELS[field.lower()], "generic"
+        if lab and is_english_label(lab):
+            return lab, "loc_unlocalized"
         return humanize(field), "humanize"
 
     def block_zh_name(block_name):
-        return loc_lookup("dota_tooltip_ability_%s" % block_name)
+        v = loc_lookup("dota_tooltip_ability_%s" % block_name)
+        return v if (v and not is_english_label(v)) else None
+
+    def _ability_zh(slug):
+        for tok in ("dota_tooltip_ability_%s" % slug, "dota_tooltip_ability_%s_dc" % slug):
+            v = loc_lookup(tok)
+            if v and not is_english_label(v):
+                return v
+        return None
+
+    def _slug_zh(slug):
+        toks = [t for t in re.split(r"[_\s]+", slug or "") if t]
+        zh = "".join(SLUG_WORD_ZH.get(t, "") for t in toks)
+        return zh or None
+
+    def target_display_name(target):
+        zh = _ability_zh(target)
+        if zh:
+            return zh
+        return _slug_zh(target) or target
 
     def block_fallback_name(block_name):
         name = block_name
@@ -400,7 +455,14 @@ def build():
             if name.startswith(pref):
                 name = name[len(pref):]
                 break
-        return name.replace("_", " ").strip()
+        if name.startswith("support_ability_"):
+            ab = name[len("support_ability_"):]
+            zh = _ability_zh(ab)
+            return "支援强化：" + (zh or (_slug_zh(ab) or ab.replace("_", " ").strip()))
+        zh = _ability_zh(name)
+        if zh:
+            return zh
+        return _slug_zh(name) or name.replace("_", " ").strip()
 
     def block_desc(block_name):
         return loc_lookup("dota_tooltip_ability_%s_Description" % block_name)
@@ -600,7 +662,7 @@ def build():
         for target, fields in unmatched:
             effects = build_flat_item_effects(fields, target)
             add_item_card(
-                block_name, target, pool, effects, block_desc(block_name), targets=[target]
+                block_name, target_display_name(target), pool, effects, block_desc(block_name), targets=[target]
             )
             stats["fallback_skill_targets"].append(target)
 
@@ -645,7 +707,7 @@ def build():
                 else:
                     effects = build_flat_item_effects(fields, target)
                     add_item_card(
-                        block_name, target, pool, effects, block_desc(block_name), targets=[target]
+                        block_name, target_display_name(target), pool, effects, block_desc(block_name), targets=[target]
                     )
                     stats["fallback_skill_targets"].append(target)
 
@@ -807,6 +869,29 @@ def main():
     print("written:", OUT_FILE)
     print("bytes:", len(payload))
     print(json.dumps(c, ensure_ascii=False, indent=2))
+
+    # 本地化统计：仍为纯英文的卡名 / 字段标签种类
+    all_cards = list(data["items"])
+    for h in data["skills"].values():
+        for sk in h.get("skills", {}).values():
+            all_cards.extend(sk.get("cards", []))
+    for sv in data["souvenirs"].values():
+        all_cards.extend(sv.get("cards", []))
+    eng_names, eng_labels = set(), set()
+    for card in all_cards:
+        nm = card.get("name") or card.get("key") or ""
+        if is_english_label(nm):
+            eng_names.add(nm)
+        for e in card.get("effects", []):
+            lab = e.get("label") or e.get("field") or ""
+            if is_english_label(lab):
+                eng_labels.add(lab)
+    print("强化卡名：仍为纯英文 %d 种（目标下降）" % len(eng_names))
+    if eng_names:
+        print("  英文卡名: " + ", ".join(sorted(eng_names)))
+    print("强化字段标签：仍为纯英文 %d 种（目标下降）" % len(eng_labels))
+    if eng_labels:
+        print("  英文字段: " + ", ".join(sorted(eng_labels)))
 
 
 if __name__ == "__main__":

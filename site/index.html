@@ -263,7 +263,7 @@
     <div class="section-head" data-reveal>
       <span class="kicker">05 · 强化与物品</span>
       <h2>把随机的「强化」镶进物品</h2>
-      <p class="section-sub">强化（Augment）是镶嵌进物品插槽的词缀，分技能 / 物品 / 纪念品三类；每条词缀有 4 个成长等级，并可分成四档稀有度。</p>
+      <p class="section-sub">强化（Augment）是镶嵌进物品插槽的词缀，分技能 / 物品 / 纪念品三类；每条词缀有 4 个成长等级。卡片上的徽章标注的是<b>「池（来源）」</b>（碎片 / 神杖 / 装备 / 邪异等），与按抽取概率分档的稀有度是两套概念。</p>
     </div>
 
     <div class="rarity-row" data-reveal>
@@ -306,6 +306,16 @@
 
     <h3 class="sub-h" data-reveal>强化图鉴</h3>
     <p class="section-sub">技能强化已并入「英雄」详情（每个技能下显示可用强化）；纪念品强化并入「纪念品」卡片；下方为装备强化（通用）与欢乐屋事件强化。</p>
+    <div class="aug-legend" data-reveal>
+      <span class="aug-legend-title">池（来源）图例</span>
+      <span class="aug-pool">碎片强化</span><span class="aug-legend-k">Shard</span>
+      <span class="aug-pool">神杖强化</span><span class="aug-legend-k">Scepter</span>
+      <span class="aug-pool">装备强化</span><span class="aug-legend-k">Item</span>
+      <span class="aug-pool">邪异强化</span><span class="aug-legend-k">Eldritch</span>
+      <span class="aug-pool">事件NPC强化</span><span class="aug-legend-k">EventNPC</span>
+      <span class="aug-pool aug-pool--fallback">常规强化</span><span class="aug-legend-k">无特定池</span>
+      <p class="aug-legend-note">徽章标注的是「池（来源）」，并非稀有度；「普通 / 稀有 / 传奇 / 邪异」是另一套按抽取概率分档的稀有度概念。卡名按效果字段整理，<b>非游戏官方词缀名</b>；无 AbilityValues 的邪异卡标注「无具体数值（仅机制/描述）」。</p>
+    </div>
     <h4 class="sub-h aug-h4" data-reveal>装备强化（通用）</h4>
     <div id="augItems" class="aug-grid"></div>
     <h4 class="sub-h aug-h4" data-reveal>事件NPC强化</h4>
@@ -317,7 +327,15 @@
     <div class="section-head" data-reveal>
       <span class="kicker">配装助手</span>
       <h2>选英雄，看配装建议</h2>
-      <p class="section-sub">选择一个英雄，自动汇总它的风格标签、专属与推荐纪念品、可用技能强化和通用装备强化。<b>规则基于技能文本关键词与解包数据，仅供参考。</b></p>
+      <p class="section-sub">选择一个英雄，查看其<b>商店候选装备（基础 / 古董）</b>、硬绑定与推断相关的纪念品、可用技能强化与通用装备强化。<b>本页为启发式整理，仅供参考</b>：只陈列真实字段与数据池，不做关键词臆测；<b>推断 / 存疑项单独标注</b>，非官方最优解。</p>
+    </div>
+    <div class="cred-legend" data-reveal>
+      <span class="cred-legend-title">数据可信度图例</span>
+      <span class="cred cred--measured">实测</span><span class="cred-legend-k">源码 / 数据文件可直接复现</span>
+      <span class="cred cred--official">官方</span><span class="cred-legend-k">游戏官方本地化文本 / 字段</span>
+      <span class="cred cred--inferred">推断</span><span class="cred-legend-k">由证据推理，未运行时验证</span>
+      <span class="cred cred--doubtful">存疑</span><span class="cred-legend-k">证据不足或互相冲突</span>
+      <p class="cred-legend-note">本页组合了上述多类来源；每个分区标题右侧标注该分区的数据可信度，推断与存疑项不应当作游戏事实。</p>
     </div>
     <div class="planner-toolbar" data-reveal>
       <label class="planner-label" for="planHero">选择英雄</label>
@@ -354,7 +372,8 @@
     <div class="npc-grid" data-reveal id="eventNpcGrid"></div>
 
     <h3 class="sub-h" data-reveal>🔮 塔罗牌（22 张大阿卡纳）</h3>
-    <p class="section-sub" data-reveal>每张为「增益＋代价」的限时效果，具体数值随难度/阶段变化。</p>
+    <p class="section-sub" data-reveal>22 张大阿卡纳中，15 张游戏文本提供了效果说明（多数为「增益＋代价」，部分作用于下一关或即时结算），7 张游戏文本未提供效果，标注为「效果数据缺失」。</p>
+    <p class="tarot-legend" data-reveal>效果中的 <b>X</b> 表示运行时 / 场景按实际结算的取值（游戏文本以占位符给出，<b>非固定数值</b>）。</p>
     <div class="tarot-grid" data-reveal id="tarotGrid"></div>
   </section>
 

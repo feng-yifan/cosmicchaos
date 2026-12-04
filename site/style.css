@@ -459,6 +459,16 @@ body.modal-open{overflow:hidden}
 .aug-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .aug-name{font-size:14px;color:#fff;font-weight:800;line-height:1.35}
 .aug-pool{font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--teal);background:rgba(62,224,207,.13);border:1px solid rgba(62,224,207,.42);padding:1px 8px;border-radius:999px;white-space:nowrap}
+.aug-pool--fallback{color:var(--muted);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+.aug-empty{margin:0;font-size:11.5px;color:var(--muted);font-style:italic}
+/* 强化图鉴：池（来源）图例 */
+.aug-legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0 4px;padding:10px 14px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px}
+.aug-legend-title{font-size:12px;font-weight:800;color:#fff;margin-right:4px}
+.aug-legend-k{font-size:10.5px;color:var(--muted);letter-spacing:.4px;margin-right:10px}
+.aug-legend-note{flex-basis:100%;margin:4px 0 0;font-size:11.5px;color:#9aa0b5;line-height:1.6}
+/* 塔罗：X 取值图例 */
+.tarot-legend{margin:0 0 12px;font-size:12px;color:#c7bdd8;line-height:1.6}
+.tarot-legend b{color:#ffd98a}
 .aug-sub{font-size:11.5px;color:var(--muted)}
 .aug-desc{margin:0;font-size:12px;color:#cfc4e2;line-height:1.55}
 .aug-rows{display:flex;flex-direction:column;gap:5px}
@@ -515,6 +525,28 @@ body.modal-open{overflow:hidden}
 .planner-aug-row .aug-v{color:#fff;font-weight:700;margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 .planner-note{margin-top:28px;color:var(--muted);font-size:12.5px;line-height:1.6;border-top:1px dashed var(--line);padding-top:14px}
 @media (max-width:640px){.planner-tags{margin-left:0}.planner-head{align-items:flex-start}}
+
+/* ===== 数据可信度图例（配装助手 / 通用） ===== */
+.cred{display:inline-flex;align-items:center;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:1px 8px;border-radius:999px;border:1px solid;white-space:nowrap;line-height:1.6}
+.cred--measured{color:#7ef0c4;background:rgba(62,224,207,.13);border-color:rgba(62,224,207,.45)}
+.cred--official{color:#9ecbff;background:rgba(90,160,255,.13);border-color:rgba(90,160,255,.45)}
+.cred--inferred{color:#ffd98a;background:rgba(255,207,107,.12);border-color:rgba(255,207,107,.42)}
+.cred--doubtful{color:#ffb0b0;background:rgba(255,120,120,.12);border-color:rgba(255,120,120,.42)}
+.cred-legend{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:16px 0 4px;padding:10px 14px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px}
+.cred-legend-title{font-size:12px;font-weight:800;color:#fff;margin-right:4px}
+.cred-legend-k{font-size:10.5px;color:var(--muted);margin-right:10px}
+.cred-legend-note{flex-basis:100%;margin:4px 0 0;font-size:11.5px;color:#9aa0b5;line-height:1.6}
+.planner-group-title .cred{transform:translateY(1px)}
+.planner-hint{margin:-4px 0 12px;font-size:12px;color:var(--muted);line-height:1.6}
+.planner-subgroup{margin:16px 0 0}
+.planner-subgroup-title{display:flex;align-items:center;gap:10px;margin:0 0 11px;font-size:14px;color:#e6dcff;font-weight:800}
+.planner-details{margin-top:4px;border:1px dashed var(--line-2);border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.02)}
+.planner-details>summary{cursor:pointer;font-size:13px;font-weight:800;color:#cfc4e2;list-style:none}
+.planner-details>summary::-webkit-details-marker{display:none}
+.planner-details>summary::before{content:"▸ ";color:var(--teal)}
+.planner-details[open]>summary::before{content:"▾ "}
+.planner-details[open]>summary{margin-bottom:10px}
+.aug-unloc{font-size:10px;color:#ffb0b0;margin-left:4px;font-weight:700}
 
 /* ===== 简卡：纪念品 / 装备（图标 40x40） ===== */
 .relic .relic-ico-wrap{width:40px;height:40px;border-radius:10px}
