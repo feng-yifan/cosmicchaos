@@ -700,3 +700,11 @@ body.modal-open{overflow:hidden}
 .hm-relic-note{margin:10px 0 0;padding-top:9px;border-top:1px dotted rgba(255,255,255,.14);font-size:12px;color:#c9bede;line-height:1.65;font-style:italic}
 .rung--infinite{border-left-style:dashed}
 .rung--infinite .tier b{color:#ff8fbe}
+
+/* 英雄头像选择器（替代下拉） */
+.hero-avatars{display:flex;flex-wrap:wrap;gap:8px;max-height:220px;overflow:auto;padding:4px 2px;}
+.hero-avatar{display:flex;flex-direction:column;align-items:center;gap:2px;width:60px;padding:5px 4px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line-2);cursor:pointer;transition:.15s;}
+.hero-avatar:hover{border-color:var(--teal);background:rgba(62,224,207,.08);}
+.hero-avatar.active{border-color:#ffcf6b;background:rgba(255,207,107,.14);box-shadow:0 0 0 1px rgba(255,207,107,.4) inset;}
+.hero-avatar img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#231a33;}
+.hero-avatar .ha-name{font-size:10.5px;line-height:1.1;color:#c9cfe0;text-align:center;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}

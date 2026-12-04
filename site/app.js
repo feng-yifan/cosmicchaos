@@ -724,13 +724,33 @@
     if(view==="hero") renderItemHeroView(); else renderItemAllView();
   }
 
+  function heroPortrait(key){var H=window.HERO_DATA||{};return (H[key]&&H[key].portrait)||"";}
+  function heroName(key){var H=window.HERO_DATA||{};return (H[key]&&H[key].zh)||key;}
+  function renderHeroAvatars(el, keys, selKey, onPick){
+    if(!el) return;
+    el.innerHTML=keys.map(function(k){
+      var act=(k===selKey)?" active":"";
+      return '<button type="button" class="hero-avatar'+act+'" data-key="'+esc(k)+'" role="option" aria-selected="'+(k===selKey)+'" title="'+esc(heroName(k))+'">'+
+        '<img src="'+esc(heroPortrait(k))+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+
+        '<span class="ha-name">'+esc(heroName(k))+'</span></button>';
+    }).join("");
+    el.querySelectorAll(".hero-avatar").forEach(function(b){
+      b.addEventListener("click",function(){
+        el.querySelectorAll(".hero-avatar").forEach(function(x){x.classList.remove("active");x.setAttribute("aria-selected","false");});
+        b.classList.add("active"); b.setAttribute("aria-selected","true");
+        onPick(b.getAttribute("data-key"));
+      });
+    });
+  }
+
   function renderItems(){
     var pools=window.ITEM_POOLS||[];
-    var sel=document.getElementById("itemHeroSelect");
-    if(sel && !sel.options.length && pools.length){
-      sel.innerHTML=pools.map(function(p){return '<option value="'+esc(p.key)+'">'+esc(p.zh)+'</option>';}).join("");
+    var box=document.getElementById("itemHeroSelect");
+    if(box && !box.dataset.init && pools.length){
+      if(!itemState.heroKey) itemState.heroKey=pools[0].key;
+      renderHeroAvatars(box, pools.map(function(p){return p.key;}), itemState.heroKey, function(k){itemState.heroKey=k;renderItemHeroView();});
+      box.dataset.init="1";
     }
-    if(sel && !itemState.heroKey && pools.length){ itemState.heroKey=pools[0].key; sel.value=pools[0].key; }
     renderItemHeroView();
     renderItemAllView();
   }
@@ -864,8 +884,6 @@
   function setupItemControls(){
     var s=document.getElementById("itemSearch");
     if(s){s.addEventListener("input",function(){itemState.q=s.value;renderItemAllView();});}
-    var sel=document.getElementById("itemHeroSelect");
-    if(sel){sel.addEventListener("change",function(){itemState.heroKey=sel.value;renderItemHeroView();});}
     var sw=document.getElementById("itemViewSwitch");
     if(sw){sw.querySelectorAll(".view-btn").forEach(function(b){b.addEventListener("click",function(){switchItemView(b.getAttribute("data-view"));});});}
     var filters=document.getElementById("itemPoolFilters");
@@ -1241,22 +1259,20 @@
     });
   }
 
+  var plannerState={heroKey:null};
   function renderPlanner(){
     var sel=document.getElementById("planHero");
     var out=document.getElementById("plannerOut");
     if(!sel||!out) return;
     var HD=window.HERO_DATA||{};
     var keys=Object.keys(HD);
-    if(!sel.options.length){
-      if(!keys.length){ out.innerHTML='<div class="empty">暂无英雄数据。</div>'; return; }
-      sel.innerHTML=keys.map(function(k){
-        return '<option value="'+esc(k)+'">'+esc((HD[k]&&HD[k].zh)||k)+'</option>';
-      }).join("");
+    if(!keys.length){ out.innerHTML='<div class="empty">暂无英雄数据。</div>'; return; }
+    if(!plannerState.heroKey || !HD[plannerState.heroKey]) plannerState.heroKey=keys[0];
+    if(!sel.dataset.init){
+      renderHeroAvatars(sel, keys, plannerState.heroKey, function(k){plannerState.heroKey=k; renderPlannerFor(k);});
+      sel.dataset.init="1";
     }
-    var key=sel.value;
-    if(!key || !HD[key]){ key=keys[0]; if(key) sel.value=key; }
-    if(!key){ out.innerHTML='<div class="empty">暂无英雄数据。</div>'; return; }
-    renderPlannerFor(key);
+    renderPlannerFor(plannerState.heroKey);
   }
 
   /* ---------- 启动 ---------- */
@@ -1271,8 +1287,6 @@
     setupEnemyControls();
     setupNav(); setupReveal(); setupRelicControls(); setupItemControls(); setupEnemyModal(); setupHeroModal(); setupRelicModal(); setupItemModal();
     renderPlanner();
-    var planSel=document.getElementById("planHero");
-    if(planSel) planSel.addEventListener("change",renderPlanner);
     setTimeout(function(){document.querySelectorAll("[data-reveal]").forEach(function(e){e.classList.add("in");});},1200);
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);

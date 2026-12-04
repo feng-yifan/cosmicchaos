@@ -230,8 +230,8 @@
     <!-- 按英雄查看 -->
     <div id="itemHeroView" class="item-hero-view">
       <div class="item-hero-bar" data-reveal>
-        <label class="hero-select-label" for="itemHeroSelect">选择英雄</label>
-        <select id="itemHeroSelect" class="hero-select"></select>
+        <span class="hero-select-label">选择英雄</span>
+        <div id="itemHeroSelect" class="hero-avatars" role="listbox" aria-label="选择英雄"></div>
       </div>
       <div id="itemHeroGroups"></div>
     </div>
@@ -338,8 +338,8 @@
       <p class="cred-legend-note">本页组合了上述多类来源；每个分区标题右侧标注该分区的数据可信度，推断与存疑项不应当作游戏事实。</p>
     </div>
     <div class="planner-toolbar" data-reveal>
-      <label class="planner-label" for="planHero">选择英雄</label>
-      <select id="planHero" class="search" style="max-width:320px"></select>
+      <span class="planner-label">选择英雄</span>
+      <div id="planHero" class="hero-avatars" role="listbox" aria-label="选择英雄"></div>
     </div>
     <div id="plannerOut" data-reveal></div>
   </section>
