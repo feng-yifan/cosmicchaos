@@ -789,33 +789,49 @@
     var idx=itemIndex();
     function chip(o){
       var has=!!idx[o.key];
-      var inner='<img class="rt-ico" src="'+esc(o.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"><span class="rt-name">'+esc(o.zh||o.key||"")+'</span>';
+      var ico=o.icon?('<img class="rt-ico" src="'+esc(o.icon)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'):'<span class="rt-ico"></span>';
+      var inner=ico+'<span class="rt-name">'+esc(o.zh||o.key||"")+'</span>';
       if(has){ return '<button type="button" class="rt-item" data-rtkey="'+esc(o.key)+'">'+inner+'</button>'; }
       return '<span class="rt-item rt-disabled" title="图鉴未收录：'+esc(o.zh||o.key||"")+'">'+inner+'</span>';
     }
     function joinChips(arr){ return arr.map(chip).join('<span class="rt-arrow">+</span>'); }
+    /* 图纸 chip：配方（不是物品），不可点击；图标右下角叠加图纸售价角标 */
+    function recipeChipHtml(rc){
+      if(!rc) return "";
+      var hasCost=(rc.cost!==null && rc.cost!==undefined && rc.cost!=="");
+      var priceTxt=hasCost?(rc.cost===0?"0":("¥"+rc.cost)):"";
+      var badge=hasCost?('<span class="rc-price">'+esc(priceTxt)+'</span>'):"";
+      var zh=rc.zh||"图纸";
+      var title=zh+(hasCost?("　图纸售价 "+rc.cost):"　图纸售价未知");
+      return '<span class="rc-recipe" role="img" aria-label="'+esc(title)+'" title="'+esc(title)+'">'+
+        '<span class="rc-recipe-ico"><img src="'+esc(rc.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+badge+'</span>'+
+        '<span class="rt-name">'+esc(zh)+'</span></span>';
+    }
     var parents=it.parents||[];
     var children=it.children||[];
-    // 上级、下级都没有 → 整块不显示（返回空字符串）
-    if(!parents.length && !children.length){ return ""; }
+    var rc=it.recipeChip||null;
+    // 上级、下级、图纸都没有 → 整块不显示（返回空字符串）
+    if(!parents.length && !children.length && !rc){ return ""; }
     var rows=[];
     // 上级（可合成为）
     if(parents.length){
       rows.push('<div class="rt-row"><span class="rt-label">上级<br><em>可合成为</em></span><div class="rt-chips">'+joinChips(parents)+'</div></div>');
     }
-    // 下级（合成材料）：多套配方按"方案N"分组，否则单行
-    if(children.length){
+    // 下级（合成材料）：多套配方按"方案N"分组，否则单行；图纸 chip 追加在材料之后
+    if(children.length || rc){
       var rec=it.recipe||[];
+      var rcSep=(children.length&&rc)?'<span class="rt-arrow">+</span>':"";
       var down;
       if(rec.length>1){
         down='<div class="rt-down rt-down-alts">'+rec.map(function(alt,i2){
           var arr=(Array.isArray(alt)?alt:[alt]);
           return '<div class="rt-alt"><span class="rt-alt-label">方案 '+(i2+1)+'</span><span class="rt-chips">'+joinChips(arr)+'</span></div>';
-        }).join("")+'</div>';
+        }).join("")+(rc?('<div class="rt-alt"><span class="rt-alt-label">图纸</span><span class="rt-chips">'+recipeChipHtml(rc)+'</span></div>'):"")+'</div>';
       }else if(rec.length===1){
-        down='<div class="rt-down"><div class="rt-chips">'+joinChips((Array.isArray(rec[0])?rec[0]:[rec[0]]))+'</div></div>';
+        var arr1=(Array.isArray(rec[0])?rec[0]:[rec[0]]);
+        down='<div class="rt-down"><div class="rt-chips">'+joinChips(arr1)+((arr1.length&&rc)?'<span class="rt-arrow">+</span>':"")+recipeChipHtml(rc)+'</div></div>';
       }else{
-        down='<div class="rt-down"><div class="rt-chips">'+joinChips(children)+'</div></div>';
+        down='<div class="rt-down"><div class="rt-chips">'+joinChips(children)+rcSep+recipeChipHtml(rc)+'</div></div>';
       }
       rows.push('<div class="rt-row"><span class="rt-label">下级<br><em>合成材料</em></span>'+down+'</div>');
     }

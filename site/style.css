@@ -700,7 +700,7 @@ body.modal-open{overflow:hidden}
 .rt-item.rt-self:hover{border-color:rgba(255,207,107,.62);background:rgba(255,207,107,.16)}
 .rt-item.rt-disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.5)}
 .rt-item.rt-disabled:hover{border-color:var(--line);background:rgba(255,255,255,.05);color:#e7dcf5}
-.rt-ico{width:24px;height:24px;border-radius:6px;object-fit:cover;background:rgba(255,255,255,.06);flex:0 0 auto}
+.rt-ico{display:inline-block;width:24px;height:24px;border-radius:6px;object-fit:cover;background:rgba(255,255,255,.06);flex:0 0 auto}
 .rt-name{white-space:nowrap}
 .rt-arrow{color:#6b7280;font-weight:700;margin:0 1px}
 .rt-empty{color:#8b7fa6;font-size:12.5px;padding:4px 0}
@@ -708,6 +708,13 @@ body.modal-open{overflow:hidden}
 .rt-alt-label{flex:0 0 auto;font-size:11.5px;color:#ffcf6b;border:1px solid rgba(255,207,107,.4);border-radius:6px;padding:1px 8px}
 .rt-down{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
 .rt-down .rt-chips{flex:0 0 auto}
+
+/* 图纸 chip（配方，非物品）：不可点击；图标右下角叠加售价角标 */
+.rc-recipe{display:inline-flex;align-items:center;gap:7px;background:rgba(167,104,255,.12);border:1px dashed rgba(167,104,255,.55);border-radius:10px;padding:4px 10px 4px 5px;font-size:12.5px;color:#e7dcf5;cursor:default;line-height:1.3}
+.rc-recipe .rt-name{white-space:nowrap}
+.rc-recipe-ico{position:relative;display:inline-block;width:26px;height:26px;flex:0 0 auto;border-radius:6px;background:rgba(255,255,255,.06)}
+.rc-recipe-ico img{width:100%;height:100%;border-radius:6px;object-fit:cover;display:block}
+.rc-price{position:absolute;right:-4px;bottom:-4px;min-width:14px;text-align:center;background:var(--gold,#ffcf6b);color:#241a05;font-size:9px;font-weight:800;line-height:1;padding:1px 3px;border-radius:5px;letter-spacing:.2px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.55)}
 
 
 /* ===== 纪念品紧凑小卡（图标 + 中文名 + 标签 + 金额） ===== */

@@ -3,10 +3,13 @@
 字段：icon / zh / en / cost / category / quality / active(bool) / activeInfo / passiveStats /
       recipe[{key,zh,icon}] / disassemble / excludeCraftable / charges / upgrade / desc / source
 并输出 icons 清单 site/assets/_item_icon_manifest.tsv（物品key<TAB>vtex路径）供解码。"""
-import re, json, os
+import re, json, os, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NLP = os.path.join(ROOT, "raw", "npc", "npc_items_custom.txt")
+# 基础物品定义缓存（Dota scripts/npc/items.txt，KV 文本，CRLF）：
+#   提供每个 item_recipe_* 块的 ItemCost（图纸售价）与各物品 ItemCost（成本兜底）。
+ITEMS_TXT = os.path.join(ROOT, "raw", "npc", "items.txt")
 ZH = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_schinese.txt")
 EN = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_english.txt")
 ITEMLIST = os.path.join(ROOT, "raw", "datafeed", "itemlist.json")
@@ -113,6 +116,31 @@ def get_field(buf, name):
         m = re.match(r'^\s*"' + re.escape(name) + r'"\s+"([^"]*)"', ln)
         if m: return m.group(1)
     return None
+
+
+def parse_items_txt(path):
+    """解析 Dota scripts/npc/items.txt（CRLF KV 文本）。
+    返回 (recipe_cost, item_cost)：
+      recipe_cost[item_recipe_*] = int(ItemCost)   —— 图纸售价
+      item_cost[item_*]         = int(ItemCost)   —— 物品成本（用于缺 itemdata 时的兜底）
+    按 `\\n\\t"NAME"\\n\\t{ ... \\n\\t}` 切块（嵌套块用两个制表符缩进，不会被这个收尾匹配到）。"""
+    recipe_cost = {}; item_cost = {}
+    if not os.path.exists(path):
+        return recipe_cost, item_cost
+    text = open(path, encoding="utf-8", errors="replace").read().replace("\r\n", "\n").replace("\r", "\n")
+    for m in re.finditer(r'\n\t"([a-z0-9_]+)"\s*\n\t\{(.*?)\n\t\}', text, re.S):
+        name = m.group(1); body = m.group(2)
+        cm = re.search(r'"ItemCost"\s+"([^"]*)"', body)
+        if not cm:
+            continue
+        val = cm.group(1).strip()
+        if not re.fullmatch(r'-?\d+', val):
+            continue
+        if name.startswith("item_recipe_"):
+            recipe_cost[name] = int(val)
+        else:
+            item_cost[name] = int(val)
+    return recipe_cost, item_cost
 
 
 def parse_ability_values(buf):
@@ -309,6 +337,14 @@ def main():
         if comps:
             std_recipe_official[prod] = comps
     blocks = parse_blocks(NLP)
+    # 基础物品定义（items.txt）：图纸售价 base_recipe_cost + 物品成本 base_item_cost（兜底用）
+    base_recipe_cost, base_item_cost = parse_items_txt(ITEMS_TXT)
+    print("items.txt 图纸售价条目:", len(base_recipe_cost), "| 物品成本条目:", len(base_item_cost))
+    # 通用图纸图标兜底：addon 图纸无专用图标，复制达贡图纸作通用图标（幂等）
+    _gen_src = os.path.join(ROOT, "site", "assets", "items", "item_recipe_dagon.png")
+    _gen_dst = os.path.join(ROOT, "site", "assets", "items", "_recipe_generic.png")
+    if os.path.exists(_gen_src) and not os.path.exists(_gen_dst):
+        shutil.copyfile(_gen_src, _gen_dst)
     # 物品池（权威：dark_carnival_game_mode_item_pool.vdata 解包）与英雄中文名
     POOL_JSON = os.path.join(ROOT, "raw", "npc", "dark_carnival_item_pool.json")
     HEROES = {}
@@ -338,6 +374,14 @@ def main():
     def name_of(k):
         b = f"dota_tooltip_ability_{k}".lower()
         return zh.get(b) or il.get(k) or en.get(b) or NAME_ZH.get(k) or k
+
+    # 达贡之神力各级在 itemlist 的 name_loc 都叫「达贡之神力」；按 key 尾号补级别后缀
+    DAGON_LEVELS = {"item_dagon": 1, "item_dagon_2": 2, "item_dagon_3": 3,
+                    "item_dagon_4": 4, "item_dagon_5": 5}
+    def disp_name(k):
+        if k in DAGON_LEVELS:
+            return f"达贡之神力·{DAGON_LEVELS[k]}级"
+        return name_of(k)
 
     SPECIAL_PH = {"current_level": "（当前等级）", "bonus_selected_stat": "所选属性",
                   "bonus_selected_health": "所选生命", "bonus_selected_mana": "所选魔法",
@@ -433,16 +477,75 @@ def main():
             for _comp in _grp:
                 _parent_map[_comp].add(_prod)
 
+    RECIPE_GENERIC_ICON = "assets/items/_recipe_generic.png"
+
     def _chip(k):
-        return {"key": k, "zh": name_of(k), "icon": "assets/items/" + safe(k) + ".png"}
+        # 图标若未提取则留空（前端渲染占位，避免 404）；名称按级别后缀
+        ico = ""
+        if os.path.exists(os.path.join(ROOT, "site", "assets", "items", safe(k) + ".png")):
+            ico = "assets/items/" + safe(k) + ".png"
+        return {"key": k, "zh": disp_name(k), "icon": ico}
+
+    def _first_comps(k):
+        """产品的首套配方组件：优先插件/已校验标准配方（tree_groups），
+        否则回退到 itemlist 的官方配方（std_recipe_official，用于组件不在名册而未被收的口径）。"""
+        groups = tree_groups.get(k) or []
+        if groups:
+            return groups[0]
+        if k in std_recipe_official:
+            return std_recipe_official[k]
+        return []
+
+    def _recipe_icon(rk):
+        if os.path.exists(os.path.join(ROOT, "site", "assets", "items", safe(rk) + ".png")):
+            return "assets/items/" + safe(rk) + ".png"
+        return RECIPE_GENERIC_ICON
+
+    def recipe_chip(k):
+        """为有配方的产品生成图纸 chip：{zh, icon, cost}；无配方返回 None。
+        规则：
+          - 首套组件里若有以 item_recipe_ 开头的组件 rk → 图纸=该 rk；
+            cost=base_recipe_cost[rk]（addon 图纸改用 blocks 的 ItemCost）；
+            zh=name_of(rk)（通常"图纸（达贡之神力）"，空则"图纸"）。
+          - 否则（配方费直接挂在产品上）→ cost=recipe_cost[k] 或 base_recipe_cost['item_recipe_'+base]；
+            zh='图纸（<产品名>）'，图标通用。"""
+        if k not in tree_groups and k not in std_recipe_official:
+            return None
+        comps = _first_comps(k)
+        rk = next((c for c in comps if c.startswith("item_recipe_")), None)
+        if rk:
+            cost = base_recipe_cost.get(rk)
+            if rk in blocks:
+                v = get_field(blocks[rk], "ItemCost")
+                if v is not None and v.strip().isdigit():
+                    cost = int(v)
+            nm = name_of(rk)
+            zh = nm if (nm and nm != rk) else "图纸"
+            return {"zh": zh, "icon": _recipe_icon(rk), "cost": cost}
+        # 无图纸组件：配方费挂在产品本身
+        cost = recipe_cost.get(k)
+        base = k[len("item_"):] if k.startswith("item_") else k
+        base_rk = "item_recipe_" + base
+        if cost is None:
+            cost = base_recipe_cost.get(base_rk)
+        # 若存在同名图纸物品，优先用其图标（如 item_dagon ← item_recipe_dagon），否则通用图标
+        ico = _recipe_icon(base_rk) if (base_rk in base_recipe_cost or base_rk in blocks) else RECIPE_GENERIC_ICON
+        return {"zh": "图纸（" + name_of(k) + "）", "icon": ico, "cost": cost}
 
     def children_of(k):
-        """下级/合成材料：取首套备选方案的组件（多套由 recipe 分组展示）。"""
+        """下级/合成材料：取首套备选方案的组件（多套由 recipe 分组展示）。
+        排除 item_recipe_*（图纸由 recipeChip 体现，避免与图纸重复）。
+        对在 gallery 的产品，tree_groups 缺失时回退 std_recipe_official（组件不在名册也允许展示）。"""
         groups = tree_groups.get(k) or []
-        if not groups:
+        if groups:
+            comps = groups[0]
+        elif k in std_recipe_official:
+            comps = std_recipe_official[k]
+        else:
             return []
         seen = set(); out = []
-        for comp in groups[0]:
+        for comp in comps:
+            if comp.startswith("item_recipe_"): continue
             if comp in seen: continue
             seen.add(comp); out.append(_chip(comp))
         return out
@@ -540,7 +643,7 @@ def main():
             "recipe": rec, "disassemble": disassemble, "excludeCraftable": exclude_craft,
             "charges": charges or "", "desc": desc_of(k),
             "icon": "assets/items/" + safe(k) + ".png",
-            "children": children_of(k), "parents": parents_of(k),
+            "children": children_of(k), "parents": parents_of(k), "recipeChip": recipe_chip(k),
             "upgrade": ("可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。" if _in_roster else ""),
             "source": (" · ".join(_srcs) if _srcs else ("未验证" if _unverified else "—")),
             "sources": _srcs, "heroPool": _heroes_here, "inRoster": _in_roster, "unverified": _unverified,
@@ -592,7 +695,7 @@ def main():
             "recipe": rec, "disassemble": False, "excludeCraftable": False,
             "charges": _off["charges"], "desc": _off["desc"],
             "icon": "assets/items/" + safe(k) + ".png",
-            "children": children_of(k), "parents": parents_of(k),
+            "children": children_of(k), "parents": parents_of(k), "recipeChip": recipe_chip(k),
             "upgrade": ("可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。" if _in_roster else ""),
             "source": (" · ".join(_srcs) if _srcs else "未验证"),
             "sources": _srcs, "heroPool": (item2heroes.get(k, []) or []), "inRoster": _in_roster, "unverified": _unverified,
@@ -632,11 +735,42 @@ def main():
             "recipe": rec, "disassemble": False, "excludeCraftable": False,
             "charges": _off["charges"], "desc": _off["desc"],
             "icon": "assets/items/" + safe(k) + ".png",
-            "children": _ch, "parents": _pa,
+            "children": _ch, "parents": _pa, "recipeChip": recipe_chip(k),
             "upgrade": "可被「物品强化」放大：被动数值/主动数值按 25/50/75/100% 提升；可附带 +1 充能。",
             "source": " · ".join(_srcs), "sources": _srcs,
             "heroPool": (item2heroes.get(k, []) or []), "inRoster": True, "unverified": False,
         })
+
+
+    # ---- 补收达贡之神力升级链（item_dagon / _2 / _3 / _4），便于合成树逐级点开 ----
+    #   用 itemlist 的 name_loc（级别后缀由 disp_name 生成）+ 已提取图标（存在才纳入，缺图标留灰置 chip）+ items.txt 成本兜底。
+    _have3 = set(e["key"] for e in data)
+    _dagon_added = []; _dagon_skipped = []
+    for k in ("item_dagon", "item_dagon_2", "item_dagon_3", "item_dagon_4"):
+        if k in _have3:
+            continue
+        _icon_ok = os.path.exists(os.path.join(ROOT, "site", "assets", "items", safe(k) + ".png"))
+        if not _icon_ok:
+            # 缺图标 → 不纳入图鉴（树上会以灰置 chip 呈现），记入报告
+            _dagon_skipped.append(k)
+            continue
+        _off = load_official(k, il_id)
+        _cost = _off["cost"] if _off["cost"] is not None else base_item_cost.get(k)
+        _srcs = ["可合成"] if (k in tree_groups or k in std_recipe_official) else []
+        data.append({
+            "key": k, "zh": disp_name(k), "en": il_en.get(k) or "",
+            "cost": _cost, "category": "标准物品", "quality": "",
+            "active": _off["active"], "activeInfo": _off["activeInfo"], "stats": _off["stats"],
+            "recipe": [], "disassemble": False, "excludeCraftable": False,
+            "charges": _off["charges"], "desc": _off["desc"],
+            "icon": "assets/items/" + safe(k) + ".png",
+            "children": children_of(k), "parents": parents_of(k), "recipeChip": recipe_chip(k),
+            "upgrade": "", "source": (" · ".join(_srcs) if _srcs else "标准商店"),
+            "sources": _srcs, "heroPool": [], "inRoster": (k in ROSTER), "unverified": False,
+        })
+        manifest[k] = icon_vtex(k)
+        _dagon_added.append(k)
+    print("达贡层级补收:", _dagon_added, "| 缺图标未纳入(树上灰置):", _dagon_skipped)
 
 
     # ---- 剔除与 DC 版同名的“标准版”重复项（模式内玩家只见到一个；标准版是我早前同名分列时误加）----
@@ -675,7 +809,8 @@ def main():
                 _closure.add(_c); _stack.append(_c)
     _before = len(data)
     data = [e for e in data if e["key"] in _closure]
-    _allowed = set(e["key"] for e in data)
+    # 缺图标的达贡层级不纳入图鉴，但保留其 key，使上层可渲染为灰置 chip（不点击）
+    _allowed = set(e["key"] for e in data) | {"item_dagon_2", "item_dagon_3"}
     for _e in data:
         _e["children"] = [c for c in (_e.get("children") or []) if c["key"] in _allowed]
         _e["parents"]  = [c for c in (_e.get("parents")  or []) if c["key"] in _allowed]
@@ -694,6 +829,11 @@ def main():
         if _has_dc and _has_std:
             for e in _grp:
                 e["zh"] = e["zh"] + ("（DC改版）" if e["key"].startswith("item_dc_") else "（标准）")
+
+    # 达贡之神力各级显示名：按 key 尾号统一加级别后缀（如 达贡之神力·5级）
+    for e in data:
+        if e["key"] in DAGON_LEVELS:
+            e["zh"] = disp_name(e["key"])
 
     # 芯片显示名与图鉴最终名对齐（DC/标准同名分列后，children/parents 芯片同步后缀）
     _zh_by_key = {e["key"]: e["zh"] for e in data}
