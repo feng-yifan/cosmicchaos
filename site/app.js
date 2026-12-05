@@ -902,11 +902,76 @@
     m.addEventListener("click",function(e){ if(e.target===m) closeItem(); });
     document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeItem(); });
   }
+  /* ---------- 搜索历史（纪念品 / 装备共用同一套逻辑） ---------- */
+  var SEARCH_HISTORY_MAX=8;
+  var SEARCH_HISTORY_DEBOUNCE=800;
+  function searchHistoryLoad(key){
+    try{
+      var raw=window.localStorage.getItem(key);
+      if(!raw) return [];
+      var arr=JSON.parse(raw);
+      return Array.isArray(arr)?arr.filter(function(x){return typeof x==="string"&&x; }):[];
+    }catch(e){ return []; }
+  }
+  function searchHistorySave(key,arr){
+    try{ window.localStorage.setItem(key,JSON.stringify(arr)); }catch(e){}
+  }
+  /* opts: { inputId, containerId, storageKey, onSelect(word) } */
+  function setupSearchHistory(opts){
+    var input=document.getElementById(opts.inputId);
+    var box=document.getElementById(opts.containerId);
+    if(!input||!box) return;
+    var history=searchHistoryLoad(opts.storageKey);
+    var timer=null;
+    function render(){
+      if(!history.length){ box.hidden=true; box.innerHTML=""; return; }
+      box.hidden=false;
+      box.innerHTML='<span class="search-history-label">搜索记录：</span>'+
+        history.map(function(w){
+          return '<button type="button" class="search-history-chip" data-word="'+esc(w)+'">'+esc(w)+'</button>';
+        }).join("")+
+        '<button type="button" class="search-history-clear" data-clear="1">清除</button>';
+    }
+    function add(word){
+      word=(word||"").replace(/\s+/g," ").trim();
+      if(!word) return;
+      var idx=history.indexOf(word);
+      if(idx>=0) history.splice(idx,1);
+      history.unshift(word);
+      if(history.length>SEARCH_HISTORY_MAX) history=history.slice(0,SEARCH_HISTORY_MAX);
+      searchHistorySave(opts.storageKey,history);
+      render();
+    }
+    box.addEventListener("click",function(e){
+      var clearBtn=e.target.closest?e.target.closest("[data-clear]"):null;
+      if(clearBtn){ history=[]; searchHistorySave(opts.storageKey,history); render(); return; }
+      var chip=e.target.closest?e.target.closest(".search-history-chip"):null;
+      if(!chip) return;
+      var word=chip.getAttribute("data-word")||"";
+      if(!word) return;
+      input.value=word;
+      add(word);
+      if(opts.onSelect) opts.onSelect(word);
+    });
+    input.addEventListener("input",function(){
+      if(timer) clearTimeout(timer);
+      timer=setTimeout(function(){ timer=null; add(input.value); },SEARCH_HISTORY_DEBOUNCE);
+    });
+    input.addEventListener("keydown",function(e){
+      if(e.key==="Enter"){
+        if(timer){ clearTimeout(timer); timer=null; }
+        add(input.value);
+      }
+    });
+    render();
+  }
+
   function setupItemControls(){
     var s=document.getElementById("itemSearch");
     if(s){s.addEventListener("input",function(){itemState.q=s.value;renderItemAllView();});}
     var unused=document.getElementById("itemShowUnverified");
     if(unused){unused.addEventListener("change",function(){itemState.showUnverified=unused.checked;renderItemAllView();});}
+    setupSearchHistory({inputId:"itemSearch",containerId:"itemSearchHistory",storageKey:"dc_item_search_history",onSelect:function(w){itemState.q=w;renderItemAllView();}});
   }
 
   /* ---------- 顶栏 / 滚动 ---------- */
@@ -949,6 +1014,7 @@
     if(search){search.addEventListener("input",function(){relicState.q=search.value;renderRelics();});}
     var hd=document.getElementById("hideDisabled");
     if(hd){hd.addEventListener("change",function(){relicState.hideDisabled=hd.checked;renderRelics();});}
+    setupSearchHistory({inputId:"relicSearch",containerId:"relicSearchHistory",storageKey:"dc_relic_search_history",onSelect:function(w){relicState.q=w;renderRelics();}});
   }
 
   /* ---------- 英雄详情弹窗 ---------- */

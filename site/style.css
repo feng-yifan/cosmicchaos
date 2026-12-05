@@ -160,6 +160,14 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background
 .relic-toolbar{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
 .search{width:100%;padding:14px 18px;border-radius:14px;border:1px solid var(--line-2);background:var(--panel);color:#fff;font-size:15px;outline:none;transition:.2s}
 .search:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,61,139,.18)}
+/* 搜索历史 */
+.search-history{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:-4px}
+.search-history[hidden]{display:none}
+.search-history-label{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.3px}
+.search-history-chip{font-size:12.5px;padding:4px 12px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--pink-2);cursor:pointer;transition:.15s;font-weight:600;line-height:1.4}
+.search-history-chip:hover{color:#fff;border-color:var(--pink);background:rgba(255,61,139,.14)}
+.search-history-clear{font-size:12px;padding:4px 10px;border-radius:999px;border:1px dashed var(--line-2);background:transparent;color:var(--muted);cursor:pointer;transition:.15s;margin-left:auto;line-height:1.4}
+.search-history-clear:hover{color:var(--orange);border-color:var(--orange)}
 .tag-filters{display:flex;flex-wrap:wrap;gap:8px}
 .tf{font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;transition:.15s;font-weight:600}
 .tf:hover{color:#fff;border-color:var(--pink)}
