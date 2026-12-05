@@ -32,7 +32,7 @@ PAK = "/home/viktor/.local/share/Steam/steamapps/common/dota 2 beta/game/dota/pa
 HERO_NAMES = {
     "legion_commander": ["军团指挥官", "Legion Commander"], "hoodwink": ["森海飞霞", "Hoodwink"],
     "muerta": ["琼英碧灵", "Muerta"], "techies": ["工程师", "Techies"], "kez": ["凯", "Kez"],
-    "venomancer": ["剧毒术士", "Venomancer"], "largo": ["拉尔戈", "Largo"], "snapfire": ["电炎绝手", "Snapfire"],
+    "venomancer": ["剧毒术士", "Venomancer"], "largo": ["郎戈", "Largo"], "snapfire": ["电炎绝手", "Snapfire"],
     "mirana": ["米拉娜", "Mirana"], "lina": ["莉娜", "Lina"], "crystal_maiden": ["水晶室女", "Crystal Maiden"],
     "sniper": ["火枪", "Sniper"], "shredder": ["伐木机", "Shredder"], "gyrocopter": ["矮人直升机", "Gyrocopter"],
     "troll_warlord": ["巨魔战将", "Troll Warlord"], "kunkka": ["昆卡", "Kunkka"], "dark_seer": ["黑暗贤者", "Dark Seer"],
