@@ -43,11 +43,9 @@ HERO_NAMES = {
     "mars": ["玛尔斯", "Mars"], "slark": ["斯拉克", "Slark"],
 }
 
-# 仅 3 个技能缺中文描述，用以下译文（仍走 %var% 代入 + DarkCarnivalChange→dcchg）
+# 缺中文描述的技能译文（构建时优先官方 localization，仅当官方缺失才用此表；未来有官方翻译会自动采用官方）
 TRANS = {
-    "legion_commander_gladiators_unite": "<span class='DarkCarnivalChange'>军团指挥官召集友方英雄进入竞技场作战。每当竞技场内任意友方单位取得击杀，竞技场内所有友方单位都会被治疗并获得额外伤害。友军获得军团指挥官所获额外伤害的%ally_bonus_damage_pct%%%。每次施放，军团指挥官获得的首%permanent_bonus_damage_max%点额外伤害为永久，每名友军获得其中%ally_bonus_damage_pct%%%的永久部分；其余为临时伤害，持续到本关结束。</span>",
-    "muerta_supernatural_dc": "琼英碧灵在每次未阵亡的关卡结束时获得额外法术强度。",
-    "oracle_diviners_deck_dc": "神谕者每个关卡抽取一张随机塔罗牌以获得其增益，并始终知道下一张塔罗牌。<br><br><b>死亡</b>：%spell_amplification%%%法术强度<br><b>愚者</b>：%gold_bonus_pct%%%金币获取提高<br><b>世界</b>：%int_bonus_pct%%%智力提高<br><b>恋人</b>：%heal_amplification%%%治疗增强<br><b>高塔</b>：%barrier_amount% 全伤害护盾（在%barrier_restore_time%秒未受伤后恢复）",
+    "void_spirit_aether_remnant_dc": "虚无之灵向目标地点派出一个残像。残像会监视一片区域，面向其矢量的方向。<span class='DarkCarnivalChange'>当有单位进入其视线时，残像会将该单位拉向自身并造成伤害。</span>",
 }
 
 # 额外结构性字段（build_site_data.SKIP 之外，技能数值里常见的非展示项）
