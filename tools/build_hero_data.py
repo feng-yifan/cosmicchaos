@@ -31,7 +31,7 @@ PAK = "/home/viktor/.local/share/Steam/steamapps/common/dota 2 beta/game/dota/pa
 # 英雄 override 键 -> [中文名, 英文名]（与 site/app.js 列表一致；slark 为隐藏英雄）
 HERO_NAMES = {
     "legion_commander": ["军团指挥官", "Legion Commander"], "hoodwink": ["森海飞霞", "Hoodwink"],
-    "muerta": ["琼英碧灵", "Muerta"], "techies": ["工程师", "Techies"], "kez": ["凯兹", "Kez"],
+    "muerta": ["琼英碧灵", "Muerta"], "techies": ["工程师", "Techies"], "kez": ["凯", "Kez"],
     "venomancer": ["剧毒术士", "Venomancer"], "largo": ["拉尔戈", "Largo"], "snapfire": ["电炎绝手", "Snapfire"],
     "mirana": ["米拉娜", "Mirana"], "lina": ["莉娜", "Lina"], "crystal_maiden": ["水晶室女", "Crystal Maiden"],
     "sniper": ["火枪", "Sniper"], "shredder": ["伐木机", "Shredder"], "gyrocopter": ["矮人直升机", "Gyrocopter"],

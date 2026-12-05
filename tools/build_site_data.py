@@ -9,7 +9,7 @@ ZH = os.path.join(ROOT, "raw", "localization", "dark_carnival_game_mode_schinese
 OUT = os.path.join(ROOT, "site", "data.js")
 
 # 关联英雄 key -> 中文名（RelicHero 仅为关联英雄/技能来源/主题，非获取限定）
-HERO_ZH = {"gyrocopter": "矮人直升机", "disruptor": "干扰者", "kunkka": "昆卡", "kez": "凯兹", "earthshaker": "撼地者"}
+HERO_ZH = {"gyrocopter": "矮人直升机", "disruptor": "干扰者", "kunkka": "昆卡", "kez": "凯", "earthshaker": "撼地者"}
 
 # 缺中文描述 token 的遗物：key -> 中文描述（人工译文，数值已代入）
 ZH_DESC_FIX = {

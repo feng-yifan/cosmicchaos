@@ -5,7 +5,7 @@
   /* ---------- 数据 ---------- */
   var HEROES = [
     ["军团指挥官","Legion Commander","legion_commander"],["森海飞霞","Hoodwink","hoodwink"],["琼英碧灵","Muerta","muerta"],
-    ["工程师","Techies","techies"],["凯兹","Kez","kez"],["剧毒术士","Venomancer","venomancer"],["拉尔戈","Largo","largo"],
+    ["工程师","Techies","techies"],["凯","Kez","kez"],["剧毒术士","Venomancer","venomancer"],["拉尔戈","Largo","largo"],
     ["电炎绝手","Snapfire","snapfire"],["米拉娜","Mirana","mirana"],["莉娜","Lina","lina"],["水晶室女","Crystal Maiden","crystal_maiden"],
     ["火枪","Sniper","sniper"],["伐木机","Shredder","shredder"],["矮人直升机","Gyrocopter","gyrocopter"],["巨魔战将","Troll Warlord","troll_warlord"],
     ["昆卡","Kunkka","kunkka"],["黑暗贤者","Dark Seer","dark_seer"],["斧王","Axe","axe"],["虚无之灵","Void Spirit","void_spirit"],
@@ -13,6 +13,18 @@
     ["裂魂人","Spirit Breaker","spirit_breaker"],["熊战士","Ursa","ursa"],["神谕者","Oracle","oracle"],["光之守卫","Keeper of the Light","keeper_of_the_light"],
     ["风行者","Windrunner","windrunner"],["玛尔斯","Mars","mars"]
   ];
+
+  /* ---------- 强制英雄顺序（site/data_hero_order.js） ---------- */
+  /* 按 window.HERO_ORDER 中的索引排序；未列出的英雄排最后 */
+  function heroRank(key){
+    var order=window.HERO_ORDER||[];
+    var i=order.indexOf(key);
+    return i<0?1e9:i;
+  }
+  /* 返回按 heroRank 升序排列的 key 副本，不修改入参 */
+  function sortHeroKeys(keys){
+    return (keys||[]).slice().sort(function(a,b){return heroRank(a)-heroRank(b);});
+  }
 
   var BOSSES = [
     {cn:"斧王 · 机械巨兽", en:"Axe — Mogul Mechanism", key:"axe", hp:40000, lvl:"—", mech:"狂战士之吼 / 战斗饥渴 / 反击螺旋 / 淘汰之刃"},
@@ -134,7 +146,8 @@
         '<img src="assets/heroes/'+key+'.png" alt="" loading="lazy" onerror="this.remove()"></div>'+
         '<div><b>'+esc(zh)+'</b><span>'+esc(en)+'</span></div>'+(hidden?'<span class="hidden-tag">隐藏</span>':'')+'</div>';
     }
-    var html=HEROES.map(function(h){return chip(h[0],h[1],h[2],false);}).join("");
+    var sortedHeroes=HEROES.slice().sort(function(a,b){return heroRank(a[2])-heroRank(b[2]);});
+    var html=sortedHeroes.map(function(h){return chip(h[0],h[1],h[2],false);}).join("");
     html+=chip("斯拉克","Slark","slark",true);
     wrap.innerHTML=html;
     wrap.querySelectorAll(".hero-chip").forEach(function(el){
@@ -639,7 +652,15 @@
     if(!pools.length){ wrap.innerHTML='<div class="empty">暂无英雄物品池数据。</div>'; return; }
     var key=itemState.heroKey, p=null;
     for(var i=0;i<pools.length;i++){ if(pools[i].key===key){ p=pools[i]; break; } }
-    if(!p){ p=pools[0]; itemState.heroKey=p.key; }
+    if(!p){
+      var _order=window.HERO_ORDER||[], _def=null;
+      for(var oi=0;oi<_order.length;oi++){
+        for(var pi=0;pi<pools.length;pi++){ if(pools[pi].key===_order[oi]){ _def=pools[pi]; break; } }
+        if(_def) break;
+      }
+      p=_def||pools[0];
+      itemState.heroKey=p.key;
+    }
     var basics=(p.items||[]).map(function(it){return heroPoolCard(it,"基础物品");}).join("");
     var antiques=(p.antiques||[]).map(function(it){return heroPoolCard(it,"古董");}).join("");
     var relicKeys=dedupeRelics((p.souvenirs||[]).concat(p.flex||[]));
@@ -743,8 +764,13 @@
     var pools=window.ITEM_POOLS||[];
     var box=document.getElementById("itemHeroSelect");
     if(box && !box.dataset.init && pools.length){
-      if(!itemState.heroKey) itemState.heroKey=pools[0].key;
-      renderHeroAvatars(box, pools.map(function(p){return p.key;}), itemState.heroKey, function(k){itemState.heroKey=k;renderItemHeroView();});
+      var keys=sortHeroKeys(pools.map(function(p){return p.key;}));
+      if(!itemState.heroKey){
+        var _def=null, _order=window.HERO_ORDER||[];
+        for(var oi=0;oi<_order.length;oi++){ if(keys.indexOf(_order[oi])>=0){ _def=_order[oi]; break; } }
+        itemState.heroKey=_def||keys[0];
+      }
+      renderHeroAvatars(box, keys, itemState.heroKey, function(k){itemState.heroKey=k;renderItemHeroView();});
       box.dataset.init="1";
     }
     renderItemHeroView();
@@ -812,8 +838,9 @@
         (portrait?'<img src="'+esc(portrait)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+
         '<i class="hp-ph">'+esc(initial)+'</i></span>';
     }
-    var basics=hp.filter(function(x){return x.group==="基础";});
-    var antiques=hp.filter(function(x){return x.group==="古董";});
+    function poolRank(x){ return heroRank((x&&x.key)||""); }
+    var basics=hp.filter(function(x){return x.group==="基础";}).sort(function(a,b){return poolRank(a)-poolRank(b);});
+    var antiques=hp.filter(function(x){return x.group==="古董";}).sort(function(a,b){return poolRank(a)-poolRank(b);});
     function group(label,arr){
       if(!arr.length) return "";
       return '<div class="hp-group"><span class="hp-group-label">'+esc(label)+'（'+arr.length+'）</span>'+
