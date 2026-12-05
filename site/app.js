@@ -1185,6 +1185,54 @@
   }
 
   /* ---------- 更新记录（版本时间线） ---------- */
+  /* change 文本里的装备/英雄/纪念品名称链接化：按中文名长度降序一次替换，命中段包装为 .cl-link */
+  var _clNameMap=null, _clNameRe=null;
+  function changelogNameIndex(){
+    if(_clNameMap) return;
+    _clNameMap={};
+    /* 同名冲突优先级：装备 > 英雄 > 纪念品（先到先得） */
+    function add(name,type,key){
+      if(!name) return;
+      if(!Object.prototype.hasOwnProperty.call(_clNameMap,name)) _clNameMap[name]={type:type,key:key};
+    }
+    (window.ITEM_DATA||[]).forEach(function(it){ add(it&&it.zh,"item",it&&it.key); });
+    var H=window.HERO_DATA||{};
+    Object.keys(H).forEach(function(k){ add(H[k]&&H[k].zh,"hero",k); });
+    (window.RELIC_DATA||[]).forEach(function(r){ add(r&&r.zh,"relic",r&&r.k); });
+    var names=Object.keys(_clNameMap).sort(function(a,b){ return b.length-a.length; });
+    if(!names.length){ _clNameRe=null; return; }
+    _clNameRe=new RegExp(names.map(function(n){ return n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }).join("|"),"g");
+  }
+  function changelogLinkText(text){
+    var s=String(text==null?"":text);
+    changelogNameIndex();
+    if(!_clNameRe) return esc(s);
+    var out="", last=0, m;
+    _clNameRe.lastIndex=0;
+    while((m=_clNameRe.exec(s))){
+      if(m[0].length===0){ _clNameRe.lastIndex++; continue; }
+      if(m.index>last) out+=esc(s.slice(last,m.index));
+      var info=_clNameMap[m[0]];
+      out+='<span class="cl-link" data-open-type="'+esc(info.type)+'" data-open-key="'+esc(info.key)+'">'+esc(m[0])+'</span>';
+      last=m.index+m[0].length;
+    }
+    if(last<s.length) out+=esc(s.slice(last));
+    return out;
+  }
+  function setupChangelogLinks(){
+    var wrap=document.getElementById("changelogList"); if(!wrap||wrap.__clBound) return;
+    wrap.__clBound=true;
+    wrap.addEventListener("click",function(e){
+      var t=e.target;
+      while(t&&t!==wrap&&!(t.classList&&t.classList.contains("cl-link"))) t=t.parentNode;
+      if(!t||t===wrap) return;
+      e.stopPropagation();
+      var type=t.getAttribute("data-open-type"), key=t.getAttribute("data-open-key");
+      if(type==="item") openItem(key);
+      else if(type==="hero") openHero(key);
+      else if(type==="relic") openRelic(key);
+    });
+  }
   function renderChangelog(){
     var wrap=document.getElementById("changelogList"); if(!wrap) return;
     var data=(typeof window!=="undefined"&&window.CHANGELOG)?window.CHANGELOG:[];
@@ -1193,7 +1241,7 @@
       return;
     }
     wrap.innerHTML='<div class="changelog-list">'+data.map(function(c){
-      var changes=(c.changes||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join("");
+      var changes=(c.changes||[]).map(function(x){return '<li>'+changelogLinkText(x)+'</li>';}).join("");
       return '<article class="cl-item">'
         +'<div class="cl-card">'
           +'<div class="cl-head">'
@@ -1209,7 +1257,7 @@
 
   /* ---------- 启动 ---------- */
   function init(){
-    renderHeroes(); renderBosses(); renderLadder(); renderEventNpcs(); renderTarot(); renderChangelog();
+    renderHeroes(); renderBosses(); renderLadder(); renderEventNpcs(); renderTarot(); renderChangelog(); setupChangelogLinks();
     renderAugments();
     renderTagFilters(window.RELIC_DATA||[]);
     renderRelics();

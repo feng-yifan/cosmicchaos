@@ -770,3 +770,5 @@ body.modal-open{overflow:hidden}
 .cl-changes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .cl-changes li{position:relative;padding:2px 0 2px 22px;color:#d7cce8;font-size:14px;line-height:1.6}
 .cl-changes li::before{content:"▹";position:absolute;left:2px;top:2px;color:var(--pink-2);font-size:12px}
+.cl-link{font:inherit;color:var(--pink-2);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;cursor:pointer;transition:color .15s,text-shadow .15s}
+.cl-link:hover{color:#fff;text-shadow:0 0 10px rgba(255,61,139,.55)}
