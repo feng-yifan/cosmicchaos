@@ -740,3 +740,25 @@ body.modal-open{overflow:hidden}
 #itemGrid .item-col-n{margin-left:4px;font-size:10px;opacity:.7}
 #itemGrid .item-col .item-card--dense{width:48px;padding:2px}
 #itemGrid .item-col .ic-fig{width:48px;height:48px}
+
+/* ===== 顶部导航 GitHub 图标（内联 SVG，靠右、hover 变色） ===== */
+.nav a.nav-github{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;color:var(--muted);border:1px solid transparent;border-radius:999px;vertical-align:middle}
+.nav a.nav-github:hover{color:#fff;background:rgba(255,255,255,.07);border-color:var(--line)}
+.nav a.nav-github .github-mark{width:18px;height:18px;display:block}
+
+/* ===== 更新记录（changelog）时间线 ===== */
+.changelog-list{position:relative;display:flex;flex-direction:column;gap:20px;padding-left:30px;margin-top:8px}
+.changelog-list::before{content:"";position:absolute;left:9px;top:12px;bottom:12px;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--pink),var(--violet) 55%,var(--teal));opacity:.55}
+.cl-item{position:relative}
+.cl-item::before{content:"";position:absolute;left:-30px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--pink);box-shadow:0 0 0 4px rgba(255,61,139,.15),0 0 12px rgba(255,61,139,.55);z-index:1}
+.cl-item:first-child::before{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,207,107,.18),0 0 14px rgba(255,207,107,.6)}
+.cl-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;box-shadow:var(--shadow);transition:.2s}
+.cl-card:hover{border-color:var(--line-2);background:var(--panel-2)}
+.cl-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.cl-ver{font-size:13.5px;font-weight:800;letter-spacing:.5px;color:#fff;white-space:nowrap;padding:3px 12px;border-radius:999px;background:linear-gradient(90deg,rgba(255,61,139,.28),rgba(167,104,255,.28));border:1px solid rgba(255,122,182,.45)}
+.cl-time{font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--teal);white-space:nowrap}
+.cl-time::before{content:"🕒 "}
+.cl-label{font-size:16px;font-weight:700;color:var(--gold);margin:2px 0 10px}
+.cl-changes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cl-changes li{position:relative;padding:2px 0 2px 22px;color:#d7cce8;font-size:14px;line-height:1.6}
+.cl-changes li::before{content:"▹";position:absolute;left:2px;top:2px;color:var(--pink-2);font-size:12px}

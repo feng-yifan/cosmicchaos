@@ -891,7 +891,7 @@
 
     var sections=Array.prototype.slice.call(document.querySelectorAll("section[id]"));
     var links={};
-    nav.querySelectorAll("a").forEach(function(a){links[a.getAttribute("href").slice(1)]=a;});
+    nav.querySelectorAll("a").forEach(function(a){var href=a.getAttribute("href")||""; if(href.charAt(0)==="#") links[href.slice(1)]=a;});
     var obs=new IntersectionObserver(function(entries){
       entries.forEach(function(e){
         if(e.isIntersecting){
@@ -1091,9 +1091,32 @@
     document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeHero(); });
   }
 
+  /* ---------- 更新记录（版本时间线） ---------- */
+  function renderChangelog(){
+    var wrap=document.getElementById("changelogList"); if(!wrap) return;
+    var data=(typeof window!=="undefined"&&window.CHANGELOG)?window.CHANGELOG:[];
+    if(!data||!data.length){
+      wrap.innerHTML='<div class="empty">暂无更新记录</div>';
+      return;
+    }
+    wrap.innerHTML='<div class="changelog-list">'+data.map(function(c){
+      var changes=(c.changes||[]).map(function(x){return '<li>'+esc(x)+'</li>';}).join("");
+      return '<article class="cl-item">'
+        +'<div class="cl-card">'
+          +'<div class="cl-head">'
+            +'<span class="cl-ver">版本 '+esc(c.version)+'（build '+esc(c.build)+'）</span>'
+            +'<time class="cl-time">'+esc(c.time)+'</time>'
+          +'</div>'
+          +'<div class="cl-label">'+esc(c.label)+'</div>'
+          +'<ul class="cl-changes">'+changes+'</ul>'
+        +'</div>'
+      +'</article>';
+    }).join("")+'</div>';
+  }
+
   /* ---------- 启动 ---------- */
   function init(){
-    renderHeroes(); renderBosses(); renderLadder(); renderEventNpcs(); renderTarot();
+    renderHeroes(); renderBosses(); renderLadder(); renderEventNpcs(); renderTarot(); renderChangelog();
     renderAugments();
     renderTagFilters(window.RELIC_DATA||[]);
     renderRelics();
