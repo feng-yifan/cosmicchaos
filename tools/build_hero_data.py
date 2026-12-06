@@ -500,6 +500,12 @@ def main():
         if b2:
             for k, v in parse_values(b2).items():
                 vals.setdefault(k, v)
+        # 技能顶层数值字段（不在 AbilityValues 内，常见 AbilityCooldown/AbilityManaCost/AbilityCastRange/AbilityCastPoint）
+        for _blk in (b1, b2):
+            for _ln in _blk:
+                _mm = re.match(r'^\s*"(AbilityCooldown|AbilityManaCost|AbilityCastRange|AbilityCastPoint|AbilityChannelTime)"\s+"([^"]*)"', _ln)
+                if _mm:
+                    vals.setdefault(_mm.group(1), _mm.group(2))
         tex = ""
         for blk in (b1, b2):
             for ln in blk:
@@ -540,9 +546,16 @@ def main():
             params = build_params(vals, display, zh_gm, zh_ab)
             # 无模式数值（AbilityValues 为空或过滤后为空）→ 用官方 datafeed 标准数值回填
             # （自定义 id 如 xxx_dc / darkcarnival_xxx 归一后再匹配基础技能 id）
+            _basep = (base_ability_values.get(display)
+                      or base_ability_values.get(norm_ability_id(display)) or [])
             if not params:
-                params = (base_ability_values.get(display)
-                          or base_ability_values.get(norm_ability_id(display)) or [])
+                params = _basep
+            else:
+                _have = set(p["k"].lower() for p in params if p.get("k"))
+                for _bp in _basep:
+                    _k = (_bp.get("k") or "").lower()
+                    if _k and _k not in _have:
+                        params.append(_bp); _have.add(_k)
             # 先天技能标记（按技能 id 匹配 datafeed，含自定义 id 归一；匹配不到按 false）
             innate = bool(base_innate.get(display)
                           or base_innate.get(norm_ability_id(display)))
