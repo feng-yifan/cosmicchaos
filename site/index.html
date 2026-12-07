@@ -376,6 +376,16 @@
       </article>
     </div>
 
+    <article class="panel" id="pointsCalc" data-reveal>
+      <h3>🧮 祝福全解锁：当前点数 → 剩余齿轮</h3>
+      <p class="muted">全部 64 个祝福节点共需 <b>146</b> 升级点数；提升点数上限每级花费 <code>20 + 2×当前点数</code> 齿轮（每级 +1 点）。</p>
+      <div class="pc-row">
+        <label>当前点数 <input id="pcPoints" type="number" min="0" max="146" step="1" value="0" inputmode="numeric" /></label>
+        <button id="pcCalc" type="button" class="pc-btn">计算</button>
+        <span id="pcResult" class="pc-result">已用 <b>0</b> 齿轮 · 剩余 <b>146</b> 点 · 还需 <b>24,090</b> 齿轮</span>
+      </div>
+    </article>
+
     <h3 class="sub-h" data-reveal>🎚️ 难度阶梯 Ascension</h3>
     <div class="ladder" data-reveal id="ladder"></div>
     <div class="callout" data-reveal>
