@@ -2,6 +2,25 @@
 (function () {
   "use strict";
 
+  /* ---------- 缓存失效工具（图片版本化，按文件内容哈希） ---------- */
+  function assetVer(u){
+    if(!u) return u;
+    if(/^(https?:|data:|\/\/)/.test(u)) return u;
+    if(/[?&]v=/.test(u)) return u;
+    var map=window.ASSET_HASH||{};
+    var key=u.replace(/^\.?\/+/,""); // 归一化开头的 ./ 或 /
+    var h=map[key];
+    if(!h) return u;
+    return u+(u.indexOf("?")<0?"?":"&")+"v="+h;
+  }
+  function bustImgs(root){
+    (root||document).querySelectorAll("img[src]").forEach(function(i){
+      var s=i.getAttribute("src");
+      var n=assetVer(s);
+      if(n&&n!==s) i.setAttribute("src",n);
+    });
+  }
+
   /* ---------- 数据 ---------- */
   var HEROES = [
     ["军团指挥官","Legion Commander","legion_commander"],["森海飞霞","Hoodwink","hoodwink"],["琼英碧灵","Muerta","muerta"],
@@ -1306,6 +1325,28 @@
     setupEnemyControls();
     setupNav(); setupReveal(); setupRelicControls(); setupItemControls(); setupEnemyModal(); setupHeroModal(); setupRelicModal(); setupItemModal();
     setTimeout(function(){document.querySelectorAll("[data-reveal]").forEach(function(e){e.classList.add("in");});},1200);
+    bustImgs(document);
+    try{
+      var __mo=new MutationObserver(function(muts){
+        muts.forEach(function(m){
+          var added=m.addedNodes;
+          if(!added) return;
+          for(var k=0;k<added.length;k++){
+            var node=added[k];
+            if(!node||node.nodeType!==1) continue;
+            try{
+              if(node.tagName==="IMG"){
+                var s=node.getAttribute("src");
+                var n=assetVer(s);
+                if(n&&n!==s) node.setAttribute("src",n);
+              }
+              bustImgs(node);
+            }catch(e){}
+          }
+        });
+      });
+      if(document.body) __mo.observe(document.body,{childList:true,subtree:true});
+    }catch(e){}
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init);
   else init();
