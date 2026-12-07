@@ -110,17 +110,19 @@
   function augLabelHtml(a){var raw=(a.label||a.field||a.name||"强化"); return unlocMark(raw)+esc(augSuffix(a));}
   function augVal(a,j){var v=(a.v||[])[j]; if(v==null||v===""){return "—";} var k=augKind(a); if(k==="pct_reduce"){ var n=Number(v); if(!isFinite(n)||n===0)return "0"; return (n<0?String(n):"-"+n)+"%"; } if(k==="pct"){ if(v===0||v==="0")return "0"; return v+"%"; } return String(v);}
   function augValJoin(a){var v=a.v||[]; return v.map(function(x,i){return augVal(a,i);}).join(" / ");}
-  /* 强化稀有度档（官方配色见 augment_details.css）。数值数组 4 档=普通/罕见/稀有/传说；远古取最高档(末位)数值。 */
+  /* 强化稀有度档（官方配色见 augment_details.css）。数值数组 4 档=普通/罕见/稀有/传说；远古为第5档，按等差外推：末档+(末档-前一档)。 */
   var AUG_TIERS=[
     {name:"普通",cls:"aug-r-0",idx:0},
     {name:"罕见",cls:"aug-r-1",idx:1},
     {name:"稀有",cls:"aug-r-2",idx:2},
     {name:"传说",cls:"aug-r-3",idx:3},
-    {name:"远古",cls:"aug-r-4",idx:3}
+    {name:"远古",cls:"aug-r-4",idx:3,ext:true}
   ];
+  function fmtAugN(e,n){ var k=augKind(e); if(k==="pct_reduce"){ if(!isFinite(n)||n===0)return "0"; return (n<0?String(n):"-"+n)+"%"; } if(k==="pct"){ if(n===0)return "0"; return n+"%"; } return String(n); }
+  function augExtrap(e){ var v=e.v||[]; var a=Number(v[3]), b=Number(v[2]); if(!isFinite(a)||!isFinite(b)) return "—"; return fmtAugN(e, a+(a-b)); }
   function augTierPresent(effs){
     var t=AUG_TIERS.filter(function(t){
-      return (effs||[]).some(function(e){ var v=(e.v||[])[t.idx]; return v!=null && v!=="" && Number(v)!==0; });
+      return (effs||[]).some(function(e){ var arr=e.v||[]; var idx=t.ext?3:t.idx; var v=arr[idx]; return v!=null && v!=="" && Number(v)!==0; });
     });
     return t.length?t:[AUG_TIERS[2]];
   }
@@ -129,7 +131,9 @@
     var head='<tr><th>项目</th>'+tiers.map(function(t){return '<th class="'+t.cls+'">'+t.name+'</th>';}).join("")+'</tr>';
     var rows=(effs||[]).map(function(e){
       return '<tr><td class="augtable-k">'+augLabelHtml(e)+'</td>'+tiers.map(function(t){
-        var v=(e.v||[])[t.idx]; var s=(v==null||v===''||Number(v)===0)?'—':augVal(e,t.idx);
+        var s;
+        if(t.ext){ s=augExtrap(e); }
+        else { var v=(e.v||[])[t.idx]; s=(v==null||v===''||Number(v)===0)?'—':augVal(e,t.idx); }
         return '<td class="'+t.cls+'">'+esc(s)+'</td>';
       }).join('')+'</tr>';
     }).join("");
@@ -589,7 +593,7 @@
     } else {
       augHtml='<p class="modal-empty">无强化条目</p>';
     }
-    var augSec='<div class="modal-sec"><div class="modal-sec-title">强化（按稀有度档，仅显示实际有值的档）</div>'+augHtml+'<p class="aug-note">※ 稀有度档按官方配色：普通/罕见/稀有/传说/远古；「—」表示该档不生效；远古档按游戏取最高档数值。「百分比」按比例增减。卡名按效果字段整理，非游戏官方词缀名。</p></div>';
+    var augSec='<div class="modal-sec"><div class="modal-sec-title">强化（按稀有度档，仅显示实际有值的档）</div>'+augHtml+'<p class="aug-note">※ 稀有度档按官方配色：普通/罕见/稀有/传说/远古；「—」表示该档不生效。远古为第 5 档，数值按前四档等差外推（末档+(末档−前一档)）。卡名按效果字段整理，非游戏官方词缀名。</p></div>';
     var bindParts='';
     if(r.relicHero){
       /* RelicHero 仅为关联英雄/技能来源/主题，非获取限定（实测 side_gunner 并不限定） */

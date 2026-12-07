@@ -43,6 +43,8 @@ RELIC_PREFIX = "item_dark_carnival_relic_"
 GENERIC_FIELD_LABELS = {
     "abilitycooldown": "冷却",
     "abilitymanacost": "魔法消耗",
+    "base_damage": "基础伤害",
+    "int_damage_pct": "智力伤害%",
     "abilitycastrange": "施法距离",
     "abilitycharges": "充能",
     "abilitychargerestoretime": "充能恢复时间",
