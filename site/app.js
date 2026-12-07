@@ -545,18 +545,20 @@
     var sv=(window.AUGMENT_DATA&&window.AUGMENT_DATA.souvenirs)?window.AUGMENT_DATA.souvenirs[r.k]:null;
     var cards=(sv&&sv.cards)||[];
     var augs=(sv&&sv.augments)||[];
+    var RARITY=[["罕见","aug-r-0"],["稀有","aug-r-1"],["传说","aug-r-2"],["远古","aug-r-3"]];
+    function augHead(){ return '<th>项目</th>'+RARITY.map(function(x){return '<th class="'+x[1]+'">'+x[0]+'</th>';}).join(""); }
+    function augCells(e){ return [0,1,2,3].map(function(j){var v=augVal(e,j);var s=(v==null||v===''||String(v)==='0')?'—':v;return '<td class="'+RARITY[j][1]+'">'+esc(s)+'</td>';}).join(""); }
     var augHtml;
     if(cards.length){
-      /* 按卡分组：每张卡一个小标题，下面为该卡的多行 effect（项目/1级/2级/3级/4级）*/
+      /* 按卡分组：每张卡一个小标题，下面为该卡的多行 effect（项目 / 罕见 / 稀有 / 传说 / 远古）*/
       augHtml=cards.map(function(c){
         var pool=poolChip(c.pool);
         var effs=(c.effects||[]);
         var rows=effs.map(function(e){
-          return '<tr><td class="augtable-k">'+augLabelHtml(e)+'</td>'+
-            [0,1,2,3].map(function(j){return '<td>'+esc(augVal(e,j))+'</td>';}).join("")+'</tr>';
+          return '<tr><td class="augtable-k">'+augLabelHtml(e)+'</td>'+augCells(e)+'</tr>';
         }).join("");
         var body=effs.length
-          ? '<table class="augtable"><thead><tr><th>项目</th><th>1级</th><th>2级</th><th>3级</th><th>4级</th></tr></thead><tbody>'+rows+'</tbody></table>'
+          ? '<table class="augtable"><thead><tr>'+augHead()+'</tr></thead><tbody>'+rows+'</tbody></table>'
           : '<p class="aug-empty">无具体数值（仅机制/描述）</p>';
         return '<div class="aug-cardgroup">'+
           '<div class="aug-cardgroup-title" title="名称按效果整理，非官方词缀名">'+unlocMark(c.name||c.key||"强化")+pool+'</div>'+
@@ -564,15 +566,14 @@
         '</div>';
       }).join("");
     } else if(augs.length){
-      augHtml='<table class="augtable"><thead><tr><th>项目</th><th>1级</th><th>2级</th><th>3级</th><th>4级</th></tr></thead><tbody>'+
+      augHtml='<table class="augtable"><thead><tr>'+augHead()+'</tr></thead><tbody>'+
           augs.map(function(a){
-            return '<tr><td class="augtable-k">'+augLabelHtml(a)+'</td>'+
-              [0,1,2,3].map(function(j){return '<td>'+esc(augVal(a,j))+'</td>';}).join("")+'</tr>';
+            return '<tr><td class="augtable-k">'+augLabelHtml(a)+'</td>'+augCells(a)+'</tr>';
           }).join("")+'</tbody></table>';
     } else {
       augHtml='<p class="modal-empty">无强化条目</p>';
     }
-    var augSec='<div class="modal-sec"><div class="modal-sec-title">升级（纪念品强化 1–4 级）</div>'+augHtml+'<p class="aug-note">※ 四个数值依次为强化 1/2/3/4 级；0 表示该级不生效；「百分比」按比例增减、「百分比降低」为按比例降低。卡名按效果字段整理，非游戏官方词缀名。</p></div>';
+    var augSec='<div class="modal-sec"><div class="modal-sec-title">强化（稀有度：罕见 / 稀有 / 传说 / 远古）</div>'+augHtml+'<p class="aug-note">※ 四个数值依次为 罕见 / 稀有 / 传说 / 远古 稀有度档；「—」表示该稀有度不生效；「百分比」按比例增减。卡名按效果字段整理，非游戏官方词缀名。</p></div>';
     var bindParts='';
     if(r.relicHero){
       /* RelicHero 仅为关联英雄/技能来源/主题，非获取限定（实测 side_gunner 并不限定） */

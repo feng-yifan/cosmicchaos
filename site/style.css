@@ -803,3 +803,9 @@ body.modal-open{overflow:hidden}
 
 /* 计算器与上方区块的间距 */
 #pointsCalc{margin-top:20px}
+
+/* 强化稀有度档配色（官方 augment_details.css） */
+.augtable th.aug-r-0,.augtable td.aug-r-0{color:#6aa5f8}
+.augtable th.aug-r-1,.augtable td.aug-r-1{color:#ec57ce}
+.augtable th.aug-r-2,.augtable td.aug-r-2{color:#FFD45C}
+.augtable th.aug-r-3,.augtable td.aug-r-3{color:#ff8f3d}
