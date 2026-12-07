@@ -375,12 +375,15 @@ def main():
         b = f"dota_tooltip_ability_{k}".lower()
         return zh.get(b) or il.get(k) or en.get(b) or NAME_ZH.get(k) or k
 
-    # 达贡之神力各级在 itemlist 的 name_loc 都叫「达贡之神力」；按 key 尾号补级别后缀
-    DAGON_LEVELS = {"item_dagon": 1, "item_dagon_2": 2, "item_dagon_3": 3,
-                    "item_dagon_4": 4, "item_dagon_5": 5}
+    # 分级物品（达贡之神力 / 死灵书）各级在 itemlist 的 name_loc 往往同名；按 key 尾号补级别后缀
+    TIER_LEVELS = {
+        "item_dagon": ("达贡之神力", 1), "item_dagon_2": ("达贡之神力", 2),
+        "item_dagon_3": ("达贡之神力", 3), "item_dagon_4": ("达贡之神力", 4), "item_dagon_5": ("达贡之神力", 5),
+        "item_necronomicon": ("死灵书", 1), "item_necronomicon_2": ("死灵书", 2), "item_necronomicon_3": ("死灵书", 3),
+    }
     def disp_name(k):
-        if k in DAGON_LEVELS:
-            return f"达贡之神力·{DAGON_LEVELS[k]}级"
+        if k in TIER_LEVELS:
+            return f"{TIER_LEVELS[k][0]}·{TIER_LEVELS[k][1]}级"
         return name_of(k)
 
     SPECIAL_PH = {"current_level": "（当前等级）", "bonus_selected_stat": "所选属性",
@@ -469,6 +472,12 @@ def main():
         tree_groups.setdefault(_k, _g)
     for _k, _comps in std_child.items():
         tree_groups.setdefault(_k, [_comps])
+    # 分级物品（达贡/死灵书）即使组件不在名册，也用官方配方纳入合成树，便于逐级点开/父级反查
+    for _k in TIER_LEVELS:
+        if _k not in tree_groups and _k in std_recipe_official:
+            _c = [x for x in std_recipe_official[_k] if not x.startswith("item_recipe_")]
+            if _c:
+                tree_groups[_k] = [_c]
     # 反向父级：材料 -> 成品集合（遍历所有成品的全部备选方案）
     from collections import defaultdict as _dd0
     _parent_map = _dd0(set)
@@ -511,7 +520,8 @@ def main():
             zh='图纸（<产品名>）'，图标通用。"""
         if k not in tree_groups and k not in std_recipe_official:
             return None
-        comps = _first_comps(k)
+        # 取原始官方配方（含 item_recipe_* 组件）判断图纸与其售价；tree_groups 里的分级配方已剔除图纸组件
+        comps = std_recipe_official.get(k) or _first_comps(k)
         rk = next((c for c in comps if c.startswith("item_recipe_")), None)
         if rk:
             cost = base_recipe_cost.get(rk)
@@ -745,14 +755,15 @@ def main():
     # ---- 补收达贡之神力升级链（item_dagon / _2 / _3 / _4），便于合成树逐级点开 ----
     #   用 itemlist 的 name_loc（级别后缀由 disp_name 生成）+ 已提取图标（存在才纳入，缺图标留灰置 chip）+ items.txt 成本兜底。
     _have3 = set(e["key"] for e in data)
-    _dagon_added = []; _dagon_skipped = []
-    for k in ("item_dagon", "item_dagon_2", "item_dagon_3", "item_dagon_4"):
+    _tier_added = []; _tier_skipped = []
+    for k in ("item_dagon", "item_dagon_2", "item_dagon_3", "item_dagon_4",
+              "item_necronomicon", "item_necronomicon_2", "item_necronomicon_3"):
         if k in _have3:
             continue
         _icon_ok = os.path.exists(os.path.join(ROOT, "site", "assets", "items", safe(k) + ".png"))
         if not _icon_ok:
             # 缺图标 → 不纳入图鉴（树上会以灰置 chip 呈现），记入报告
-            _dagon_skipped.append(k)
+            _tier_skipped.append(k)
             continue
         _off = load_official(k, il_id)
         _cost = _off["cost"] if _off["cost"] is not None else base_item_cost.get(k)
@@ -769,8 +780,8 @@ def main():
             "sources": _srcs, "heroPool": [], "inRoster": (k in ROSTER), "unverified": False,
         })
         manifest[k] = icon_vtex(k)
-        _dagon_added.append(k)
-    print("达贡层级补收:", _dagon_added, "| 缺图标未纳入(树上灰置):", _dagon_skipped)
+        _tier_added.append(k)
+    print("层级补收(达贡/死灵书):", _tier_added, "| 缺图标未纳入(树上灰置):", _tier_skipped)
 
 
     # ---- 剔除与 DC 版同名的“标准版”重复项（模式内玩家只见到一个；标准版是我早前同名分列时误加）----
@@ -810,7 +821,7 @@ def main():
     _before = len(data)
     data = [e for e in data if e["key"] in _closure]
     # 缺图标的达贡层级不纳入图鉴，但保留其 key，使上层可渲染为灰置 chip（不点击）
-    _allowed = set(e["key"] for e in data) | {"item_dagon_2", "item_dagon_3"}
+    _allowed = set(e["key"] for e in data) | set(_tier_skipped)
     for _e in data:
         _e["children"] = [c for c in (_e.get("children") or []) if c["key"] in _allowed]
         _e["parents"]  = [c for c in (_e.get("parents")  or []) if c["key"] in _allowed]
@@ -830,9 +841,9 @@ def main():
             for e in _grp:
                 e["zh"] = e["zh"] + ("（DC改版）" if e["key"].startswith("item_dc_") else "（标准）")
 
-    # 达贡之神力各级显示名：按 key 尾号统一加级别后缀（如 达贡之神力·5级）
+    # 分级物品（达贡/死灵书）各级显示名：按 key 尾号统一加级别后缀
     for e in data:
-        if e["key"] in DAGON_LEVELS:
+        if e["key"] in TIER_LEVELS:
             e["zh"] = disp_name(e["key"])
 
     # 芯片显示名与图鉴最终名对齐（DC/标准同名分列后，children/parents 芯片同步后缀）
