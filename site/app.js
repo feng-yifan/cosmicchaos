@@ -516,9 +516,9 @@
         '<i class="hp-ph">'+esc(initial)+'</i></span>';
     }
     var label;
-    if(!list.length) label="所有英雄（通用：非英雄池限定，经门奖/商人等获得）";
-    else if(list.length===pools.length) label="所有英雄（"+list.length+"）";
-    else label="可获取英雄（"+list.length+"）";
+    if(!list.length) label="通用：所有英雄均可获得（非英雄池限定）";
+    else if(list.length===pools.length) label="所有英雄（"+list.length+" 位）";
+    else label="共 "+list.length+" 位";
     var row=list.length?('<div class="hp-row">'+list.map(avatar).join("")+'</div>'):"";
     return '<div class="modal-sec relic-hero-sec"><div class="modal-sec-title">可获取英雄</div><p class="modal-related">'+esc(label)+'</p>'+row+'</div>';
   }
