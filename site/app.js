@@ -495,6 +495,34 @@
   }
 
   /* 纪念品结构化弹窗 */
+  /* 纪念品 → 可获取英雄：按 ITEM_POOLS 各英雄的 souvenirs/flex 反查 */
+  function relicHeroSection(r){
+    var pools=window.ITEM_POOLS||[];
+    if(!pools.length) return "";
+    var H=window.HERO_DATA||{};
+    var seen={}, list=[];
+    pools.forEach(function(p){
+      var arr=dedupeRelics((p.souvenirs||[]).concat(p.flex||[]));
+      for(var i=0;i<arr.length;i++){
+        if(relicFromPoolKey(arr[i])===r.k){ if(!seen[p.key]){seen[p.key]=1; list.push({key:p.key, zh:p.zh});} break; }
+      }
+    });
+    list.sort(function(a,b){ return heroRank(a.key)-heroRank(b.key); });
+    function avatar(x){
+      var key=x.key||"", zh=x.zh||(H[key]&&H[key].zh)||key, portrait=(H[key]&&H[key].portrait)||"";
+      var initial=zh?zh.slice(0,1):"";
+      return '<span class="hp-avatar" title="'+esc(zh)+'">'+
+        (portrait?'<img src="'+esc(portrait)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+
+        '<i class="hp-ph">'+esc(initial)+'</i></span>';
+    }
+    var label;
+    if(!list.length) label="所有英雄（通用：非英雄池限定，经门奖/商人等获得）";
+    else if(list.length===pools.length) label="所有英雄（"+list.length+"）";
+    else label="可获取英雄（"+list.length+"）";
+    var row=list.length?('<div class="hp-row">'+list.map(avatar).join("")+'</div>'):"";
+    return '<div class="modal-sec relic-hero-sec"><div class="modal-sec-title">可获取英雄</div><p class="modal-related">'+esc(label)+'</p>'+row+'</div>';
+  }
+
   function openRelic(key){
     var list=window.RELIC_DATA||[], r=null;
     for(var i=0;i<list.length;i++){ if(list[i].k===key){ r=list[i]; break; } }
@@ -554,10 +582,11 @@
     }else if(r.bindHero){
       bindParts+='<p class="modal-related">相关纪念品（推断，据描述，非获取限定）：<b>'+esc(r.bindHeroZh||r.hero||r.bindHero)+'</b></p>';
     }
+    var heroSec=relicHeroSection(r);
     var src='<div class="modal-sec"><div class="modal-sec-title">来源</div><p class="modal-text">门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池 获得（非购买获得）</p>'+bindParts+'</div>';
     m.innerHTML='<div class="modal-card" role="dialog" aria-modal="true">'+
       '<button class="modal-close" id="relicClose" aria-label="关闭">✕</button>'+
-      head+effect+base+augSec+src+'</div>';
+      head+heroSec+effect+base+augSec+src+'</div>';
     m.hidden=false; document.body.classList.add("modal-open");
     var c=document.getElementById("relicClose"); if(c) c.addEventListener("click",closeRelic);
   }
