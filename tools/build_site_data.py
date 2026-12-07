@@ -23,11 +23,12 @@ ZH_DESC_FIX = {
     "trample_hooves": "每移动350距离，对周围300范围内的敌人造成相当于你60%攻击伤害的伤害。",
     "frostbite_skull": "对敌人造成魔法或纯粹伤害时施加一层霜燃（4秒）。该减益每秒造成10基础伤害，每层减速3%并额外造成10%智力的魔法伤害。",
     "supernova": "死亡时化作燃烧的太阳，每秒对周围敌人造成40+100%力量的魔法伤害。6秒后太阳爆炸，眩晕周围敌人1.5秒，并以满血复活、技能刷新。太阳有8格生命，只能触发一次。",
-    "shopkeepers_favor": "每关前2次商店重roll免费，且不提高重roll价格。",
+    "shopkeepers_favor": "每关前2次商店刷新免费，且不提高刷新价格。",
     "bone_guard": "每次击杀召唤一个持续10秒的骷髅战士或骷髅弓手，会自动作战、不可控制。战士200血/30伤，弓手150血/25伤，最多20个。",
     "tiny_boat": "施放潮汐波时，一只小型幽灵船冲向潮汐波并在爆发处撞毁。船体为幽灵船的20%大小，对穿过的敌人造成其20%伤害，并为友方英雄提供其20%的朗姆酒效果与持续时间。",
     "conifer_caltrops": "迅捷生效期间立即种下一棵树，之后每移动300距离种一棵。树会立即向500范围内一名敌人发射一次爆栗出击，弹跳次数为其30%。",
     "squirrel_scope": "狙击可在1级学习且最大等级+1。用狙击击杀敌方队长会刷新其冷却，并永久获得1%法术增强，每关最多叠加3%。",
+    "lightning_hands": "你的攻击有%proc_chance_pct%%%几率释放一道弧形闪电，造成 %base_damage% 点 + %int_damage_pct%%% 自身智力值的魔法伤害，并在 %radius% 范围内的最多 %jump_count% 个敌人之间跳跃。",
     "pyrebrand": "压制会每秒对600范围内的敌人造成相当于被强化单位总生命回复100%的魔法伤害。",
     "bronze_legion_emblem": "当敌人处于压倒性优势范围内时，每3.0秒会有一个25%大小的压倒性优势打击该范围内的随机敌人，并提供其25%的攻击速度与魔晶护盾。",
     "runic_infusion": "每关开始时及每隔50秒，获得一个随机能量神符的效果（100%效果）。",
@@ -68,6 +69,10 @@ GLOBAL_LABELS = {
 # 键为 AbilityValues 字段名（小写、下划线）；值用于「基础数值」的参数标签。
 FIELD_ZH = {
         "str_heal_pct": "治疗百分比",
+    "base_damage": "基础伤害",
+    "int_damage_pct": "智力伤害%",
+    "abilitycastrange": "施法距离",
+    "abilitycooldown": "冷却",
     "think_interval": "思考间隔",
     "cleave_starting_width": "劈砍起始宽度",
     "knockback_duration": "击退持续时间",
@@ -496,9 +501,14 @@ def main():
         desc_en_raw = en_l.get(base + "_description", "")
         desc_zh_raw = zh_l.get(base + "_description", "")
         vals = parse_values(r["block"])
+        # 顶层数值字段（不在 AbilityValues 内，常见 AbilityCooldown/AbilityManaCost/AbilityCastRange）
+        for _ln in r["block"]:
+            _m = re.match(r'^\s*"(AbilityCooldown|AbilityManaCost|AbilityCastRange|AbilityCastPoint)"\s+"([^"]*)"', _ln)
+            if _m:
+                vals.setdefault(_m.group(1), _m.group(2))
         params = build_params(k, vals, zh_l)
         desc_en = subst(clean_desc(desc_en_raw), vals)
-        desc_zh = subst(clean_desc(desc_zh_raw), vals) if desc_zh_raw else ZH_DESC_FIX.get(k, "")
+        desc_zh = subst(clean_desc(ZH_DESC_FIX[k]), vals) if k in ZH_DESC_FIX else (subst(clean_desc(desc_zh_raw), vals) if desc_zh_raw else "")
         if desc_zh:
             desc = desc_zh
         else:
