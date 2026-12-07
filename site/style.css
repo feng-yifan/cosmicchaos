@@ -800,3 +800,6 @@ body.modal-open{overflow:hidden}
 .pc-used .pc-v{color:var(--orange,#ffb86b)}
 .pc-need .pc-v{color:var(--pink-2)}
 @media(max-width:640px){.pc-stats{grid-template-columns:1fr}}
+
+/* 计算器与上方区块的间距 */
+#pointsCalc{margin-top:20px}
