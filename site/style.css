@@ -788,3 +788,15 @@ body.modal-open{overflow:hidden}
 .pc-btn:hover{border-color:var(--pink-2);color:var(--pink-2)}
 .pc-result{color:var(--muted)}
 .pc-result b{color:var(--pink-2)}
+
+/* 祝福点数滑块与三栏进度 */
+#pcPoints[type=range]{flex:1;min-width:200px;max-width:520px;accent-color:var(--pink-2)}
+.pc-slider-row{display:flex;align-items:center;gap:14px;margin:12px 0;flex-wrap:wrap}
+.pc-cur{color:var(--muted);white-space:nowrap}
+.pc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+.pc-stat{background:rgba(255,255,255,.04);border:1px solid var(--line-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.pc-k{color:var(--muted);font-size:12px}
+.pc-v{font-weight:600}
+.pc-used .pc-v{color:var(--orange,#ffb86b)}
+.pc-need .pc-v{color:var(--pink-2)}
+@media(max-width:640px){.pc-stats{grid-template-columns:1fr}}

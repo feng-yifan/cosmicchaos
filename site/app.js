@@ -1273,24 +1273,24 @@
 
   /* ---------- 启动 ---------- */
   function setupPointsCalc(){
-    var TOTAL=146;
+    var TOTAL=146, TOTAL_GEARS=24090;
     var inp=document.getElementById("pcPoints");
-    var out=document.getElementById("pcResult");
-    var btn=document.getElementById("pcCalc");
-    if(!inp||!out) return;
+    if(!inp) return;
+    var cur=document.getElementById("pcCur"), used=document.getElementById("pcUsed"), need=document.getElementById("pcNeed"), tot=document.getElementById("pcTotal");
     function cogs(x){ return x*x+19*x; }
     function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
+    if(tot) tot.textContent=fmt(TOTAL)+" 点 · "+fmt(TOTAL_GEARS)+" 齿轮";
     function calc(){
       var x=parseInt(inp.value,10);
       if(isNaN(x)||x<0) x=0;
       if(x>TOTAL) x=TOTAL;
-      var remainPt=TOTAL-x;
-      var need=Math.max(0, cogs(TOTAL)-cogs(x));
-      out.innerHTML="已用 <b>"+fmt(cogs(x))+"</b> 齿轮 · 剩余 <b>"+fmt(remainPt)+"</b> 点 · 还需 <b>"+fmt(need)+"</b> 齿轮";
+      var ux=cogs(x), needGears=Math.max(0, TOTAL_GEARS-ux), remainPt=TOTAL-x;
+      if(cur) cur.textContent="当前点数 "+x+" / "+TOTAL;
+      if(used) used.textContent=x+" 点 · "+fmt(ux)+" 齿轮";
+      if(need) need.textContent=remainPt+" 点 · "+fmt(needGears)+" 齿轮";
     }
     inp.addEventListener("input",calc);
     inp.addEventListener("change",calc);
-    if(btn) btn.addEventListener("click",calc);
     calc();
   }
 

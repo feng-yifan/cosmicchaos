@@ -377,12 +377,16 @@
     </div>
 
     <article class="panel" id="pointsCalc" data-reveal>
-      <h3>🧮 祝福全解锁：当前点数 → 剩余齿轮</h3>
-      <p class="muted">全部 64 个祝福节点共需 <b>146</b> 升级点数；提升点数上限每级花费 <code>20 + 2×当前点数</code> 齿轮（每级 +1 点）。</p>
-      <div class="pc-row">
-        <label>当前点数 <input id="pcPoints" type="number" min="0" max="146" step="1" value="0" inputmode="numeric" /></label>
-        <button id="pcCalc" type="button" class="pc-btn">计算</button>
-        <span id="pcResult" class="pc-result">已用 <b>0</b> 齿轮 · 剩余 <b>146</b> 点 · 还需 <b>24,090</b> 齿轮</span>
+      <h3>🧮 祝福全解锁：点数 / 齿轮进度</h3>
+      <p class="muted">全部 64 个祝福节点共需 <b>146</b> 点数；提升点数上限每级花费 <code>20 + 2×当前点数</code> 齿轮（每级 +1 点）。拖动滑块查看进度。</p>
+      <div class="pc-slider-row">
+        <input id="pcPoints" type="range" min="0" max="146" step="1" value="0" aria-label="当前升级点数" />
+        <span id="pcCur" class="pc-cur">当前点数 0 / 146</span>
+      </div>
+      <div class="pc-stats">
+        <div class="pc-stat"><span class="pc-k">总计</span><span class="pc-v" id="pcTotal">146 点 · 24,090 齿轮</span></div>
+        <div class="pc-stat pc-used"><span class="pc-k">已用</span><span class="pc-v" id="pcUsed">0 点 · 0 齿轮</span></div>
+        <div class="pc-stat pc-need"><span class="pc-k">仍需</span><span class="pc-v" id="pcNeed">146 点 · 24,090 齿轮</span></div>
       </div>
     </article>
 
