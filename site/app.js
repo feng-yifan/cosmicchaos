@@ -664,6 +664,45 @@
     '</article>';
   }
 
+  /* 限时特惠：折扣来自 dark_carnival_game_mode.vdata 的 m_flLimitedTimeOfferPriceDiscount = 20（%） */
+  var LIMITED_DISCOUNT=20;
+  var LIMITED_TOOLS=[{key:"item_dark_carnival_socket_tool_upgrade",zh:"强化升级工具",cost:1500,
+    icon:"assets/items/item_dark_carnival_socket_tool_upgrade.png",desc:"点击选择一个要升级的强化，将其提升 1 级稀有度。"}];
+  function limitedNow(cost){ var c=Number(cost); return (isFinite(c)&&c>0)?Math.round(c*(100-LIMITED_DISCOUNT)/100):null; }
+  function limitedPriceHtml(cost){
+    var c=Number(cost), n=limitedNow(c);
+    if(!isFinite(c)||!n) return '';
+    return '<div class="limited-price"><span class="lp-old">¥'+c+'</span><span class="lp-now">¥'+n+'</span><span class="lp-off">-'+LIMITED_DISCOUNT+'%</span></div>';
+  }
+  function limitedItemCard(it){
+    return '<article class="item-card limited-card" data-key="'+esc(it.key)+'" title="'+esc(it.zh)+'">'+
+      '<div class="ic-fig"><img class="ic-img" src="'+esc(it.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
+      '<div class="ic-name">'+esc(it.zh)+'</div>'+limitedPriceHtml(it.cost)+'</article>';
+  }
+  function limitedRelicCard(raw){
+    var idx=limitedRelicCard._idx||(limitedRelicCard._idx=relicIndex());
+    var r=idx[relicFromPoolKey(raw)];
+    if(!r) return "";
+    var base=relicPoolCard(raw); if(!base) return "";
+    base=base.replace(/<span class="cost"[^>]*>[^<]*<\/span>/,'');
+    return base.replace('class="relic relic--compact"','class="relic relic--compact limited-relic"')
+               .replace('</article>', limitedPriceHtml(r.cost)+'</article>');
+  }
+  function limitedToolCard(t){
+    return '<article class="item-card limited-card limited-tool" data-tool="1" title="'+esc(t.zh)+'：'+esc(t.desc)+'">'+
+      '<div class="ic-fig"><img class="ic-img" src="'+esc(t.icon)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
+      '<div class="ic-name">'+esc(t.zh)+'</div>'+limitedPriceHtml(t.cost)+'</article>';
+  }
+  function relicGroupHtml(title,count,gridHtml,sub){
+    return '<div class="item-group">'+
+      '<div class="item-group-head"><h3>'+esc(title)+'</h3>'+
+        '<span class="item-group-count">'+count+' 件</span>'+
+        (sub?'<span class="item-group-sub">'+esc(sub)+'</span>':'')+
+      '</div>'+
+      (gridHtml?'<div class="relic-grid">'+gridHtml+'</div>':'<p class="modal-empty">暂无</p>')+
+    '</div>';
+  }
+
   /* 打开英雄池物品：图鉴已收录则用完整数据；未收录（多为通用商店基础物品）则用池内信息构造最小弹窗 */
   function openPoolItem(key){
     var idx=itemIndex();
@@ -738,15 +777,21 @@
     relicKeys.sort(function(a,b){var ka=relicFromPoolKey(a),kb=relicFromPoolKey(b);return (_ridx[ka]==null?1e9:_ridx[ka])-(_ridx[kb]==null?1e9:_ridx[kb]);});
     var relics=relicKeys.map(relicPoolCard).filter(Boolean).join("");
     var limItems=(window.ITEM_DATA||[]).filter(function(it){return (it.sources||[]).indexOf("限时特惠（全英雄）")>=0;});
-    var limCards=limItems.map(function(it){return heroPoolCard(it);}).join("");
+    var limCards=limItems.map(limitedItemCard).join("");
+    var limRelics=relicKeys.map(limitedRelicCard).filter(Boolean).join("");
+    var limTools=LIMITED_TOOLS.map(limitedToolCard).join("");
     wrap.innerHTML=
       itemGroupHtml("物品池",(p.items||[]).length,basics,"",true)+
       itemGroupHtml("古董池",(p.antiques||[]).length,antiques,"",true)+
-      itemGroupHtml("限时特惠池",limItems.length,limCards,"所有英雄共享",true)+
+      itemGroupHtml("限时特惠池 · 装备",limItems.length,limCards,"所有英雄共享 · 折扣 -"+LIMITED_DISCOUNT+"%")+
+      relicGroupHtml("限时特惠池 · 纪念品",relicKeys.length,limRelics,"本英雄候选 · 折扣 -"+LIMITED_DISCOUNT+"%")+
+      itemGroupHtml("限时特惠池 · 强化",LIMITED_TOOLS.length,limTools,"折扣 -"+LIMITED_DISCOUNT+"%")+
       '<div class="item-group"><div class="item-group-head"><h3>纪念品候选池</h3><span class="item-group-count">'+relicKeys.length+' 件</span></div>'+
       (relics?'<div class="relic-grid">'+relics+'</div>':'<p class="modal-empty">暂无</p>')+'</div>';
     wrap.querySelectorAll(".item-card, .relic").forEach(function(el){
-      if(el.getAttribute("data-relic")){
+      if(el.getAttribute("data-tool")){
+        return; /* 强化升级工具：无独立详情弹窗 */
+      }else if(el.getAttribute("data-relic")){
         el.addEventListener("click",function(){openRelic(el.getAttribute("data-relic"));});
       }else{
         el.addEventListener("click",function(){openPoolItem(el.getAttribute("data-key"));});

@@ -810,3 +810,16 @@ body.modal-open{overflow:hidden}
 .augtable th.aug-r-2,.augtable td.aug-r-2{color:#ec57ce}
 .augtable th.aug-r-3,.augtable td.aug-r-3{color:#FFD45C}
 .augtable th.aug-r-4,.augtable td.aug-r-4{color:#ff8f3d}
+
+/* ===== 限时特惠（装备/纪念品/强化）折扣价 ===== */
+.limited-card{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:12px}
+.limited-card::before{display:none}
+.limited-card .ic-fig{width:44px;height:44px;flex:0 0 44px;display:flex;align-items:center;justify-content:center;background:transparent}
+.limited-card .ic-img{width:100%;height:100%;object-fit:contain;display:block}
+.limited-card .ic-name{flex:1 1 auto;font-size:12.5px;line-height:1.3;color:#e7dcf5;white-space:normal;overflow:visible;text-overflow:clip;text-align:left}
+.limited-price{display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-left:auto;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.lp-old{font-size:11px;color:var(--muted);text-decoration:line-through}
+.lp-now{font-size:14px;font-weight:800;color:var(--gold)}
+.lp-off{font-size:10px;font-weight:800;color:#1a1205;background:linear-gradient(90deg,#ffcf6b,#ff9a3d);border-radius:999px;padding:1px 7px}
+.limited-relic .limited-price{flex-direction:row;align-items:center;justify-content:flex-end;gap:7px;margin:7px 2px 1px}
+.limited-relic .lp-now{font-size:13px}
