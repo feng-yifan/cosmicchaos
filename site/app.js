@@ -693,13 +693,13 @@
       '<div class="ic-fig"><img class="ic-img" src="'+esc(t.icon)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
       '<div class="ic-name">'+esc(t.zh)+'</div>'+limitedPriceHtml(t.cost)+'</article>';
   }
-  function relicGroupHtml(title,count,gridHtml,sub){
+  function relicGroupHtml(title,count,gridHtml,sub,gridClass){
     return '<div class="item-group">'+
       '<div class="item-group-head"><h3>'+esc(title)+'</h3>'+
         '<span class="item-group-count">'+count+' 件</span>'+
         (sub?'<span class="item-group-sub">'+esc(sub)+'</span>':'')+
       '</div>'+
-      (gridHtml?'<div class="relic-grid">'+gridHtml+'</div>':'<p class="modal-empty">暂无</p>')+
+      (gridHtml?'<div class="relic-grid'+(gridClass?' '+gridClass:'')+'">'+gridHtml+'</div>':'<p class="modal-empty">暂无</p>')+
     '</div>';
   }
 
@@ -743,13 +743,13 @@
     return out;
   }
 
-  function itemGroupHtml(title,count,gridHtml,sub,dense){
+  function itemGroupHtml(title,count,gridHtml,sub,dense,gridClass){
     return '<div class="item-group">'+
       '<div class="item-group-head"><h3>'+esc(title)+'</h3>'+
         '<span class="item-group-count">'+count+' 件</span>'+
         (sub?'<span class="item-group-sub">'+esc(sub)+'</span>':'')+
       '</div>'+
-      (gridHtml?'<div class="item-grid'+(dense?' item-grid--dense':'')+'">'+gridHtml+'</div>':'<p class="modal-empty">暂无</p>')+
+      (gridHtml?'<div class="item-grid'+(dense?' item-grid--dense':'')+(gridClass?' '+gridClass:'')+'">'+gridHtml+'</div>':'<p class="modal-empty">暂无</p>')+
     '</div>';
   }
 
@@ -783,11 +783,11 @@
     wrap.innerHTML=
       itemGroupHtml("物品池",(p.items||[]).length,basics,"",true)+
       itemGroupHtml("古董池",(p.antiques||[]).length,antiques,"",true)+
-      itemGroupHtml("限时特惠池 · 装备",limItems.length,limCards,"所有英雄共享 · 折扣 -"+LIMITED_DISCOUNT+"%")+
-      relicGroupHtml("限时特惠池 · 纪念品",relicKeys.length,limRelics,"本英雄候选 · 折扣 -"+LIMITED_DISCOUNT+"%")+
-      itemGroupHtml("限时特惠池 · 强化",LIMITED_TOOLS.length,limTools,"折扣 -"+LIMITED_DISCOUNT+"%")+
+      itemGroupHtml("限时特惠池 · 装备",limItems.length,limCards,"所有英雄共享 · 折扣 -"+LIMITED_DISCOUNT+"%",false,"limited-grid")+
+      relicGroupHtml("限时特惠池 · 纪念品",relicKeys.length,limRelics,"本英雄候选 · 折扣 -"+LIMITED_DISCOUNT+"%","limited-grid")+
+      itemGroupHtml("限时特惠池 · 强化",LIMITED_TOOLS.length,limTools,"折扣 -"+LIMITED_DISCOUNT+"%",false,"limited-grid")+
       '<div class="item-group"><div class="item-group-head"><h3>纪念品候选池</h3><span class="item-group-count">'+relicKeys.length+' 件</span></div>'+
-      (relics?'<div class="relic-grid">'+relics+'</div>':'<p class="modal-empty">暂无</p>')+'</div>';
+      (relics?'<div class="relic-grid limited-grid">'+relics+'</div>':'<p class="modal-empty">暂无</p>')+'</div>';
     wrap.querySelectorAll(".item-card, .relic").forEach(function(el){
       if(el.getAttribute("data-tool")){
         return; /* 强化升级工具：无独立详情弹窗 */

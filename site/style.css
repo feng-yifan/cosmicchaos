@@ -823,3 +823,47 @@ body.modal-open{overflow:hidden}
 .lp-off{font-size:10px;font-weight:800;color:#1a1205;background:linear-gradient(90deg,#ffcf6b,#ff9a3d);border-radius:999px;padding:1px 7px}
 .limited-relic .limited-price{flex-direction:row;align-items:center;justify-content:flex-end;gap:7px;margin:7px 2px 1px}
 .limited-relic .lp-now{font-size:13px}
+
+/* ===== 限时特惠：高密度排版 ===== */
+.item-group:has(.limited-grid){margin-bottom:18px}
+.item-group:has(.limited-grid) .item-group-head{margin-bottom:8px}
+.item-grid.limited-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.relic-grid.limited-grid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:8px}
+.limited-grid .limited-card{padding:6px 8px;gap:7px;border-radius:10px}
+.limited-grid .limited-card .ic-fig{width:32px;height:32px;flex:0 0 32px}
+.limited-grid .limited-card .ic-name{font-size:11.5px;line-height:1.2}
+.limited-grid .lp-old{font-size:9.5px}
+.limited-grid .lp-now{font-size:12px}
+.limited-grid .lp-off{font-size:8.5px;padding:0 5px}
+.limited-grid .relic--compact{padding:7px 9px;border-radius:10px}
+.limited-grid .relic--compact .relic-head{gap:7px}
+.limited-grid .relic--compact .relic-ico-wrap{width:27px;height:27px;border-radius:7px}
+.limited-grid .relic--compact .relic-titlewrap h4{font-size:12px;line-height:1.15}
+.limited-grid .relic--compact .relic-tags{margin-top:2px}
+.limited-grid .relic--compact .rtag{font-size:8.5px;padding:0 5px}
+.limited-grid .limited-relic .limited-price{gap:5px;margin:4px 1px 0}
+.limited-grid .limited-relic .lp-now{font-size:11.5px}
+.limited-grid .limited-relic .lp-old{font-size:9.5px}
+
+/* 密度二次收紧：单行价格 + 更小卡 */
+.item-grid.limited-grid{grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:7px}
+.relic-grid.limited-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:7px}
+.limited-grid .limited-card{padding:5px 7px;gap:6px}
+.limited-grid .limited-card .ic-fig{width:27px;height:27px;flex:0 0 27px}
+.limited-grid .limited-card .ic-name{font-size:11px}
+.limited-grid .limited-price{flex-direction:row;align-items:center;gap:5px}
+.limited-grid .lp-old{font-size:9px}
+.limited-grid .lp-now{font-size:11.5px}
+.limited-grid .lp-off{font-size:8px;padding:0 4px}
+.limited-grid .relic--compact{padding:6px 8px}
+.limited-grid .relic--compact .relic-ico-wrap{width:24px;height:24px}
+.limited-grid .relic--compact .relic-titlewrap h4{font-size:11.5px}
+.limited-grid .limited-relic .lp-now{font-size:11px}
+.item-grid.limited-grid{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.relic-grid.limited-grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+
+/* 6列紧凑：图标跨两行，名称单行省略，价格第二行 */
+.limited-grid .limited-card{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;column-gap:6px;row-gap:1px;align-items:center;padding:4px 6px}
+.limited-grid .limited-card .ic-fig{grid-row:1 / span 2;width:24px;height:24px;flex:none}
+.limited-grid .limited-card .ic-name{grid-column:2;font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.limited-grid .limited-card .limited-price{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;margin:0;gap:4px;flex-wrap:nowrap}
