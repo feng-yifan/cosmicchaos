@@ -1,5 +1,16 @@
 [
  {
+  "version": "7014",
+  "build": "27219811",
+  "time": "2026-12-08 10:21",
+  "label": "本地化与技能更新",
+  "changes": [
+   "大量敌人/生物中文名更新：combat_11_primal_beast→傲慢与掠食、npc_dota_creature_primal_beast→压轴大毛兽、多种青蛙/宇宙/蜘蛛类敌人重命名",
+   "kez_kazurai_katana：SpellImmunityType 设为 SPELL_IMMUNITY_ENEMIES_NO（不再无视技能免疫）",
+   "事件NPC：憨包(tonko)相关文本恢复、生命经纪人商店折扣描述恢复；强化重铸描述改为“随机技能或纪念品”"
+  ]
+ },
+ {
   "version": "7011",
   "build": "27192093",
   "time": "2026-12-07 09:01",
