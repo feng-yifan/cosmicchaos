@@ -885,3 +885,10 @@ body.modal-open{overflow:hidden}
 .limited-grid .relic--compact .relic-titlewrap h4{font-size:13.5px}
 .limited-grid .relic--compact .rtag{font-size:9.5px;padding:1px 6px}
 .limited-grid .relic--compact .cost{font-size:12.5px;padding:2px 8px}
+
+/* ===== 装备图标左下角：镶孔数量 ===== */
+.item-card .ic-fig,.limited-card .ic-fig{position:relative}
+.socket-badge{position:absolute;left:2px;bottom:2px;display:inline-flex;align-items:center;gap:1px;height:15px;padding:0 3px;border-radius:6px;background:rgba(9,11,15,.82);border:1px solid rgba(255,154,61,.65);box-shadow:0 1px 3px rgba(0,0,0,.5);line-height:1;pointer-events:none}
+.socket-badge img{width:10px;height:10px;object-fit:contain;display:block}
+.socket-badge b{font-size:9.5px;font-weight:800;color:#ffcf6b;font-variant-numeric:tabular-nums}
+.item-card--dense .socket-badge{left:1px;bottom:1px}

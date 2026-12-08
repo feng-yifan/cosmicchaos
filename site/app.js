@@ -646,9 +646,15 @@
   }
 
   /* 装备简卡：只显示物品图标（按原图比例 contain）+ 中文名称（一行省略），其余信息仅在弹窗中展示 */
+  /* 装备镶孔数：按配方组件数（无组件的基础/成品视为 1 孔） */
+  function itemSocketCount(it){ var n=(it&&it.children&&it.children.length)||0; return n>0?n:1; }
+  function socketBadgeHtml(it){
+    var n=itemSocketCount(it);
+    return '<span class="socket-badge" title="镶孔 '+n+'"><img src="assets/ui/socket.png" alt=""><b>'+n+'</b></span>';
+  }
   function itemCard(it){
     return '<article class="item-card item-card--dense" data-key="'+esc(it.key)+'" title="'+esc(it.zh)+'">'+
-      '<div class="ic-fig"><img class="ic-img" src="'+esc(it.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
+      '<div class="ic-fig"><img class="ic-img" src="'+esc(it.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+socketBadgeHtml(it)+'</div>'+
       '<div class="ic-name">'+esc(it.zh)+'</div>'+
     '</article>';
   }
@@ -660,7 +666,7 @@
     var icon=pit.icon||(it&&it.icon)||"";
     var zh=pit.zh||(it&&it.zh)||pit.key;
     return '<article class="item-card item-card--dense item-card--icononly" data-key="'+esc(pit.key)+'" data-pool-item="1" title="'+esc(zh)+'">'+
-      '<div class="ic-fig"><img class="ic-img" src="'+esc(icon)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
+      '<div class="ic-fig"><img class="ic-img" src="'+esc(icon)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+socketBadgeHtml(it||{children:[]})+'</div>'+
     '</article>';
   }
 
@@ -676,7 +682,7 @@
   }
   function limitedItemCard(it){
     return '<article class="item-card limited-card" data-key="'+esc(it.key)+'" title="'+esc(it.zh)+'">'+
-      '<div class="ic-fig"><img class="ic-img" src="'+esc(it.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"></div>'+
+      '<div class="ic-fig"><img class="ic-img" src="'+esc(it.icon||"")+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+socketBadgeHtml(it)+'</div>'+
       '<div class="ic-name">'+esc(it.zh)+'</div>'+limitedPriceHtml(it.cost)+'</article>';
   }
   function limitedRelicCard(raw){
