@@ -672,7 +672,7 @@
   function limitedPriceHtml(cost){
     var c=Number(cost), n=limitedNow(c);
     if(!isFinite(c)||!n) return '';
-    return '<div class="limited-price"><span class="lp-old">¥'+c+'</span><span class="lp-now">¥'+n+'</span><span class="lp-off">-'+LIMITED_DISCOUNT+'%</span></div>';
+    return '<div class="limited-price"><span class="lp-now">¥'+n+'</span></div>';
   }
   function limitedItemCard(it){
     return '<article class="item-card limited-card" data-key="'+esc(it.key)+'" title="'+esc(it.zh)+'">'+
@@ -684,9 +684,8 @@
     var r=idx[relicFromPoolKey(raw)];
     if(!r) return "";
     var base=relicPoolCard(raw); if(!base) return "";
-    base=base.replace(/<span class="cost"[^>]*>[^<]*<\/span>/,'');
-    return base.replace('class="relic relic--compact"','class="relic relic--compact limited-relic"')
-               .replace('</article>', limitedPriceHtml(r.cost)+'</article>');
+    var n=limitedNow(r.cost); if(!n) return base;
+    return base.replace(/<span class="cost"[^>]*>[^<]*<\/span>/,'<span class="cost" data-tier="'+esc(r.cost)+'">¥'+n+'</span>');
   }
   function limitedToolCard(t){
     return '<article class="item-card limited-card limited-tool" data-tool="1" title="'+esc(t.zh)+'：'+esc(t.desc)+'">'+
@@ -780,14 +779,20 @@
     var limCards=limItems.map(limitedItemCard).join("");
     var limRelics=relicKeys.map(limitedRelicCard).filter(Boolean).join("");
     var limTools=LIMITED_TOOLS.map(limitedToolCard).join("");
+    var limTotal=limItems.length+relicKeys.length+LIMITED_TOOLS.length;
     wrap.innerHTML=
       itemGroupHtml("物品池",(p.items||[]).length,basics,"",true)+
       itemGroupHtml("古董池",(p.antiques||[]).length,antiques,"",true)+
-      itemGroupHtml("限时特惠池 · 装备",limItems.length,limCards,"所有英雄共享 · 折扣 -"+LIMITED_DISCOUNT+"%",false,"limited-grid")+
-      relicGroupHtml("限时特惠池 · 纪念品",relicKeys.length,limRelics,"本英雄候选 · 折扣 -"+LIMITED_DISCOUNT+"%","limited-grid")+
-      itemGroupHtml("限时特惠池 · 强化",LIMITED_TOOLS.length,limTools,"折扣 -"+LIMITED_DISCOUNT+"%",false,"limited-grid")+
+      '<div class="item-group limited-pool-group"><div class="item-group-head"><h3>限时特惠池</h3>'+
+        '<span class="item-group-count">'+limTotal+' 件</span>'+
+        '<span class="item-group-sub">所有英雄共享 · 折扣 -'+LIMITED_DISCOUNT+'%</span></div>'+
+        '<div class="limited-stack">'+
+          '<div class="item-grid limited-grid limited-equip">'+limCards+'</div>'+
+          '<div class="relic-grid limited-grid limited-relics">'+limRelics+'</div>'+
+          '<div class="item-grid limited-grid limited-tools">'+limTools+'</div>'+
+        '</div></div>'+
       '<div class="item-group"><div class="item-group-head"><h3>纪念品候选池</h3><span class="item-group-count">'+relicKeys.length+' 件</span></div>'+
-      (relics?'<div class="relic-grid limited-grid">'+relics+'</div>':'<p class="modal-empty">暂无</p>')+'</div>';
+      (relics?'<div class="relic-grid">'+relics+'</div>':'<p class="modal-empty">暂无</p>')+'</div>';
     wrap.querySelectorAll(".item-card, .relic").forEach(function(el){
       if(el.getAttribute("data-tool")){
         return; /* 强化升级工具：无独立详情弹窗 */
