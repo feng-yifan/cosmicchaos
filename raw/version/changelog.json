@@ -3,9 +3,10 @@
   "version": "7015",
   "build": "27241183",
   "time": "2026-12-09 04:20",
-  "label": "无玩法数据变化",
+  "label": "客户端/外观更新（无玩法数据变化）",
   "changes": [
-   "本次更新未改动插件脚本、items.txt、模式本地化及全部 dark_carnival vdata；站点数据无变化"
+   "SteamDatabase GameTracking 列出的 15 个变更文件：新增外观物品「Automaton Axe's Head」及其图标、items_english 词条、items_game 外观项、表情/语音响应、BaseNPC schema 等",
+   "未改动 dark_carnival 插件脚本、物品/强化/纪念品数据、模式 vdata 与中文本地化；站点数据无需重建"
   ]
  },
  {
