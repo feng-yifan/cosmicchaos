@@ -646,10 +646,23 @@
   }
 
   /* 装备简卡：只显示物品图标（按原图比例 contain）+ 中文名称（一行省略），其余信息仅在弹窗中展示 */
-  /* 装备镶孔数：按配方组件数（无组件的基础/成品视为 1 孔） */
-  function itemSocketCount(it){ var n=(it&&it.children&&it.children.length)||0; return n>0?n:1; }
+  /* 装备镶孔数：整条合成树上的每个散件各贡献 1 孔（图纸/卷轴不计，重复散件按数量计；阿哈利姆魔晶无孔） */
+  var SOCKET_MEMO={}, SOCKET_INDEX=null;
+  function socketIndex(){ if(!SOCKET_INDEX){ SOCKET_INDEX={}; (window.ITEM_DATA||[]).forEach(function(x){SOCKET_INDEX[x.key]=x;}); } return SOCKET_INDEX; }
+  function socketCountKey(k){
+    if(SOCKET_MEMO[k]!=null) return SOCKET_MEMO[k];
+    var it=socketIndex()[k], n;
+    if(!it){ n=(String(k).indexOf('item_recipe_')===0)?0:1; SOCKET_MEMO[k]=n; return n; }
+    var rec=it.recipe||[];
+    if(!rec.length){ n=(k==='item_aghanims_shard')?0:1; SOCKET_MEMO[k]=n; return n; }
+    SOCKET_MEMO[k]=0; /* 防环 */
+    n=0; rec[0].forEach(function(c){ n+=socketCountKey(c.key); });
+    SOCKET_MEMO[k]=n; return n;
+  }
+  function itemSocketCount(it){ return (it&&it.key)?socketCountKey(it.key):0; }
   function socketBadgeHtml(it){
     var n=itemSocketCount(it);
+    if(!n) return '';
     return '<span class="socket-badge" title="镶孔 '+n+'"><img src="assets/ui/socket.png" alt=""><b>'+n+'</b></span>';
   }
   function itemCard(it){
@@ -666,7 +679,7 @@
     var icon=pit.icon||(it&&it.icon)||"";
     var zh=pit.zh||(it&&it.zh)||pit.key;
     return '<article class="item-card item-card--dense item-card--icononly" data-key="'+esc(pit.key)+'" data-pool-item="1" title="'+esc(zh)+'">'+
-      '<div class="ic-fig"><img class="ic-img" src="'+esc(icon)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+socketBadgeHtml(it||{children:[]})+'</div>'+
+      '<div class="ic-fig"><img class="ic-img" src="'+esc(icon)+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">'+socketBadgeHtml(it||{key:pit.key})+'</div>'+
     '</article>';
   }
 
