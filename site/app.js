@@ -25,7 +25,7 @@
   var HEROES = [
     ["军团指挥官","Legion Commander","legion_commander"],["森海飞霞","Hoodwink","hoodwink"],["琼英碧灵","Muerta","muerta"],
     ["工程师","Techies","techies"],["凯","Kez","kez"],["剧毒术士","Venomancer","venomancer"],["朗戈","Largo","largo"],
-    ["电炎绝手","Snapfire","snapfire"],["米拉娜","Mirana","mirana"],["莉娜","Lina","lina"],["水晶室女","Crystal Maiden","crystal_maiden"],
+    ["贝格至友","Bex","bex"],["电炎绝手","Snapfire","snapfire"],["米拉娜","Mirana","mirana"],["莉娜","Lina","lina"],["水晶室女","Crystal Maiden","crystal_maiden"],
     ["火枪","Sniper","sniper"],["伐木机","Shredder","shredder"],["矮人直升机","Gyrocopter","gyrocopter"],["巨魔战将","Troll Warlord","troll_warlord"],
     ["昆卡","Kunkka","kunkka"],["黑暗贤者","Dark Seer","dark_seer"],["斧王","Axe","axe"],["虚无之灵","Void Spirit","void_spirit"],
     ["祈求者","Invoker","invoker"],["玛西","Marci","marci"],["天穹守望者","Arc Warden","arc_warden"],["戴泽","Dazzle","dazzle"],
@@ -686,7 +686,9 @@
   /* 限时特惠：折扣来自 dark_carnival_game_mode.vdata 的 m_flLimitedTimeOfferPriceDiscount = 20（%） */
   var LIMITED_DISCOUNT=20;
   var LIMITED_TOOLS=[{key:"item_dark_carnival_socket_tool_upgrade",zh:"强化升级工具",cost:1500,
-    icon:"assets/items/item_dark_carnival_socket_tool_upgrade.png",desc:"点击选择一个要升级的强化，将其提升 1 级稀有度。"}];
+    icon:"assets/items/item_dark_carnival_socket_tool_upgrade.png",desc:"点击选择一个要升级的强化，将其提升 1 级稀有度。"},
+    {key:"item_dark_carnival_socket_tool_cleanse",zh:"强化净化工具",cost:1000,
+    icon:"assets/items/item_dark_carnival_socket_tool_cleanse.png",desc:"点击选择一个邪异强化进行净化：普通强化失去邪异效果，纯粹的邪异强化会被摧毁。"}];
   function limitedNow(cost){ var c=Number(cost); return (isFinite(c)&&c>0)?Math.round(c*(100-LIMITED_DISCOUNT)/100):null; }
   function limitedPriceHtml(cost){
     var c=Number(cost), n=limitedNow(c);

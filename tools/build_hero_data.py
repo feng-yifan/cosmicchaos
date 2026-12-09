@@ -36,7 +36,7 @@ HERO_NAMES = {
     "mirana": ["米拉娜", "Mirana"], "lina": ["莉娜", "Lina"], "crystal_maiden": ["水晶室女", "Crystal Maiden"],
     "sniper": ["火枪", "Sniper"], "shredder": ["伐木机", "Shredder"], "gyrocopter": ["矮人直升机", "Gyrocopter"],
     "troll_warlord": ["巨魔战将", "Troll Warlord"], "kunkka": ["昆卡", "Kunkka"], "dark_seer": ["黑暗贤者", "Dark Seer"],
-    "axe": ["斧王", "Axe"], "void_spirit": ["虚无之灵", "Void Spirit"], "invoker": ["祈求者", "Invoker"],
+    "axe": ["斧王", "Axe"], "bex": ["贝格至友", "Bex"], "void_spirit": ["虚无之灵", "Void Spirit"], "invoker": ["祈求者", "Invoker"],
     "marci": ["玛西", "Marci"], "arc_warden": ["天穹守望者", "Arc Warden"], "dazzle": ["戴泽", "Dazzle"],
     "spirit_breaker": ["裂魂人", "Spirit Breaker"], "ursa": ["熊战士", "Ursa"], "oracle": ["神谕者", "Oracle"],
     "keeper_of_the_light": ["光之守卫", "Keeper of the Light"], "windrunner": ["风行者", "Windrunner"],

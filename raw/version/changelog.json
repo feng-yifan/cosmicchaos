@@ -1,5 +1,18 @@
 [
  {
+  "version": "7020",
+  "build": "27271965",
+  "time": "2026-12-10 06:20",
+  "label": "大型玩法更新（Cosmic Chaos 终章）",
+  "changes": [
+   "新英雄「贝格至友 Bex」加入，英雄数 30→31；新增其头像与技能图标",
+   "纪念品 178→186（新增胆囊肿胀、Fertile Wraps、Curse Whistle、Engorgers Orb、Gleaming Hammer、Pulsar Explosion、Solar Battery、Sunward Armor 等），物品 177→182，强化/词缀大规模更新",
+   "模式 vdata（game_mode / item_pool / encounters / modifiers / achievements / blessings / act）更新；本地化迁移到插件 addon_english/schinese，站点构建已合并读取",
+   "限时特惠新增「强化净化工具」¥1000（-20% 后 ¥800）",
+   "少量新纪念品暂无官方图标；部分新纪念品/强化字段官方中文尚未随包，暂以回退显示"
+  ]
+ },
+ {
   "version": "7016",
   "build": "27245893",
   "time": "2026-12-09 10:02",

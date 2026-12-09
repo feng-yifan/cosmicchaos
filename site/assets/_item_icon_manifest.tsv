@@ -50,6 +50,8 @@ item_dagon_3	panorama/images/items/dagon_3_png.vtex_c
 item_dagon_4	panorama/images/items/dagon_4_png.vtex_c
 item_dagon_5	panorama/images/items/dagon_5_png.vtex_c
 item_dark_carnival_unwavering_condition	panorama/images/items/unwavering_condition_png.vtex_c
+item_dc_apex	panorama/images/items/apex_png.vtex_c
+item_dc_arcanists_armor	panorama/images/items/force_field_png.vtex_c
 item_dc_ballista	panorama/images/items/ballista_png.vtex_c
 item_dc_bandits_arbalest	panorama/images/items/dark_carnival_game_mode/dc_bandits_arbalest_png.vtex_c
 item_dc_boots_of_bearing	panorama/images/items/item_boots_of_bearing_png.vtex_c
@@ -72,6 +74,7 @@ item_dc_imp_claw	panorama/images/items/imp_claw_png.vtex_c
 item_dc_ironwood_tree	panorama/images/items/dark_carnival_game_mode/dc_ironwood_tree_png.vtex_c
 item_dc_keen_optic	panorama/images/items/keen_optic_png.vtex_c
 item_dc_khanda	panorama/images/items/angels_demise_png.vtex_c
+item_dc_mango_tree	panorama/images/items/mango_tree_png.vtex_c
 item_dc_minotaur_horn	panorama/images/items/minotaur_horn_png.vtex_c
 item_dc_mistwoods_striders	panorama/images/items/dark_carnival_game_mode/dc_mistwoods_striders_png.vtex_c
 item_dc_ofrenda	panorama/images/items/dark_carnival_game_mode/dc_ofrenda_png.vtex_c
@@ -81,6 +84,7 @@ item_dc_penta_edged_sword	panorama/images/items/penta_edged_sword_png.vtex_c
 item_dc_princes_knife	panorama/images/items/princes_knife_png.vtex_c
 item_dc_pyrebrand	panorama/images/items/dark_carnival_game_mode/dc_pyrebrand_png.vtex_c
 item_dc_quickening_charm	panorama/images/items/dark_carnival_game_mode/dc_quickening_charm_png.vtex_c
+item_dc_repair_kit	panorama/images/items/repair_kit_png.vtex_c
 item_dc_revenants_tome	panorama/images/items/revenants_tome_png.vtex_c
 item_dc_spell_prism	panorama/images/items/dark_carnival_game_mode/dc_spell_prism_png.vtex_c
 item_dc_stygian_desolator	panorama/images/items/dark_carnival_game_mode/dc_stygian_desolator_png.vtex_c
@@ -92,6 +96,8 @@ item_dc_tranquil_boots	panorama/images/items/item_tranquil_boots_png.vtex_c
 item_dc_trickster_cloak	panorama/images/items/dark_carnival_game_mode/dc_trickster_cloak_png.vtex_c
 item_dc_trident	panorama/images/items/dark_carnival_game_mode/dc_trident_png.vtex_c
 item_dc_vambrace	panorama/images/items/vambrace_png.vtex_c
+item_dc_vermillion_robe	panorama/images/items/dark_carnival_game_mode/vermillion_robe_png.vtex_c
+item_dc_vindicators_axe	panorama/images/items/vindicators_axe_png.vtex_c
 item_demon_edge	panorama/images/items/demon_edge_png.vtex_c
 item_desolator	panorama/images/items/desolator_png.vtex_c
 item_devastator	panorama/images/items/devastator_png.vtex_c
@@ -197,6 +203,7 @@ item_soul_ring	panorama/images/items/soul_ring_png.vtex_c
 item_specialists_array	panorama/images/items/specialists_array_png.vtex_c
 item_splintmail	panorama/images/items/splintmail_png.vtex_c
 item_staff_of_wizardry	panorama/images/items/staff_of_wizardry_png.vtex_c
+item_starforge	panorama/images/items/starforge_png.vtex_c
 item_stonework_pendant	panorama/images/items/stonework_pendant_png.vtex_c
 item_stony_coat	panorama/images/items/stony_coat_png.vtex_c
 item_swift_blink	panorama/images/items/swift_blink_png.vtex_c

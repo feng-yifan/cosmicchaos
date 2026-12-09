@@ -11,6 +11,7 @@ window.HERO_ORDER = [
   "muerta",
   "shredder",
   "axe",
+  "bex",
   "kez",
   "largo",
   "marci",

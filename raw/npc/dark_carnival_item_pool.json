@@ -17,8 +17,8 @@
    "item_swift_blink",
    "item_skadi",
    "item_manta",
-   "item_bloodthorn",
-   "item_greater_crit"
+   "item_greater_crit",
+   "item_starforge"
   ],
   "antiques": [
    "item_treads_of_ermacor",
@@ -31,7 +31,8 @@
    "item_dc_paladin_sword",
    "item_dc_trident",
    "item_dc_khanda",
-   "item_watchers_gaze"
+   "item_watchers_gaze",
+   "item_dc_apex"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_gatling_core",
@@ -47,14 +48,13 @@
    "item_dark_carnival_relic_fatal_bonds",
    "item_dark_carnival_relic_caustic_finale",
    "item_dark_carnival_relic_side_gunner",
-   "item_dark_carnival_relic_tailwind",
    "item_dark_carnival_relic_frostbite_skull",
-   "item_dark_carnival_relic_old_pebble"
+   "item_dark_carnival_relic_old_pebble",
+   "item_dark_carnival_relic_deploy_turrets"
   ],
   "flex": [
    "item_dark_carnival_relic_shopkeepers_favor",
    "item_dark_carnival_relic_goblins_greed",
-   "item_dark_carnival_relic_deploy_turrets",
    "item_dark_carnival_relic_shukuchi",
    "item_dark_carnival_relic_tag_team",
    "item_dark_carnival_relic_unicycle",
@@ -63,28 +63,24 @@
    "item_dark_carnival_relic_clasureme_cloak",
    "item_dark_carnival_relic_death_ward",
    "item_dark_carnival_relic_proximity_mine",
-   "item_dark_carnival_relic_gorgons_gem",
    "item_dark_carnival_relic_chaotic_sacrifice",
    "item_dark_carnival_relic_spectral_prowlers",
    "item_dark_carnival_relic_strygwyrs_tooth",
    "item_dark_carnival_relic_moon_glaive",
-   "item_dark_carnival_relic_tether"
+   "item_dark_carnival_relic_tether",
+   "item_dark_carnival_relic_tailwind"
   ]
  },
  {
   "key": "axe",
   "zh": "斧王",
   "items": [
-   "item_crimson_guard",
-   "item_pipe",
    "item_shivas_guard",
    "item_assault",
    "item_black_king_bar",
    "item_overwhelming_blink",
    "item_sange_and_yasha",
    "item_harpoon",
-   "item_consecrated_wraps",
-   "item_radiance",
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_berserkers_sabatons",
@@ -101,7 +97,10 @@
    "item_dc_giants_ring",
    "item_dc_spell_prism",
    "item_dc_timeless_relic",
-   "item_dc_minotaur_horn"
+   "item_dc_minotaur_horn",
+   "item_dc_vermillion_robe",
+   "item_dc_apex",
+   "item_dc_arcanists_armor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -144,6 +143,80 @@
   ]
  },
  {
+  "key": "bex",
+  "zh": "贝格至友",
+  "items": [
+   "item_guardian_greaves",
+   "item_crellas_crozier",
+   "item_octarine_core",
+   "item_bloodstone",
+   "item_shivas_guard",
+   "item_arcane_blink",
+   "item_overwhelming_blink",
+   "item_wind_waker",
+   "item_black_king_bar",
+   "item_assault",
+   "item_ultimate_scepter",
+   "item_aghanims_shard",
+   "item_dc_boots_of_bearing",
+   "item_ristuls_devotion",
+   "item_starforge",
+   "item_radiance"
+  ],
+  "antiques": [
+   "item_wand_of_the_brine",
+   "item_necronomicon_4",
+   "item_dc_havoc_hammer",
+   "item_dc_paladin_sword",
+   "item_dc_timeless_relic",
+   "item_dc_spell_prism",
+   "item_dc_trickster_cloak",
+   "item_dc_force_boots",
+   "item_dc_apex",
+   "item_dc_arcanists_armor",
+   "item_treads_of_ermacor",
+   "item_dc_devils_will",
+   "item_dc_trident"
+  ],
+  "souvenirs": [
+   "item_dark_carnival_relic_bloated_bilesac",
+   "item_dark_carnival_relic_fertile_wraps",
+   "item_dark_carnival_relic_curse_whistle",
+   "item_dark_carnival_relic_engorgers_orb",
+   "item_dark_carnival_relic_oyo_malt_draught",
+   "item_dark_carnival_relic_stormcrafters_armor",
+   "item_dark_carnival_relic_trample_hooves",
+   "item_dark_carnival_relic_chaotic_sacrifice",
+   "item_dark_carnival_relic_frostbite_skull",
+   "item_dark_carnival_relic_wisp_spirits",
+   "item_dark_carnival_relic_arcane_bolt",
+   "item_dark_carnival_relic_veil_of_avernus",
+   "item_dark_carnival_relic_proximity_mine",
+   "item_dark_carnival_relic_deploy_turrets",
+   "item_dark_carnival_relic_shadow_wave",
+   "item_dark_carnival_relic_death_ward"
+  ],
+  "flex": [
+   "item_dark_carnival_relic_shopkeepers_favor",
+   "item_dark_carnival_relic_goblins_greed",
+   "item_dark_carnival_relic_strygwyrs_tooth",
+   "item_dark_carnival_relic_admirals_cutlass",
+   "item_dark_carnival_relic_dark_rift_scythe",
+   "item_dark_carnival_relic_wild_raptors",
+   "item_dark_carnival_relic_nishai_totem",
+   "item_dark_carnival_relic_runic_infusion",
+   "item_dark_carnival_relic_clasureme_cloak",
+   "item_dark_carnival_relic_gorgons_gem",
+   "item_dark_carnival_relic_overload",
+   "item_dark_carnival_relic_healing_ward",
+   "item_dark_carnival_relic_supernova",
+   "item_dark_carnival_relic_unicycle",
+   "item_dark_carnival_relic_holy_persuasion",
+   "item_dark_carnival_relic_bone_guard",
+   "item_dark_carnival_relic_aggrons_lucky_tibia"
+  ]
+ },
+ {
   "key": "crystal_maiden",
   "zh": "水晶室女",
   "items": [
@@ -157,11 +230,11 @@
    "item_arcane_blink",
    "item_wind_waker",
    "item_gungir",
-   "item_consecrated_wraps",
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_black_king_bar",
-   "item_caduceus"
+   "item_caduceus",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -171,9 +244,10 @@
    "item_dc_timeless_relic",
    "item_dc_spell_prism",
    "item_dc_paladin_sword",
-   "item_dc_vambrace",
    "item_dc_force_boots",
-   "item_dc_devils_will"
+   "item_dc_devils_will",
+   "item_dc_apex",
+   "item_dc_arcanists_armor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_clasureme_cloak",
@@ -197,7 +271,6 @@
    "item_dark_carnival_relic_shopkeepers_favor",
    "item_dark_carnival_relic_goblins_greed",
    "item_dark_carnival_relic_strygwyrs_tooth",
-   "item_dark_carnival_relic_side_gunner",
    "item_dark_carnival_relic_tether",
    "item_dark_carnival_relic_holy_persuasion",
    "item_dark_carnival_relic_proximity_mine",
@@ -231,8 +304,8 @@
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_dc_boots_of_bearing",
-   "item_consecrated_wraps",
-   "item_ristuls_devotion"
+   "item_ristuls_devotion",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -243,9 +316,11 @@
    "item_dc_giants_ring",
    "item_dc_spell_prism",
    "item_dc_trickster_cloak",
-   "item_dc_vambrace",
    "item_dc_force_boots",
-   "item_dc_minotaur_horn"
+   "item_dc_minotaur_horn",
+   "item_dc_apex",
+   "item_dc_arcanists_armor",
+   "item_treads_of_ermacor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -286,26 +361,96 @@
   ]
  },
  {
+  "key": "dawnbreaker",
+  "zh": "破晓辰星",
+  "items": [
+   "item_desolator",
+   "item_black_king_bar",
+   "item_greater_crit",
+   "item_assault",
+   "item_guardian_greaves",
+   "item_shivas_guard",
+   "item_overwhelming_blink",
+   "item_harpoon",
+   "item_sange_and_yasha",
+   "item_ultimate_scepter",
+   "item_aghanims_shard",
+   "item_satanic",
+   "item_berserkers_sabatons",
+   "item_ristuls_devotion"
+  ],
+  "antiques": [
+   "item_treads_of_ermacor",
+   "item_dc_penta_edged_sword",
+   "item_dc_havoc_hammer",
+   "item_dc_elven_tunic",
+   "item_dc_paladin_sword",
+   "item_dc_giants_ring",
+   "item_dc_spell_prism",
+   "item_dc_timeless_relic",
+   "item_dc_minotaur_horn",
+   "item_dc_vermillion_robe",
+   "item_dc_apex",
+   "item_dc_arcanists_armor",
+   "item_dc_vindicators_axe"
+  ],
+  "souvenirs": [
+   "item_dark_carnival_relic_gleaming_hammer",
+   "item_dark_carnival_relic_pulsar_explosion",
+   "item_dark_carnival_relic_solar_battery",
+   "item_dark_carnival_relic_oyo_malt_draught",
+   "item_dark_carnival_relic_tether",
+   "item_dark_carnival_relic_trample_hooves",
+   "item_dark_carnival_relic_wild_raptors",
+   "item_dark_carnival_relic_veil_of_avernus",
+   "item_dark_carnival_relic_old_pebble",
+   "item_dark_carnival_relic_dark_rift_scythe",
+   "item_dark_carnival_relic_bristleback",
+   "item_dark_carnival_relic_shadow_wave",
+   "item_dark_carnival_relic_counter_helix",
+   "item_dark_carnival_relic_nishai_totem",
+   "item_dark_carnival_relic_sunward_armor",
+   "item_dark_carnival_relic_fire_remnant"
+  ],
+  "flex": [
+   "item_dark_carnival_relic_shopkeepers_favor",
+   "item_dark_carnival_relic_goblins_greed",
+   "item_dark_carnival_relic_strygwyrs_tooth",
+   "item_dark_carnival_relic_admirals_cutlass",
+   "item_dark_carnival_relic_froglings",
+   "item_dark_carnival_relic_proximity_mine",
+   "item_dark_carnival_relic_deploy_turrets",
+   "item_dark_carnival_relic_wisp_spirits",
+   "item_dark_carnival_relic_caustic_finale",
+   "item_dark_carnival_relic_purification",
+   "item_dark_carnival_relic_arcane_bolt",
+   "item_dark_carnival_relic_gummy_vitamin",
+   "item_dark_carnival_relic_aggrons_lucky_tibia",
+   "item_dark_carnival_relic_supernova",
+   "item_dark_carnival_relic_whirling_death",
+   "item_dark_carnival_relic_juxtapose",
+   "item_dark_carnival_relic_unicycle",
+   "item_dark_carnival_relic_runic_infusion",
+   "item_dark_carnival_relic_berserkers_blood",
+   "item_dark_carnival_relic_tag_team"
+  ]
+ },
+ {
   "key": "dazzle",
   "zh": "戴泽",
   "items": [
    "item_dc_boots_of_bearing",
    "item_guardian_greaves",
-   "item_kaya_and_sange",
    "item_octarine_core",
    "item_wind_waker",
-   "item_consecrated_wraps",
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_black_king_bar",
    "item_caduceus",
-   "item_desolator",
    "item_greater_crit",
    "item_arcane_blink",
    "item_hurricane_pike",
-   "item_moon_shard",
-   "item_monkey_king_bar",
-   "item_null_talisman"
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -314,7 +459,12 @@
    "item_dc_timeless_relic",
    "item_dc_spell_prism",
    "item_dc_force_boots",
-   "item_dc_telescope"
+   "item_dc_telescope",
+   "item_dc_trident",
+   "item_watchers_gaze",
+   "item_treads_of_ermacor",
+   "item_dc_apex",
+   "item_dc_arcanists_armor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_clasureme_cloak",
@@ -377,7 +527,8 @@
    "item_black_king_bar",
    "item_aghanims_shard",
    "item_wind_waker",
-   "item_berserkers_sabatons"
+   "item_berserkers_sabatons",
+   "item_starforge"
   ],
   "antiques": [
    "item_treads_of_ermacor",
@@ -387,7 +538,9 @@
    "item_dc_spell_prism",
    "item_dc_elven_tunic",
    "item_slippers_of_the_abyss",
-   "item_dc_princes_knife"
+   "item_dc_princes_knife",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_eldwurms_heart",
@@ -447,7 +600,8 @@
    "item_gungir",
    "item_black_king_bar",
    "item_aghanims_shard",
-   "item_caduceus"
+   "item_caduceus",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -461,7 +615,8 @@
    "item_dc_spell_prism",
    "item_dc_force_boots",
    "item_dc_princes_knife",
-   "item_dc_khanda"
+   "item_dc_khanda",
+   "item_dc_apex"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_gummy_vitamin",
@@ -521,7 +676,8 @@
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_black_king_bar",
-   "item_caduceus"
+   "item_caduceus",
+   "item_starforge"
   ],
   "antiques": [
    "item_treads_of_ermacor",
@@ -533,7 +689,8 @@
    "item_dc_spell_prism",
    "item_dc_force_boots",
    "item_dc_trident",
-   "item_dc_devils_will"
+   "item_dc_devils_will",
+   "item_dc_apex"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_aggrons_lucky_tibia",
@@ -580,18 +737,16 @@
    "item_guardian_greaves",
    "item_octarine_core",
    "item_wind_waker",
-   "item_consecrated_wraps",
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_black_king_bar",
    "item_arcane_blink",
-   "item_null_talisman",
    "item_crellas_crozier",
    "item_ristuls_devotion",
    "item_bloodstone",
-   "item_pipe",
    "item_shivas_guard",
-   "item_gungir"
+   "item_gungir",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -603,7 +758,9 @@
    "item_dc_telescope",
    "item_dc_trident",
    "item_dc_paladin_sword",
-   "item_dc_devils_will"
+   "item_dc_devils_will",
+   "item_dc_apex",
+   "item_dc_arcanists_armor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_celestial_saddle",
@@ -675,7 +832,9 @@
    "item_dc_paladin_sword",
    "item_dc_spell_prism",
    "item_dc_princes_knife",
-   "item_dc_trident"
+   "item_dc_trident",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -726,7 +885,6 @@
    "item_greater_crit",
    "item_black_king_bar",
    "item_shivas_guard",
-   "item_crimson_guard",
    "item_assault",
    "item_satanic",
    "item_skadi",
@@ -748,7 +906,9 @@
    "item_dc_spell_prism",
    "item_slippers_of_the_abyss",
    "item_watchers_gaze",
-   "item_dc_minotaur_horn"
+   "item_dc_minotaur_horn",
+   "item_dc_vermillion_robe",
+   "item_dc_apex"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -794,9 +954,6 @@
   "items": [
    "item_dc_boots_of_bearing",
    "item_guardian_greaves",
-   "item_pipe",
-   "item_consecrated_wraps",
-   "item_crimson_guard",
    "item_kaya_and_sange",
    "item_shivas_guard",
    "item_octarine_core",
@@ -807,7 +964,8 @@
    "item_aghanims_shard",
    "item_caduceus",
    "item_bloodstone",
-   "item_ristuls_devotion"
+   "item_ristuls_devotion",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -820,7 +978,10 @@
    "item_dc_giants_ring",
    "item_dc_spell_prism",
    "item_dc_force_boots",
-   "item_dc_khanda"
+   "item_dc_khanda",
+   "item_dc_vermillion_robe",
+   "item_dc_apex",
+   "item_dc_arcanists_armor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -873,10 +1034,7 @@
    "item_satanic",
    "item_bfury",
    "item_black_king_bar",
-   "item_consecrated_wraps",
    "item_ultimate_scepter",
-   "item_crimson_guard",
-   "item_radiance",
    "item_aghanims_shard",
    "item_berserkers_sabatons",
    "item_butterfly",
@@ -892,7 +1050,11 @@
    "item_dc_paladin_sword",
    "item_dc_giants_ring",
    "item_dc_spell_prism",
-   "item_dc_minotaur_horn"
+   "item_dc_minotaur_horn",
+   "item_dc_vermillion_robe",
+   "item_dc_apex",
+   "item_dc_arcanists_armor",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -954,7 +1116,8 @@
    "item_gungir",
    "item_ultimate_scepter",
    "item_black_king_bar",
-   "item_aghanims_shard"
+   "item_aghanims_shard",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -969,7 +1132,9 @@
    "item_dc_spell_prism",
    "item_dc_force_boots",
    "item_dc_khanda",
-   "item_dc_devils_will"
+   "item_dc_devils_will",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_eldwurms_heart",
@@ -1020,8 +1185,6 @@
    "item_moon_shard",
    "item_sange_and_yasha",
    "item_harpoon",
-   "item_consecrated_wraps",
-   "item_radiance",
    "item_octarine_core",
    "item_overwhelming_blink",
    "item_wind_waker",
@@ -1040,7 +1203,11 @@
    "item_dc_spell_prism",
    "item_dc_penta_edged_sword",
    "item_dc_minotaur_horn",
-   "item_dc_princes_knife"
+   "item_dc_princes_knife",
+   "item_dc_vermillion_robe",
+   "item_dc_apex",
+   "item_dc_arcanists_armor",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -1078,23 +1245,20 @@
    "item_dark_carnival_relic_eldwurms_heart",
    "item_dark_carnival_relic_kraken_shell",
    "item_dark_carnival_relic_whirling_death",
-   "item_dark_carnival_relic_unicycle"
+   "item_dark_carnival_relic_unicycle",
+   "item_dark_carnival_relic_tag_team"
   ]
  },
  {
   "key": "mars",
   "zh": "玛尔斯",
   "items": [
-   "item_crimson_guard",
-   "item_pipe",
    "item_shivas_guard",
    "item_assault",
    "item_black_king_bar",
    "item_overwhelming_blink",
    "item_sange_and_yasha",
    "item_harpoon",
-   "item_consecrated_wraps",
-   "item_radiance",
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_berserkers_sabatons",
@@ -1111,7 +1275,10 @@
    "item_dc_giants_ring",
    "item_dc_spell_prism",
    "item_dc_timeless_relic",
-   "item_dc_minotaur_horn"
+   "item_dc_minotaur_horn",
+   "item_dc_vermillion_robe",
+   "item_dc_apex",
+   "item_dc_arcanists_armor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -1144,7 +1311,7 @@
    "item_dark_carnival_relic_wisp_spirits",
    "item_dark_carnival_relic_caustic_finale",
    "item_dark_carnival_relic_purification",
-   "item_dark_carnival_relic_arcane_bolt",
+   "item_dark_carnival_relic_tag_team",
    "item_dark_carnival_relic_gummy_vitamin",
    "item_dark_carnival_relic_aggrons_lucky_tibia",
    "item_dark_carnival_relic_supernova",
@@ -1171,7 +1338,8 @@
    "item_ultimate_scepter",
    "item_black_king_bar",
    "item_aghanims_shard",
-   "item_wind_waker"
+   "item_wind_waker",
+   "item_starforge"
   ],
   "antiques": [
    "item_slippers_of_the_abyss",
@@ -1183,7 +1351,9 @@
    "item_dc_timeless_relic",
    "item_dc_spell_prism",
    "item_dc_force_boots",
-   "item_dc_trident"
+   "item_dc_trident",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_eldwurms_heart",
@@ -1241,7 +1411,8 @@
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_caduceus",
-   "item_crellas_crozier"
+   "item_crellas_crozier",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -1253,7 +1424,9 @@
    "item_dc_timeless_relic",
    "item_dc_spell_prism",
    "item_slippers_of_the_abyss",
-   "item_dc_princes_knife"
+   "item_dc_princes_knife",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_eldwurms_heart",
@@ -1300,7 +1473,6 @@
    "item_guardian_greaves",
    "item_octarine_core",
    "item_wind_waker",
-   "item_consecrated_wraps",
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_black_king_bar",
@@ -1309,7 +1481,8 @@
    "item_ethereal_blade",
    "item_crellas_crozier",
    "item_bloodstone",
-   "item_shivas_guard"
+   "item_shivas_guard",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -1322,7 +1495,9 @@
    "item_dc_trident",
    "item_dc_khanda",
    "item_dc_paladin_sword",
-   "item_dc_devils_will"
+   "item_dc_devils_will",
+   "item_dc_apex",
+   "item_dc_arcanists_armor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_wheel_of_fortune",
@@ -1368,8 +1543,6 @@
    "item_guardian_greaves",
    "item_arcane_blink",
    "item_overwhelming_blink",
-   "item_pipe",
-   "item_crimson_guard",
    "item_kaya_and_sange",
    "item_crellas_crozier",
    "item_shivas_guard",
@@ -1378,9 +1551,9 @@
    "item_assault",
    "item_wind_waker",
    "item_ultimate_scepter",
-   "item_consecrated_wraps",
    "item_black_king_bar",
-   "item_aghanims_shard"
+   "item_aghanims_shard",
+   "item_starforge"
   ],
   "antiques": [
    "item_necronomicon_4",
@@ -1392,7 +1565,10 @@
    "item_dc_spell_prism",
    "item_dc_force_boots",
    "item_dc_minotaur_horn",
-   "item_dc_devils_will"
+   "item_dc_devils_will",
+   "item_dc_vermillion_robe",
+   "item_dc_apex",
+   "item_dc_arcanists_armor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -1449,7 +1625,8 @@
    "item_aghanims_shard",
    "item_satanic",
    "item_caduceus",
-   "item_mjollnir"
+   "item_mjollnir",
+   "item_starforge"
   ],
   "antiques": [
    "item_slippers_of_the_abyss",
@@ -1465,7 +1642,9 @@
    "item_dc_spell_prism",
    "item_wand_of_the_brine",
    "item_dc_ballista",
-   "item_dc_force_boots"
+   "item_dc_force_boots",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_eldwurms_heart",
@@ -1506,7 +1685,7 @@
  },
  {
   "key": "sniper",
-  "zh": "火枪",
+  "zh": "狙击手",
   "items": [
    "item_hurricane_pike",
    "item_greater_crit",
@@ -1535,7 +1714,9 @@
    "item_dc_timeless_relic",
    "item_dc_spell_prism",
    "item_dc_telescope",
-   "item_dc_khanda"
+   "item_dc_khanda",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_eldwurms_heart",
@@ -1578,21 +1759,17 @@
   "key": "spirit_breaker",
   "zh": "裂魂人",
   "items": [
-   "item_crimson_guard",
-   "item_pipe",
    "item_shivas_guard",
    "item_assault",
    "item_black_king_bar",
    "item_overwhelming_blink",
-   "item_consecrated_wraps",
-   "item_radiance",
    "item_wind_waker",
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_berserkers_sabatons",
    "item_ristuls_devotion",
    "item_octarine_core",
-   "item_bracer"
+   "item_starforge"
   ],
   "antiques": [
    "item_slippers_of_the_abyss",
@@ -1605,7 +1782,11 @@
    "item_dc_trickster_cloak",
    "item_dc_havoc_hammer",
    "item_dc_timeless_relic",
-   "item_dc_trident"
+   "item_dc_trident",
+   "item_dc_vermillion_robe",
+   "item_dc_apex",
+   "item_dc_arcanists_armor",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_oyo_malt_draught",
@@ -1623,13 +1804,12 @@
    "item_dark_carnival_relic_proximity_mine",
    "item_dark_carnival_relic_trample_hooves",
    "item_dark_carnival_relic_jaw_of_the_vile",
-   "item_dark_carnival_relic_admirals_cutlass"
+   "item_dark_carnival_relic_caustic_finale"
   ],
   "flex": [
    "item_dark_carnival_relic_shopkeepers_favor",
    "item_dark_carnival_relic_goblins_greed",
    "item_dark_carnival_relic_strygwyrs_tooth",
-   "item_dark_carnival_relic_dark_rift_scythe",
    "item_dark_carnival_relic_aggrons_lucky_tibia",
    "item_dark_carnival_relic_supernova",
    "item_dark_carnival_relic_spectral_prowlers",
@@ -1640,7 +1820,8 @@
    "item_dark_carnival_relic_death_ward",
    "item_dark_carnival_relic_sun_beam",
    "item_dark_carnival_relic_runic_infusion",
-   "item_dark_carnival_relic_unicycle"
+   "item_dark_carnival_relic_unicycle",
+   "item_dark_carnival_relic_admirals_cutlass"
   ]
  },
  {
@@ -1650,18 +1831,17 @@
    "item_crellas_crozier",
    "item_shivas_guard",
    "item_arcane_blink",
-   "item_consecrated_wraps",
    "item_ultimate_scepter",
    "item_guardian_greaves",
    "item_bloodstone",
    "item_wind_waker",
-   "item_null_talisman",
    "item_gungir",
    "item_octarine_core",
    "item_black_king_bar",
    "item_aghanims_shard",
    "item_caduceus",
-   "item_dc_boots_of_bearing"
+   "item_dc_boots_of_bearing",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -1674,7 +1854,9 @@
    "item_dc_force_boots",
    "item_dc_trident",
    "item_dc_giants_ring",
-   "item_dc_devils_will"
+   "item_dc_devils_will",
+   "item_dc_apex",
+   "item_dc_arcanists_armor"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_clasureme_cloak",
@@ -1698,7 +1880,6 @@
    "item_dark_carnival_relic_shopkeepers_favor",
    "item_dark_carnival_relic_goblins_greed",
    "item_dark_carnival_relic_strygwyrs_tooth",
-   "item_dark_carnival_relic_side_gunner",
    "item_dark_carnival_relic_aggrons_lucky_tibia",
    "item_dark_carnival_relic_nishai_totem",
    "item_dark_carnival_relic_tether",
@@ -1745,7 +1926,9 @@
    "item_slippers_of_the_abyss",
    "item_dc_elven_tunic",
    "item_watchers_gaze",
-   "item_dc_ballista"
+   "item_dc_ballista",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_eldwurms_heart",
@@ -1805,7 +1988,6 @@
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_berserkers_sabatons",
-   "item_hydras_breath",
    "item_falcon_blade",
    "item_wind_waker",
    "item_ristuls_devotion"
@@ -1818,7 +2000,9 @@
    "item_dc_giants_ring",
    "item_slippers_of_the_abyss",
    "item_dc_elven_tunic",
-   "item_watchers_gaze"
+   "item_watchers_gaze",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_rampage_paws",
@@ -1855,7 +2039,8 @@
    "item_dark_carnival_relic_moon_glaive",
    "item_dark_carnival_relic_side_gunner",
    "item_dark_carnival_relic_clasureme_cloak",
-   "item_dark_carnival_relic_spectral_prowlers"
+   "item_dark_carnival_relic_spectral_prowlers",
+   "item_dark_carnival_relic_tag_team"
   ]
  },
  {
@@ -1870,13 +2055,13 @@
    "item_bloodstone",
    "item_gungir",
    "item_wind_waker",
-   "item_radiance",
    "item_hydras_breath",
    "item_ultimate_scepter",
    "item_black_king_bar",
    "item_aghanims_shard",
    "item_falcon_blade",
-   "item_devastator"
+   "item_devastator",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -1890,7 +2075,10 @@
    "item_slippers_of_the_abyss",
    "item_dc_ballista",
    "item_dc_force_boots",
-   "item_dc_trident"
+   "item_dc_trident",
+   "item_dc_vermillion_robe",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_tether",
@@ -1949,7 +2137,8 @@
    "item_gungir",
    "item_ultimate_scepter",
    "item_aghanims_shard",
-   "item_black_king_bar"
+   "item_black_king_bar",
+   "item_starforge"
   ],
   "antiques": [
    "item_wand_of_the_brine",
@@ -1962,7 +2151,9 @@
    "item_dc_spell_prism",
    "item_dc_princes_knife",
    "item_dc_trident",
-   "item_dc_devils_will"
+   "item_dc_devils_will",
+   "item_dc_apex",
+   "item_dc_vindicators_axe"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_eldwurms_heart",
@@ -2017,12 +2208,11 @@
    "item_ultimate_scepter",
    "item_aghanims_shard",
    "item_swift_blink",
-   "item_gungir",
-   "item_bloodthorn",
    "item_moon_shard",
    "item_hydras_breath",
    "item_skadi",
-   "item_wind_waker"
+   "item_wind_waker",
+   "item_starforge"
   ],
   "antiques": [
    "item_treads_of_ermacor",
@@ -2030,10 +2220,12 @@
    "item_dc_trickster_cloak",
    "item_dc_spell_prism",
    "item_dc_paladin_sword",
-   "item_slippers_of_the_abyss",
    "item_watchers_gaze",
    "item_dc_trident",
-   "item_dc_princes_knife"
+   "item_dc_princes_knife",
+   "item_dc_apex",
+   "item_dc_vindicators_axe",
+   "item_dc_elven_tunic"
   ],
   "souvenirs": [
    "item_dark_carnival_relic_sunbreeze_twine",
@@ -2061,7 +2253,6 @@
    "item_dark_carnival_relic_deploy_turrets",
    "item_dark_carnival_relic_holy_persuasion",
    "item_dark_carnival_relic_wild_raptors",
-   "item_dark_carnival_relic_tether",
    "item_dark_carnival_relic_gummy_vitamin",
    "item_dark_carnival_relic_death_ward",
    "item_dark_carnival_relic_stormcrafters_armor",
