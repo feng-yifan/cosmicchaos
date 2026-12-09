@@ -1,5 +1,16 @@
 [
  {
+  "version": "7016",
+  "build": "27245893",
+  "time": "2026-12-09 10:02",
+  "label": "地图材质更新（无玩法数据变化）",
+  "changes": [
+   "GameTracking 变更 11 个文件：pak 清单/asset_info/steam.inf/manifests；pak 内仅 2 个文件变化",
+   "具体为 materials/models/props_structures/temple_stairs_blocks001.vmat_c 及其颜色贴图（场景模型材质）",
+   "未改动插件脚本、物品/强化/纪念品数据、本地化与全部 dark_carnival vdata；站点数据无需重建"
+  ]
+ },
+ {
   "version": "7015",
   "build": "27241183",
   "time": "2026-12-09 04:20",
