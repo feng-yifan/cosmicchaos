@@ -6,7 +6,8 @@
   "label": "资源清单更新（无玩法数据变化）",
   "changes": [
    "GameTracking：仅 pak 清单/manifest 变化，无插件脚本、物品、本地化或模式 vdata 改动",
-   "站点英雄表修正：补入 Dawnbreaker（破晓辰星）并移除额外隐藏 Slark，英雄总数恢复为 31"
+   "站点英雄表修正：补入 Dawnbreaker（破晓辰星）并移除额外隐藏 Slark，英雄总数恢复为 31",
+   "Dawnbreaker 技能修正：接入官方 datafeed 数值、隐藏「会合/land」子技能，补齐中文标签与描述"
   ]
  },
  {

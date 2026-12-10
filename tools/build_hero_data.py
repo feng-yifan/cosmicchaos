@@ -49,6 +49,9 @@ TRANS = {
     "void_spirit_aether_remnant_dc": "虚无之灵向目标地点派出一个残像。残像会监视一片区域，面向其矢量的方向。<span class='DarkCarnivalChange'>当有单位进入其视线时，残像会将该单位拉向自身并造成伤害。</span>",
 }
 
+# 隐藏子技能（不属于技能栏展示）
+SKIP_ABILITY_IDS = {"dawnbreaker_converge", "dawnbreaker_land"}
+
 # 额外结构性字段（build_site_data.SKIP 之外，技能数值里常见的非展示项）
 EXTRA_SKIP = {
     "enabled", "levelkey", "display_type", "tooltip_summary_properties", "abilitybehavior",
@@ -62,6 +65,28 @@ LABELS.update({
     "abilityduration": "持续时间", "abilitycooldown": "冷却", "abilitydamage": "技能伤害",
     "abilitycastpoint": "施法前摇", "abilitychanneltime": "持续施法时间",
     "duration": "持续时间", "damage": "伤害", "radius": "半径",
+})
+LABELS.update({
+    "dmg_pct_per_stack": "每层伤害%",
+    "health_pct_per_stack": "每层生命%",
+    "heal_from_creeps": "对小兵治疗%",
+    "allied_healing_pct": "友军治疗%",
+    "decay_delay": "衰减延迟",
+    "decay_interval": "衰减间隔",
+    "attack_count": "所需攻击次数",
+    "heal_pct": "来自队长治疗%",
+    "heal_pct_from_units": "来自单位治疗%",
+    "heal_radius": "治疗范围",
+    "proc_cooldown": "触发冷却",
+    "cooldown_reduction": "冷却缩减",
+    "absolute_no_cc_damage": "无控制时绝对伤害",
+    "high_damage_speech_threshold": "高伤害播报阈值",
+    "horror_release_threshold": "魔物释放阈值",
+    "levelup_interval": "升级间隔",
+    "max_hits_per_unit": "每单位最大命中次数",
+    "max_spread_targets": "最大散射目标数",
+    "no_cc_effect_pct": "无控制效果%",
+    "shackle_distance": "束缚距离",
 })
 
 # 参数标签补充表（逐技能本地化 token 取不到时的通用中文标签）。
@@ -541,6 +566,8 @@ def main():
                 changed = False
             display = val.split(",")[0].strip()  # 逗号技能名取第一段查名/展示
             if not display:
+                continue
+            if display in SKIP_ABILITY_IDS:
                 continue
 
             vals, tex, found = ability_info(display)
