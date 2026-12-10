@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NPC = os.path.join(ROOT, "raw", "npc")
 PAK = "/home/viktor/.local/share/Steam/steamapps/common/dota 2 beta/game/dota/pak01_dir.vpk"
 
-# 英雄 override 键 -> [中文名, 英文名]（与 site/app.js 列表一致；slark 为隐藏英雄）
+# 英雄 override 键 -> [中文名, 英文名]（与 site/app.js 列表一致）
 HERO_NAMES = {
     "legion_commander": ["军团指挥官", "Legion Commander"], "hoodwink": ["森海飞霞", "Hoodwink"],
     "muerta": ["琼英碧灵", "Muerta"], "techies": ["工程师", "Techies"], "kez": ["凯", "Kez"],
@@ -41,7 +41,7 @@ HERO_NAMES = {
     "marci": ["玛西", "Marci"], "arc_warden": ["天穹守望者", "Arc Warden"], "dazzle": ["戴泽", "Dazzle"],
     "spirit_breaker": ["裂魂人", "Spirit Breaker"], "ursa": ["熊战士", "Ursa"], "oracle": ["神谕者", "Oracle"],
     "keeper_of_the_light": ["光之守卫", "Keeper of the Light"], "windrunner": ["风行者", "Windrunner"],
-    "mars": ["玛尔斯", "Mars"], "slark": ["斯拉克", "Slark"],
+    "mars": ["玛尔斯", "Mars"],
 }
 
 # 缺中文描述的技能译文（构建时优先官方 localization，仅当官方缺失才用此表；未来有官方翻译会自动采用官方）

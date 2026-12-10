@@ -1,5 +1,5 @@
 // 强制英雄展示顺序（全站统一）。key 数组，覆盖 window.HERO_DATA 全部英雄。
-// 前 20 个为指定顺序，其余按现有 HERO_DATA 顺序追加，slark 置于最后。
+// 前 20 个为指定顺序，其余按现有 HERO_DATA 顺序追加。
 window.HERO_ORDER = [
   "crystal_maiden",
   "dark_seer",
@@ -31,6 +31,5 @@ window.HERO_ORDER = [
   "oracle",
   "keeper_of_the_light",
   "windrunner",
-  "mars",
-  "slark"
+  "mars"
 ];

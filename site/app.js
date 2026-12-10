@@ -196,7 +196,6 @@
     }
     var sortedHeroes=HEROES.slice().sort(function(a,b){return heroRank(a[2])-heroRank(b[2]);});
     var html=sortedHeroes.map(function(h){return chip(h[0],h[1],h[2],false);}).join("");
-    html+=chip("斯拉克","Slark","slark",true);
     wrap.innerHTML=html;
     wrap.querySelectorAll(".hero-chip").forEach(function(el){
       var open=function(){openHero(el.getAttribute("data-key"));};
