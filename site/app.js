@@ -25,7 +25,7 @@
   var HEROES = [
     ["军团指挥官","Legion Commander","legion_commander"],["森海飞霞","Hoodwink","hoodwink"],["琼英碧灵","Muerta","muerta"],
     ["工程师","Techies","techies"],["凯","Kez","kez"],["剧毒术士","Venomancer","venomancer"],["朗戈","Largo","largo"],
-    ["贝格至友","Bex","bex"],["电炎绝手","Snapfire","snapfire"],["米拉娜","Mirana","mirana"],["莉娜","Lina","lina"],["水晶室女","Crystal Maiden","crystal_maiden"],
+    ["贝格至友","Bex","bex"],["破晓辰星","Dawnbreaker","dawnbreaker"],["电炎绝手","Snapfire","snapfire"],["米拉娜","Mirana","mirana"],["莉娜","Lina","lina"],["水晶室女","Crystal Maiden","crystal_maiden"],
     ["火枪","Sniper","sniper"],["伐木机","Shredder","shredder"],["矮人直升机","Gyrocopter","gyrocopter"],["巨魔战将","Troll Warlord","troll_warlord"],
     ["昆卡","Kunkka","kunkka"],["黑暗贤者","Dark Seer","dark_seer"],["斧王","Axe","axe"],["虚无之灵","Void Spirit","void_spirit"],
     ["祈求者","Invoker","invoker"],["玛西","Marci","marci"],["天穹守望者","Arc Warden","arc_warden"],["戴泽","Dazzle","dazzle"],
