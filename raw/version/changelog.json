@@ -1,5 +1,17 @@
 [
  {
+  "version": "7022",
+  "build": "27275492",
+  "time": "2026-12-10 10:24",
+  "label": "平衡与工具调整（含7021）",
+  "changes": [
+   "Bex 基础英雄与技能参数调整（npc_abilities_override 新增 max_spread_targets=20）",
+   "限时特惠强化工具拆分为升级工具/净化工具两类；物品槽权重 65→62，新增净化槽权重 3（站点已支持两种工具）",
+   "npc_items_affixes 删除一条 armor_reduction_per_attack；npc_units_custom 删除内部 PathfindingSearchDepthScale 字段",
+   "本地化与 abilities_english 更新；物品池结构无变化，站点数据计数不变"
+  ]
+ },
+ {
   "version": "7020",
   "build": "27271965",
   "time": "2026-12-10 06:20",
