@@ -26,6 +26,7 @@ import json
 import os
 import re
 import sys
+from self_zh import AUGMENT_FIELD_ZH
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NP = os.path.join(ROOT, "raw", "npc")
@@ -68,6 +69,8 @@ GENERIC_FIELD_LABELS = {
     "illusion_damage_out_pct": "幻象造成伤害百分比",
     "movespeed_bonus_burst": "移速加成爆发",
 }
+GENERIC_FIELD_LABELS.update({k.lower(): v for k, v in AUGMENT_FIELD_ZH.items()})
+GENERIC_FIELD_LABELS.update({k.lower().replace(" ", "_"): v for k, v in AUGMENT_FIELD_ZH.items()})
 
 # 卡名兜底：slug 常见词的逐词中文（用于本地化 token 与合并名都取不到时）
 SLUG_WORD_ZH = {

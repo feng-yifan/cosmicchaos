@@ -41,6 +41,7 @@ import shutil
 import subprocess
 import tempfile
 import itertools
+from self_zh import UNIT_NAME_ZH
 
 try:  # 复用 relics 的「结构性字段」过滤表与「字段中文名」
     from build_site_data import SKIP as _BASE_SKIP, GLOBAL_LABELS as _GLOBAL_LABELS
@@ -471,10 +472,14 @@ def fallback_name(key):
 
 def unit_name(key, tokens):
     base = key.lower()
-    for src in (tokens["zh_gm"], tokens["en_gm"]):
-        for tok in (base, base + ":n"):
-            if src.get(tok, "").strip():
-                return clean(src[tok])
+    for tok in (base, base + ":n"):
+        if tokens["zh_gm"].get(tok, "").strip():
+            return clean(tokens["zh_gm"][tok])
+    if key in UNIT_NAME_ZH:
+        return UNIT_NAME_ZH[key]
+    for tok in (base, base + ":n"):
+        if tokens["en_gm"].get(tok, "").strip():
+            return clean(tokens["en_gm"][tok])
     return fallback_name(key)
 
 

@@ -8,7 +8,8 @@
    "Bex 基础英雄与技能参数调整（npc_abilities_override 新增 max_spread_targets=20）",
    "限时特惠强化工具拆分为升级工具/净化工具两类；物品槽权重 65→62，新增净化槽权重 3（站点已支持两种工具）",
    "npc_items_affixes 删除一条 armor_reduction_per_attack；npc_units_custom 删除内部 PathfindingSearchDepthScale 字段",
-   "本地化与 abilities_english 更新；物品池结构无变化，站点数据计数不变"
+   "本地化与 abilities_english 更新；物品池结构无变化，站点数据计数不变",
+   "缺失的官方中文由自译词典兜底（纪念品名/描述、敌人名、强化字段/卡名）；官方中文补齐后自动覆盖"
   ]
  },
  {

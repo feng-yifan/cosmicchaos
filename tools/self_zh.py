@@ -1,0 +1,163 @@
+# -*- coding: utf-8 -*-
+"""自译兜底词典。
+
+原则：构建时优先使用官方中文 token；官方缺失时才使用本词典。
+以后官方中文补齐后，会自动覆盖这里的自译内容。
+"""
+
+# 纪念品名称（仅官方中文缺失时使用）
+RELIC_NAME_ZH = {
+    "fertile_wraps": "丰饶裹布",
+    "pulsar_explosion": "脉冲爆发",
+    "sunward_armor": "向阳护甲",
+}
+
+# 纪念品描述（官方中文缺失时使用；保留 %token% 供构建替换数值）
+RELIC_DESC_ZH = {
+    "fertile_wraps": "受邪异之握影响而死亡的敌人有%spawn_chance%%%几率生成一个寰宇魔物。需要已学习寰宇魔物。",
+    "pulsar_explosion": "太阳守护可在1级学习且最大等级+1。曙光女神用太阳守护降临后，会向四周发射%hammer_count%把天界之锤。每把锤子在地面停留%hammer_pause_duration%秒后返回曙光女神，并留下灼烧轨迹。降临还会将破晓之辉充满至最大层数并保持%break_of_dawn_duration%秒。",
+    "sunward_armor": "受到攻击，或受到超过%spell_damage_threshold%点技能伤害时，曙光女神有%counter_chance%%%几率用星破横扫反击。「光辉」的充能攻击会变为星破重击。",
+    "legion_standard": "壁垒激活期间，%soldier_count%名无敌士兵随玛尔斯列阵移动。每次激活壁垒时，阵型会在身侧横线、环绕方阵、身后 V 字之间循环；壁垒期间施放战神之矛或神之责罚也会切换阵型。每秒每名士兵用玛尔斯的攻击加上%scepter_bonus_damage%点伤害攻击其前方所有敌人，将其击退%knockback_distance%码并减速%scepter_movement_slow_pct%%%，持续%scepter_movement_slow_duration%秒。每次攻击每个敌人只会被一名士兵命中。士兵攻击不暴击、不溅射、不吸血，也不触发攻击特效。",
+    "double_bubble": "磁场拥有%bonus_charges%次充能。磁场攻速加成可叠加，且每个磁场还会提供可叠加的+%bonus_damage%攻击力和+%bonus_attack_range%攻击距离。近战单位只获得%melee_attack_range_pct%%%的攻击距离加成。",
+    "frostbound_compass": "冰霜新星会让目标射出冰锥，对穿过的敌人造成%icicle_damage_pct%%%的冰冻伤害，并施加%ice_wall_damage_pct%%%的冰墙伤害与减速。若目标死亡，冰霜新星会弹射到%cold_snap_bounce_radius%范围内最近的敌人。",
+    "solar_battery": "「光辉」可消耗%mana_cost%点魔法施放，冷却%cooldown%秒。持续%duration%秒内，曙光女神获得%attack_speed%攻击速度，且每次攻击都是强化版光辉攻击。",
+    "resounding_gong": "震荡波向四周发射。敌人不再被缴械，而是陷入混乱，持续缴械时长的%confusion_duration_pct%%。混乱的敌人变为远程，获得%confusion_attack_speed%攻击速度和%confusion_damage_pct%%%额外伤害，并攻击最近的友军（若无友军则攻击自己）。",
+    "bladed_fletchettes": "风行术现在是对所有友方英雄生效的全球光环。每当风行者或拥有风行术的友军闪避一次攻击，都会向攻击者射出一箭，造成%attack_damage_pct%%%攻击伤害并附带攻击特效。",
+    "fire_remnant": "你周围%immolation_radius%范围内的敌人每秒受到等同于你主属性%immolation_primary_pct%%%的魔法伤害。当你传送或被友方技能/物品移动时，会留下一个持续%remnant_duration%秒的自身火焰残迹。右键点击残迹可冲刺过去并爆炸，爆炸半径%burst_radius%。你穿过的和爆炸范围内的所有敌人受到等同于你主属性%remnant_primary_pct%%%的魔法伤害。",
+    "blastfire_wraith": "电火花幽灵变为被动技能。每%num_attacks%次攻击会向目标最近的敌人发射一个电火花幽灵，造成%spark_damage_pct%%%伤害。",
+    "frenzied_whistle": "暗影冲刺到达目标后，只要裂魂人有足够魔法，会自动对至少%min_distance%距离外的随机有效敌人再次施放（若没有则该距离外最远者）。每次再施放消耗暗影冲刺的魔法，最多额外%max_charges%次。每次额外冲刺使裂魂人移速提升%bonus_speed_per_charge%，直至连锁结束。",
+    "boomstick": "战神之矛到达终点时爆炸，造成战神之矛伤害的%explosion_damage_pct%%%，并击退%explosion_radius%半径内的敌人%knockback_distance%码。被串起的敌人会向随机方向抛出。战神之矛串满最大队长数后命中的队长会各自爆炸。每个敌人在一次战神之矛中只会被一次爆炸命中。",
+    "emberfall_gauntlets": "灵动持续延长%bonus_alacrity_duration%秒，并使攻击变为火球。火球命中目标后继续飞行%fireball_distance%码，对每个敌人造成原攻击伤害的%attack_damage_pct%%%，并每秒灼烧其造成天火伤害的%sun_strike_damage_pct%%，持续%sun_strike_burn_duration%秒。",
+    "solar_mirror": "天火获得%sun_strike_charges%次充能、+%sun_strike_bonus_radius%半径，并在%sun_strike_delay%秒后降落。施放天火还会在祈求者位置触发一次。降落后，每个天火范围内的所有单位会被传送到另一个天火处。所有被命中的敌人受到混沌陨石伤害的%meteor_damage_pct%%，并灼烧%meteor_burn_duration%秒。",
+    "gleaming_hammer": "太阳守护可在1级学习。天界之锤在地面停留%hammer_duration%秒，或直到曙光女神用汇聚召回。停留期间，它散发太阳守护光环，半径为太阳守护的%solar_guardian_radius_pct%%，脉冲造成太阳守护%solar_guardian_pct%%%的伤害与治疗。",
+    "chaotic_sacrifice": "关卡开始、你死亡或友方英雄死亡时，召唤一个可操控的傀儡，持续%golem_duration%秒。傀儡拥有%golem_hp%最大生命、%golem_health_regen%生命回复、%golem_armor%护甲，攻击力为%golem_dmg%。",
+    "whirling_death": "施放技能时，锋利刃片绕你旋转，对%whirling_radius%范围内敌人造成%whirling_damage% + %damage_per_armor%×护甲的纯粹伤害并砍倒树木，每棵树额外造成%tree_damage_scale%伤害。被攻击时获得一层持续%armor_stack_duration%秒的活性护甲，最多%armor_max_stacks%层；每层提供%armor_per_stack%护甲和%hp_regen_per_stack%生命回复。",
+    "tag_team": "%radius%范围内敌人减速%movement_slow_pct%%，失去%attack_speed_slow%攻击速度，并承受%physical_damage_amp_pct%%%额外物理伤害。你的攻击有%punch_chance_pct%%%几率触发海象神拳，造成%punch_crit_pct%%%暴击；有%kick_chance_pct%%%几率触发海象踢，造成%kick_crit_pct%%%暴击。",
+}
+
+# 英雄技能名（官方中文缺失时使用）
+HERO_ABILITY_NAME_ZH = {
+    "bex_unstoppable_madness_dc": "不可阻挡的疯狂",
+}
+
+# 英雄技能描述（官方中文缺失时使用；保留 %token%）
+HERO_DESC_ZH = {
+    "axe_culling_blade_dc": "斧王向前跃击，对较小范围内的所有敌人造成伤害。队长和首领受到纯粹伤害，若低于斩杀阈值则被斩杀；其他敌人直接秒杀。击杀敌人会为斧王和附近友军提供短暂移速加成。",
+    "dazzle_shadow_wave_dc": "发射一道能量波，在友军之间弹射，治疗友军并对附近敌人造成伤害。戴泽始终会受到暗影波治疗。",
+    "spirit_breaker_charge_of_darkness_dc": "裂魂人锁定一个敌方单位，并穿越所有障碍向其冲锋，初始为加成速度的%min_movespeed_bonus_pct%%，在%windup_time%秒后达到最大速度并获得减益免疫。穿过所有敌方单位和目标都会受到巨力重击。若目标死亡，裂魂人会改为冲向该位置最近的敌方单位。不会穿透减益免疫。冲锋期间可使用非引导物品而不打断冲锋，但闪烁匕首和对超出范围目标施放的物品除外。",
+}
+
+# 敌人/单位名称（仅英文兜底名称存在时使用）
+UNIT_NAME_ZH = {
+    "npc_dota_vase": "花瓶",
+    "npc_treasure_chest": "宝箱",
+    "npc_dota_explosive_barrel": "爆炸桶",
+    "npc_dota_unit_undying_zombie_torso_dc": "不朽尸王僵尸躯干",
+    "npc_dota_side_gunner_dc": "侧翼机枪手",
+    "npc_dota_cogliacci_bounce_ball": "傀儡王弹跳球",
+    "npc_dota_cogliacci_impalement_dagger": "傀儡王穿刺匕首",
+    "npc_dota_cogliacci_howling_mass": "傀儡王嚎叫团块",
+    "npc_dota_boss_cogliacci": "傀儡王 科利亚奇",
+    "npc_dota_dark_carnival_morphling_homing_missile": "液态追踪导弹",
+    "npc_dota_dark_carnival_morphling_aether_remnant": "变体精灵残迹",
+    "npc_dota_dark_carnival_morphling_venomancer_plague_ward": "瘟疫守卫",
+    "npc_dota_dark_carnival_morphling_mars_soldier": "玛尔斯士兵",
+    "npc_dota_life_stealer_automaton": "尖牙怪 Mk2",
+    "npc_dota_exploding_swarm_beetle": "爆炸甲虫",
+    "npc_dota_breathe_fire_trap": "喷火陷阱",
+    "npc_dota_dark_carnival_elite_chest": "奇异宝箱",
+    "npc_dota_toothy_toothums": "尖牙怪 Mk2",
+    "npc_dota_bug_melee_creep_giant": "巨型爬行者",
+    "npc_dota_sandstinger": "沙蜇",
+    "npc_dota_pugna_nether_ward": "幽冥守卫",
+    "npc_dota_dc_tesla_coil": "特斯拉线圈",
+    "npc_dota_boss_aghanim": "阿哈利姆·巅峰法师",
+    "npc_dota_creature_aghanim_minion": "碎片魔像",
+    "npc_dota_dark_carnival_naga_siren": "海妖",
+    "npc_dota_dark_carnival_ringmaster_box": "异次元箱子",
+    "npc_dota_dark_carnival_mystery_box_landmine": "神秘箱地雷",
+    "npc_dota_warlock_minor_imp_dc": "术士小鬼",
+    "npc_dota_dark_carnival_relic_proximity_mine": "感应地雷",
+    "npc_dota_dc_stonehall_trooper": "石堂步兵",
+    "npc_dota_dc_gyrocopter_barrage_turret": "弹幕炮台",
+    "npc_dota_dc_gyrocopter_wingman": "僚机",
+    "npc_dota_muerta_revenant_dc": "亡魂",
+    "npc_dota_dc_marci_courier": "玛西信使",
+    "npc_dota_dc_unicycle_race_courier": "独轮车信使",
+    "npc_dota_dc_ursa_cub": "熊崽",
+}
+
+# 强化字段中文名（官方 token 缺失时使用）
+AUGMENT_FIELD_ZH = {
+    "absolute no cc damage": "无控制时伤害",
+    "arena kill buff damage pct": "竞技场击杀增益伤害%",
+    "arena kill buff heal pct": "竞技场击杀增益治疗%",
+    "armor per interval": "每间隔护甲",
+    "armor per stack": "每层护甲",
+    "axe range": "斧攻击距离",
+    "bonus armor": "额外护甲",
+    "bonus burn duration": "额外灼烧持续时间",
+    "bonus charges": "额外充能",
+    "bonus damage": "额外伤害",
+    "bonus duration": "额外持续时间",
+    "bonus radius": "额外半径",
+    "break of dawn duration": "破晓持续时间",
+    "burn damage pct": "灼烧伤害%",
+    "cannon ball damage pct": "炮弹伤害%",
+    "card bonus pct": "卡牌加成%",
+    "confusion attack speed": "混乱攻击速度",
+    "confusion damage pct": "混乱伤害%",
+    "confusion duration pct": "混乱持续时间%",
+    "counter chance": "反击几率",
+    "damage": "伤害",
+    "damage barrier": "伤害护盾",
+    "dead zone distance": "死区距离",
+    "dmg pct per stack": "每层伤害%",
+    "fleet count": "舰队数量",
+    "ghostship absorb": "幽灵船吸收",
+    "grapple speed": "抓取速度",
+    "heal pct": "治疗%",
+    "heal pct from units": "来自单位的治疗%",
+    "heal radius": "治疗半径",
+    "hop distance": "跳跃距离",
+    "horror damage max": "魔物最大伤害",
+    "horror damage min": "魔物最小伤害",
+    "horror damage tooltip": "魔物伤害（提示）",
+    "horror health": "魔物生命",
+    "horror release threshold": "魔物释放阈值",
+    "horror speed": "魔物速度",
+    "hp regen per stack": "每层生命回复",
+    "ice wall damage pct": "冰墙伤害%",
+    "immolation primary pct": "献祭主属性%",
+    "int to atkspd": "智力转攻击速度",
+    "item active bonus pct": "物品主动加成%",
+    "item stat bonus pct": "物品属性加成%",
+    "kick crit pct": "踢击暴击%",
+    "latch range": "钩连范围",
+    "max throw duration": "最大投掷持续时间",
+    "meteor burn pct": "陨石灼烧%",
+    "num revenants": "亡魂数量",
+    "projectile count": "弹射物数量",
+    "projectile width end": "弹射物末端宽度",
+    "pull break distance": "牵引断开距离",
+    "radius bonus pct": "半径加成%",
+    "remnant primary pct": "残迹主属性%",
+    "ricochet radius expansion per second": "弹射半径每秒扩张",
+    "ricochet radius start": "弹射初始半径",
+    "scepter aura duration": "神杖光环持续时间",
+    "shard barrier per captain": "每队长碎片护盾",
+    "shard barrier per unit": "每单位碎片护盾",
+    "shard dps pct": "碎片每秒伤害%",
+    "smash damage": "重击伤害",
+    "smash radius": "重击半径",
+    "solar guardian pct": "太阳守护%",
+    "spark damage pct": "电火花伤害%",
+    "spawn chance": "生成几率",
+    "speed max": "最大速度",
+    "sun strike bonus radius": "天火额外半径",
+    "total strikes": "总打击次数",
+    "trail damage": "轨迹伤害",
+    "trail move slow": "轨迹移动减速",
+    "trail radius": "轨迹半径",
+}
+

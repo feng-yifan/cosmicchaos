@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """生成网站 data.js：纪念品（中文描述 + 详细参数 + 图标路径）。"""
 import re, json, os
+from self_zh import RELIC_NAME_ZH, RELIC_DESC_ZH
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # cosmicchaos/
 NLP = os.path.join(ROOT, "raw", "npc", "npc_items_relics.txt")
@@ -497,7 +498,7 @@ def main():
     for r in relics:
         k = r["key"]
         base = f"dota_tooltip_ability_item_dark_carnival_relic_{k}".lower()
-        name_en = en_l.get(base, ""); name_zh = zh_l.get(base, "") or name_en
+        name_en = en_l.get(base, ""); name_zh = zh_l.get(base, "") or RELIC_NAME_ZH.get(k) or name_en
         desc_en_raw = en_l.get(base + "_description", "")
         desc_zh_raw = zh_l.get(base + "_description", "")
         vals = parse_values(r["block"])
@@ -508,7 +509,14 @@ def main():
                 vals.setdefault(_m.group(1), _m.group(2))
         params = build_params(k, vals, zh_l)
         desc_en = subst(clean_desc(desc_en_raw), vals)
-        desc_zh = subst(clean_desc(ZH_DESC_FIX[k]), vals) if k in ZH_DESC_FIX else (subst(clean_desc(desc_zh_raw), vals) if desc_zh_raw else "")
+        if k in ZH_DESC_FIX:
+            desc_zh = subst(clean_desc(ZH_DESC_FIX[k]), vals)
+        elif desc_zh_raw:
+            desc_zh = subst(clean_desc(desc_zh_raw), vals)
+        elif k in RELIC_DESC_ZH:
+            desc_zh = subst(clean_desc(RELIC_DESC_ZH[k]), vals)
+        else:
+            desc_zh = ""
         if desc_zh:
             desc = desc_zh
         else:

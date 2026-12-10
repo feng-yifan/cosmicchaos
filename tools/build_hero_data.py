@@ -16,6 +16,7 @@
 import os
 import re
 import json
+from self_zh import HERO_ABILITY_NAME_ZH, HERO_DESC_ZH
 
 try:
     import vpk
@@ -561,12 +562,14 @@ def main():
                           or base_innate.get(norm_ability_id(display)))
 
             base_tok = "dota_tooltip_ability_" + display
-            zh_name = zh_gm.get(base_tok) or zh_ab.get(base_tok) or en_gm.get(base_tok) or en_ab.get(base_tok)
+            zh_name = zh_gm.get(base_tok) or zh_ab.get(base_tok) or HERO_ABILITY_NAME_ZH.get(display) or en_gm.get(base_tok) or en_ab.get(base_tok)
             name = clean(zh_name) if zh_name else display
             dzh = zh_gm.get(base_tok + "_description") or zh_ab.get(base_tok + "_description")
             den = en_gm.get(base_tok + "_description") or en_ab.get(base_tok + "_description")
             if dzh:
                 desc_src = dzh
+            elif display in HERO_DESC_ZH:
+                desc_src = HERO_DESC_ZH[display]
             elif display in TRANS:
                 desc_src = TRANS[display]
             else:
