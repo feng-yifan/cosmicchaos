@@ -101,7 +101,7 @@
   /* 英文（含拉丁字母且无中文）→ 视为未本地化，前端统一追加「（未本地化）」标记 */
   function isEnglishText(s){return /[A-Za-z]/.test(String(s==null?"":s)) && !/[\u4e00-\u9fff]/.test(String(s==null?"":s));}
   function unlocMark(s){var t=esc(s); return isEnglishText(s)?(t+'<span class="aug-unloc">（未本地化）</span>'):t;}
-  /* 是否为本模式 29 名可选英雄（隐藏 slark 不计入） */
+  /* 是否为本模式 31 名可选英雄 */
   function isSelectableHero(hk){ return !!hk && HEROES.some(function(h){return h[2]===hk;}); }
 
   function augKind(a){return a.kind||(a.pct?"pct_reduce":"flat");}
@@ -1177,7 +1177,7 @@
     var h=(window.HERO_DATA||{})[key];
     if(h) return h;
     var f=null; for(var i=0;i<HEROES.length;i++){if(HEROES[i][2]===key){f=HEROES[i];break;}}
-    var zh=f?f[0]:(key==="slark"?"斯拉克":key), en=f?f[1]:(key==="slark"?"Slark":key);
+    var zh=f?f[0]:key, en=f?f[1]:key;
     return {zh:zh,en:en,abilities:[],relics:[],portrait:"assets/heroes/"+key+".png"};
   }
   /* 生成单张技能卡（英雄与敌人共用同一套 .hm-abi 结构与样式）
