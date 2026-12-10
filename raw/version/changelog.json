@@ -1,5 +1,16 @@
 [
  {
+  "version": "7024",
+  "build": "27298066",
+  "time": "2026-12-11 04:39",
+  "label": "基础英雄/客户端更新（无模式数据变化）",
+  "changes": [
+   "GameTracking 14 个变更文件：基础英雄 ringmaster、基础 schema/strings、pak 清单与 manifests",
+   "Ringmaster 不在迷乱奇境 herolist（仍 31 位），插件脚本、强化/纪念品、本地化与模式 vdata 均无变化",
+   "站点数据无需重建，英雄总数保持 31"
+  ]
+ },
+ {
   "version": "7023",
   "build": "27279890",
   "time": "2026-12-10 17:43",
