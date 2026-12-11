@@ -4,14 +4,14 @@
 <!--cache-bust-start-->
 <meta http-equiv="Cache-Control" content="no-store">
 <meta http-equiv="Pragma" content="no-cache">
-<script>window.__BUILD__="1159742706";(function(){try{if(location.search.indexOf('cb=')>=0)return;}catch(e){};try{fetch('build_version.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(v&&v!==window.__BUILD__){var u=location.pathname+location.search;location.replace(u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now()+location.hash);}}).catch(function(){});}catch(e){}})();</script>
+<script>window.__BUILD__="c33bb00899";(function(){try{if(location.search.indexOf('cb=')>=0)return;}catch(e){};try{fetch('build_version.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(v&&v!==window.__BUILD__){var u=location.pathname+location.search;location.replace(u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now()+location.hash);}}).catch(function(){});}catch(e){}})();</script>
 <!--cache-bust-end-->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>迷乱奇境 · Midway of Madness｜机制手册</title>
 <link rel="icon" href="data:," />
 <meta name="description" content="Dota 2 暗黑狂欢最终幕「混乱寰宇」新四人合作 PvE 肉鸽「迷乱奇境 / Midway of Madness」玩法机制解包解析。" />
-<link rel="stylesheet" href="style.css?v=9af2383f" />
+<link rel="stylesheet" href="style.css?v=0cc06a6c" />
 </head>
 <body>
 <div class="bg-decor" aria-hidden="true">
@@ -27,6 +27,7 @@
   <nav class="nav" id="nav">
     <a href="#heroes">英雄</a>
     <a href="#itempool">物品池</a>
+    <a href="#shop-luck">商店与运气</a>
     <a href="#relics">纪念品</a>
     <a href="#items">装备</a>
     <a href="#enemies">敌人</a>
@@ -87,10 +88,114 @@
     <div id="itemHeroGroups"></div>
   </section>
 
+  <!-- ============ SHOP & LUCK ============ -->
+  <section class="section" id="shop-luck">
+    <div class="section-head" data-reveal>
+      <span class="kicker">03 · 商店与运气</span>
+      <h2>商店刷新规则与运气加成</h2>
+      <p class="section-sub">商店按英雄候选池加权随机刷新，运气以百分比倍率放大结果品质与折扣的出现概率。</p>
+    </div>
+
+    <div class="two-col" data-reveal>
+      <article class="panel">
+        <h3>🛒 商店刷新规则</h3>
+        <ul class="ticks">
+          <li>每轮商店固定 3 个物品格</li>
+          <li>基础物品来自该英雄的商店候选池，约 11–20 件；古董约 10–16 件</li>
+          <li>古董出现权重为普通物品的 0.1 倍</li>
+          <li>可花费金币刷新，刷新费用逐次递增</li>
+          <li>可锁定物品，避免被下一次刷新替换</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h3>🎲 刷新时的状态加权</h3>
+        <ul class="ticks">
+          <li>升级候选 ×12</li>
+          <li>已看过未购买 ×0.5</li>
+          <li>跳过且买得起 ×0.05</li>
+          <li>买不起 ×0.04（刷新时 ×0.2）</li>
+          <li>低价且已升级 ×0.02</li>
+        </ul>
+      </article>
+    </div>
+
+    <h3 class="sub-h" data-reveal>🍀 运气的作用</h3>
+    <div class="two-col" data-reveal>
+      <article class="panel">
+        <h3>核心公式</h3>
+        <p class="muted"><b>幸运倍率 = 1 + 运气 ÷ 100</b></p>
+        <ul class="ticks">
+          <li>每 1 点运气是相对提升 1%，不是直接加 1 个百分点</li>
+          <li>祝福全点满约 36 点运气，倍率约 1.36</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h3>各档位出现权重</h3>
+        <table class="tbl luck-tbl">
+          <thead>
+            <tr><th>档位</th><th>运气 0</th><th>运气 36</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>普通</td><td>10%</td><td>10%</td></tr>
+            <tr><td>罕见</td><td>50%</td><td>35.6%</td></tr>
+            <tr><td>稀有</td><td>39%</td><td>53.04%</td></tr>
+            <tr><td>传奇</td><td>1%</td><td>1.36%</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+
+    <article class="panel" data-reveal>
+      <h3>机制补充</h3>
+      <ul class="ticks">
+        <li>运气提高折扣物品的出现概率</li>
+        <li>影响随机强化 / 卷轴档位的中间档权重</li>
+        <li>传奇强化有保底：基础 1%，每次失败 +0.2%</li>
+      </ul>
+      <p class="muted">运气主要改变结果品质与折扣，不直接增加商店格数；最终强化档位还受候选池权重影响。</p>
+    </article>
+
+    <h3 class="sub-h" data-reveal>⏳ 限时特惠</h3>
+    <div class="two-col" data-reveal>
+      <article class="panel">
+        <h3>槽位类型权重</h3>
+        <table class="tbl luck-tbl">
+          <thead>
+            <tr><th>槽位类型</th><th>权重</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>物品</td><td>62</td></tr>
+            <tr><td>纪念品</td><td>15</td></tr>
+            <tr><td>升级工具</td><td>5</td></tr>
+            <tr><td>净化工具</td><td>3</td></tr>
+            <tr><td>碎片</td><td>15</td></tr>
+          </tbody>
+        </table>
+      </article>
+      <article class="panel">
+        <h3>生成与定价规则</h3>
+        <ul class="ticks">
+          <li>每次商店生成 1 个限时特惠</li>
+          <li>折扣 20%</li>
+          <li>价格上限为当前金币的 150%</li>
+          <li>第 4 关后原价要求 ≥1200</li>
+          <li>纪念品 / 碎片子概率 40 / 20</li>
+          <li>升级工具：1500 → 1200；净化工具：1000 → 800</li>
+          <li>存在英雄专属升级替换</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="callout" data-reveal>
+      <span class="callout-icon">📦</span>
+      <p>数据口径：数值来自本机 Dota2 7024 / build 27298066 的解包与反汇编；最终强化档位受候选池权重影响。</p>
+    </div>
+  </section>
+
   <!-- ============ RELICS ============ -->
   <section class="section" id="relics">
     <div class="section-head" data-reveal>
-      <span class="kicker">03 · 纪念品（遗物）</span>
+      <span class="kicker">04 · 纪念品（遗物）</span>
       <h2>186 件打破规则的收集品</h2>
       <p class="section-sub">纪念品是门奖 / Crumpy（纪念品商人）/ 限时特惠 / 英雄纪念品池获得的强力被动，能把英雄改造成完全不同的样子。<b>部分纪念品关联某英雄的技能主题（RelicHero），但并不限定该英雄获取；真实装备限制只有近战/远程限定（RelicRestriction）。</b></p>
     </div>
@@ -112,7 +217,7 @@
   <!-- ============ ITEMS ============ -->
   <section class="section" id="items">
     <div class="section-head" data-reveal>
-      <span class="kicker">04 · 装备图鉴</span>
+      <span class="kicker">05 · 装备图鉴</span>
       <h2>装备图鉴</h2>
       <p class="section-sub">装备图鉴：按官网商店分类的类目（消耗品 / 属性 / 装备 / 神秘商店；配件 / 辅助 / 法器 / 防具 / 兵刃 / 宝物；古董）分列展示。数据来自解包，供参考。</p>
     </div>
@@ -136,7 +241,7 @@
   <!-- ============ ENEMIES ============ -->
   <section class="section" id="enemies">
     <div class="section-head" data-reveal>
-      <span class="kicker">05 · 敌人与首领</span>
+      <span class="kicker">06 · 敌人与首领</span>
       <h2>从杂兵到自动机，再到木偶王</h2>
       <p class="section-sub">六类威胁构成战斗关的血肉（分类为按单位 key/血量/字段启发式推断，非游戏官方字段），自动机首领与最终 Boss 构成关卡的高潮。</p>
     </div>
@@ -185,7 +290,7 @@
   <!-- ============ AUGMENTS ============ -->
   <section class="section" id="augments">
     <div class="section-head" data-reveal>
-      <span class="kicker">06 · 强化与物品</span>
+      <span class="kicker">07 · 强化与物品</span>
       <h2>把随机的「强化」镶进物品</h2>
       <p class="section-sub">强化（Augment）是镶嵌进物品插槽的词缀，分技能 / 物品 / 纪念品三类；每条词缀有 4 个成长等级。徽章标注的是<b>「池（来源）」</b>（碎片 / 神杖 / 装备 / 邪异等），与按抽取概率分档的稀有度是两套概念。</p>
     </div>
@@ -249,7 +354,7 @@
   <!-- ============ LEVELS ============ -->
   <section class="section" id="levels">
     <div class="section-head" data-reveal>
-      <span class="kicker">07 · 关卡节奏</span>
+      <span class="kicker">08 · 关卡节奏</span>
       <h2>杂耍、机关与欢乐屋</h2>
       <p class="section-sub">战斗之间穿插大量随机元素：小游戏、机关走廊、以及会给你「交易/赌博」的欢乐屋 NPC。</p>
     </div>
@@ -276,7 +381,7 @@
   <!-- ============ META ============ -->
   <section class="section" id="meta">
     <div class="section-head" data-reveal>
-      <span class="kicker">08 · 成长与难度</span>
+      <span class="kicker">09 · 成长与难度</span>
       <h2>齿轮、祝福与难度阶梯（5 档可选 + Insanity 无尽）</h2>
       <p class="section-sub">局外靠「齿轮」稳定变强，5 档难度逐级解锁；Insanity 为无尽模式，最高档会不断自我加压。</p>
     </div>
@@ -330,7 +435,7 @@
   <!-- ============ CHANGELOG ============ -->
   <section class="section" id="changelog">
     <div class="section-head" data-reveal>
-      <span class="kicker">09 · 更新记录</span>
+      <span class="kicker">10 · 更新记录</span>
       <h2>更新记录</h2>
       <p class="section-sub">按游戏版本与同步时间记录的版本间变化（最新在上）。</p>
     </div>
