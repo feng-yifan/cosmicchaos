@@ -1528,8 +1528,8 @@
 		//-------------------------------------------------------------------------------------------------------------
 		"AbilityValues"
 		{
-			"health_regen_per_strength_pct"							"3"
-			"health_cost_multiplier"								"2"
+			"health_regen_per_strength_pct"							"4"
+			"health_cost_multiplier"								"1.5"
 			"burn_damage_per_stack"
 			{
 				"value"												"12"
@@ -3627,6 +3627,7 @@
 			"cleave_distance"				"700"
 			"cleave_starting_width"			"250"
 			"cleave_ending_width"			"500"
+			"cleave_attacks"				"3"
 		}
 	}
 
@@ -4860,7 +4861,7 @@
 		//-------------------------------------------------------------------------------------------------------------
 		"AbilityValues"
 		{
-			"push_damage_multiplier"		"1.5"
+			"push_damage_multiplier"		"2.0"
 			"bonus_knockback_radius"		"75"
 		}
 	}
@@ -4889,8 +4890,8 @@
 		"AbilityValues"
 		{
 			"bonus_charges"				"2"
-			"bonus_damage"				"40"
-			"bonus_attack_range"		"40"
+			"bonus_damage"				"50"
+			"bonus_attack_range"		"50"
 			"melee_attack_range_pct"	"25"
 		}
 	}
@@ -4950,7 +4951,7 @@
 		//-------------------------------------------------------------------------------------------------------------
 		"AbilityValues"
 		{
-			"additional_duration"		"3"
+			"additional_duration"		"6"
 		}
 	}
 
@@ -5503,7 +5504,7 @@
 		//-------------------------------------------------------------------------------------------------------------
 		"AbilityValues"
 		{
-			"crit_chance"					"30"
+			"crit_chance"					"35"
 			"crit_multiplier"				"400"
 		}
 	}
@@ -5532,7 +5533,7 @@
 		"AbilityValues"
 		{
 			"reflect_damage_pct"			"300"
-			"radius"						"700"
+			"radius"						"900"
 			"min_damage_threshold"			"5"
 		}
 	}
@@ -5560,7 +5561,7 @@
 		//-------------------------------------------------------------------------------------------------------------
 		"AbilityValues"
 		{
-			"efficacy_pct"					"75"
+			"efficacy_pct"					"90"
 		}
 	}
 
@@ -5735,7 +5736,7 @@
 		{
 			"damage_amp_per_hero"			"20"
 			"creep_tree_amp_pct"			"10"
-			"buff_duration"					"7"
+			"buff_duration"					"8"
 		}
 	}
 
@@ -6056,7 +6057,7 @@
 		//-------------------------------------------------------------------------------------------------------------
 		"AbilityValues"
 		{
-			"mana_cost"							"75"
+			"mana_cost"							"25"
 			"cooldown"							"15"
 			"duration"							"5"
 			"attack_speed"						"100"

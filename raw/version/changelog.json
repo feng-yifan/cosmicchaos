@@ -1,5 +1,19 @@
 [
  {
+  "version": "7028",
+  "build": "27328316",
+  "time": "2026-12-12 06:17",
+  "label": "玩法平衡与本地化大更新（含 7026）",
+  "changes": [
+   "GameTracking 7026(b1a9fda475)+7028(62688d536b)：插件 npc 脚本（abilities_custom/override、items_custom、items_relics、items_affixes、items_souvenir_affixes、items_levels_override、units_custom、abilities_morphling_boss）、addon_english/schinese 与 pak 本地化、模式 vdata（game_mode / item_pool）与物品池更新，触发脚本 triggers.lua 亦有改动",
+   "纪念品数值调整（示例）：狂战士之血力量回血 3→4、生命代价 2→1.5；维度之刃新增 cleave_attacks=3；乱流电容器击退伤害倍数 1.5→2.0；双倍泡泡额外伤害/攻击距离 40→50；调谐核心额外持续时间 3→6；命运之轮暴击 30→35%；命运纺织者半径 700→900",
+   "强化/纪念品强化数值调整：item_active_bonus_pct 25/50/75/100→30/55/80/105；部分伤害/半径 60/90/120/150→75/125/175/225；冷却 8/12/16/20→10/15/20/25；纪念品强化洪流 2/3→1/2、每层灼烧 9/12→9/18、力量回血 2/3→3/4、新增 cleave_attacks，以及推进/击退/暴击/反射等多项调整",
+   "技能/物品调整：Oracle 命运终局冷却 12/10/8/6→9/8/7/6（另有技能值 50/45/40→55/50/45）；Rod of Atos / Gungir 新增主动伤害配置（active_damage/travel_damage_radius）并下调魔法消耗；Princes Knife 新增 spell_amp_debuff/dps/mage_slayer_duration；npc_items_levels_override 新增 item_meteor_hammer、item_starforge 强化支持（204→206 条）",
+   "本地化：addon_schinese 补齐大量官方中文（纪念品/技能/敌人等，约 140 条新增词条），addon_english、pak 中英文本地化同步更新",
+   "物品池与站点：item_pool.vdata 重排（新增 gummy_vitamin/froglings/vermillion_robe 等，移出 shukuchi/unicycle/trample_hooves 等；限时特惠 27 项不变）；重建全部站点数据"
+  ]
+ },
+ {
   "version": "7024",
   "build": "27298066",
   "time": "2026-12-11 04:39",
