@@ -1390,7 +1390,7 @@
     var wrap=document.getElementById("changelogList"); if(!wrap) return;
     var data=(typeof window!=="undefined"&&window.CHANGELOG)?window.CHANGELOG:[];
     if(!data||!data.length){
-      wrap.innerHTML='<div class="empty">暂无更新记录</div>';
+      wrap.innerHTML='<div class="empty">暂无更新日志</div>';
       return;
     }
     wrap.innerHTML='<div class="changelog-list">'+data.map(function(c){
@@ -1398,7 +1398,7 @@
       return '<article class="cl-item">'
         +'<div class="cl-card">'
           +'<div class="cl-head">'
-            +'<span class="cl-ver">版本 '+esc(c.version)+'（build '+esc(c.build)+'）</span>'
+            +'<span class="cl-ver">版本 '+esc(c.version)+'</span>'
             +'<time class="cl-time">'+esc(c.time)+'</time>'
           +'</div>'
           +'<div class="cl-label">'+esc(c.label)+'</div>'
