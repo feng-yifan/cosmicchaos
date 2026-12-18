@@ -4,7 +4,9 @@
 
 做四件事：
 1. 生成 site/asset_hashes.js：site/assets/ 下所有图片 -> 内容 md5 前8；
-2. 计算 site/ 全局版本号写入 site/build_version.txt（HTML 版本探测用）；
+2. 计算 site/ 全局版本号写入 site/build_version.txt（HTML 版本探测用）：
+   图片复用第 1 步的 asset_map（不重复读图），并另计入 asset_map 的规范化摘要与
+   site/index.html 去掉 cache-bust 块后的正文指纹（只改 index 文案也会换版本）；
 3. 重写 site/index.html：本地 script/link 资源追加 ?v=<该文件内容 md5 前8>；
 4. 在 <head> 起始注入缓存失效块（HTML 版本探测 + 强制重载）。
 
@@ -62,12 +64,30 @@ def iter_site_files():
     return entries
 
 
-def compute_global_version() -> str:
-    """全局版本 = md5( 逐行 "相对路径:内容md5" 拼接 ) 前10位。"""
+def compute_global_version(asset_map: dict[str, str]) -> str:
+    """全局版本 = md5( 文件行 + asset_map 摘要 + index 正文指纹 ) 前10位。
+
+    - asset_map 里的图片路径直接跳过（不再 md5_file）：其内容已由 generate_asset_hashes()
+      按 "路径:md5前8" 算过；这里把按路径排序的 "路径:hash" 行的 md5 作为摘要计入
+      ——任一图片内容变 -> 摘要变 -> 全局版本变，没变则不变。
+    - site/index.html 仍在 EXCLUDE_FILES 中（其中的 __BUILD__ 是自指）；这里改为把
+      去掉 cache-bust 块（以及本脚本写入的 ?v=）后的正文 md5 计入，只改 index 文案
+      也能让全局版本变。用去 block 后的文本，避免 __BUILD__ 自指。
+    """
     h = hashlib.md5()
     for rel, abs_path in iter_site_files():
+        if rel in asset_map:
+            continue
         file_hash = md5_file(abs_path)
         h.update(("%s:%s\n" % (rel, file_hash)).encode("utf-8"))
+    asset_lines = "".join(
+        "%s:%s\n" % (rel, asset_map[rel]) for rel in sorted(asset_map)
+    )
+    h.update(("__asset_map__:%s\n" % md5_bytes(asset_lines.encode("utf-8"))).encode("utf-8"))
+    with open(INDEX_PATH, "r", encoding="utf-8", newline="") as f:
+        index_body = remove_block(f.read())
+    index_body = re.sub(r"\?v=[0-9a-f]{8}\b", "", index_body)
+    h.update(("__index_body__:%s\n" % md5_bytes(index_body.encode("utf-8"))).encode("utf-8"))
     return h.hexdigest()[:10]
 
 
@@ -188,9 +208,9 @@ def main() -> int:
     if not os.path.isdir(SITE_DIR):
         print("找不到 site 目录：%s" % SITE_DIR, file=sys.stderr)
         return 1
-    # 先生成图片哈希表，再据其计算全局版本并重写 index
+    # 先生成图片哈希表（同时复用于全局版本），再据其计算全局版本并重写 index
     asset_map = generate_asset_hashes()
-    global_version = compute_global_version()
+    global_version = compute_global_version(asset_map)
     rewrite_index(global_version)
     with open(BUILD_VERSION_PATH, "w", encoding="utf-8", newline="") as f:
         f.write(global_version + "\n")
