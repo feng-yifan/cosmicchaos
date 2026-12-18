@@ -686,7 +686,7 @@
   var LIMITED_DISCOUNT=20;
   var LIMITED_TOOLS=[{key:"item_dark_carnival_socket_tool_upgrade",zh:"强化升级工具",cost:1500,
     icon:"assets/items/item_dark_carnival_socket_tool_upgrade.png",desc:"点击选择一个要升级的强化，将其提升 1 级稀有度。"},
-    {key:"item_dark_carnival_socket_tool_cleanse",zh:"强化净化工具",cost:1000,
+    {key:"item_dark_carnival_socket_tool_cleanse",zh:"强化净化工具",cost:625,
     icon:"assets/items/item_dark_carnival_socket_tool_cleanse.png",desc:"点击选择一个邪异强化进行净化：普通强化失去邪异效果，纯粹的邪异强化会被摧毁。"}];
   function limitedNow(cost){ var c=Number(cost); return (isFinite(c)&&c>0)?Math.round(c*(100-LIMITED_DISCOUNT)/100):null; }
   function limitedPriceHtml(cost){
