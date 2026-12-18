@@ -4,14 +4,14 @@
 <!--cache-bust-start-->
 <meta http-equiv="Cache-Control" content="no-store">
 <meta http-equiv="Pragma" content="no-cache">
-<script>window.__BUILD__="c963be2310";(function(){try{if(location.search.indexOf('cb=')>=0)return;}catch(e){};try{fetch('build_version.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(v&&v!==window.__BUILD__){var u=location.pathname+location.search;location.replace(u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now()+location.hash);}}).catch(function(){});}catch(e){}})();</script>
+<script>window.__BUILD__="6a39e2a0b3";(function(){try{if(location.search.indexOf('cb=')>=0)return;}catch(e){};try{fetch('build_version.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(v&&v!==window.__BUILD__){var u=location.pathname+location.search;location.replace(u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now()+location.hash);}}).catch(function(){});}catch(e){}})();</script>
 <!--cache-bust-end-->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>迷乱奇境 · Midway of Madness｜机制手册</title>
 <link rel="icon" href="data:," />
 <meta name="description" content="Dota 2 暗黑狂欢最终幕「混乱寰宇」新四人合作 PvE 肉鸽「迷乱奇境 / Midway of Madness」玩法机制解包解析。" />
-<link rel="stylesheet" href="style.css?v=0cc06a6c" />
+<link rel="stylesheet" href="style.css?v=98623a37" />
 </head>
 <body>
 <div class="bg-decor" aria-hidden="true">
@@ -27,7 +27,7 @@
   <nav class="nav" id="nav">
     <a href="#heroes">英雄</a>
     <a href="#itempool">物品池</a>
-    <a href="#shop-luck">商店与运气</a>
+    <a href="#shop-luck">商店机制</a>
     <a href="#relics">纪念品</a>
     <a href="#items">装备</a>
     <a href="#enemies">敌人</a>
@@ -91,8 +91,8 @@
   <!-- ============ SHOP & LUCK ============ -->
   <section class="section" id="shop-luck">
     <div class="section-head" data-reveal>
-      <span class="kicker">03 · 商店与运气</span>
-      <h2>商店刷新规则与运气加成</h2>
+      <span class="kicker">03 · 商店机制</span>
+      <h2>商店机制：刷新规则与运气加成</h2>
       <p class="section-sub">商店按英雄候选池加权随机刷新，运气以百分比倍率放大结果品质与折扣的出现概率。</p>
     </div>
 
@@ -100,21 +100,24 @@
       <article class="panel">
         <h3>🛒 商店刷新规则</h3>
         <ul class="ticks">
-          <li>每轮商店固定 3 个物品格</li>
-          <li>基础物品来自该英雄的商店候选池，约 11–20 件；古董约 10–16 件</li>
-          <li>古董出现权重为普通物品的 0.1 倍</li>
-          <li>可花费金币刷新，刷新费用逐次递增</li>
+          <li>每轮商店固定 3 个物品格；局外祝福「额外商店栏位」+1 格（→ 4 格）；塔罗牌「节制」令下一家商店 +2 格</li>
+          <li>常规物品来自该英雄的商店候选池：11–20 件；古董 11–16 件（31 位英雄候选数的最小–最大；全量候选参与抽选，不是开局再抽子集）</li>
+          <li>古董出现权重为普通物品的 0.1 倍（普通物品基准权重记 1；数据只提供相对倍率）</li>
+          <li>可花费金币刷新：费用 = 该轮基础价 + 15×已付费刷新次数 + 5×已付费刷新次数²；基础价 1–4 轮 50、5–9 轮 125、10–14 轮 200（本局累计）</li>
           <li>可锁定物品，避免被下一次刷新替换</li>
         </ul>
       </article>
       <article class="panel">
-        <h3>🎲 刷新时的状态加权</h3>
+        <h3>🎲 商店候选的状态权重</h3>
         <ul class="ticks">
-          <li>升级候选 ×12</li>
+          <li>升级物品/组件候选 ×12</li>
           <li>已看过未购买 ×0.5</li>
           <li>跳过且买得起 ×0.05</li>
-          <li>买不起 ×0.04（刷新时 ×0.2）</li>
-          <li>低价且已升级 ×0.02</li>
+          <li>买不起 ×0.04（手动刷新商店时 ×0.2）</li>
+          <li>低价且已升级 ×0.02（低价阈值 20%）</li>
+          <li>可完成配方 ×0（ExcludeInCraftables 的可完成配方 ×8）</li>
+          <li>古董的升级物品加权 75% 生效</li>
+          <li>普通物品基准权重记 1，上述乘数叠乘</li>
         </ul>
       </article>
     </div>
@@ -164,10 +167,10 @@
             <tr><th>槽位类型</th><th>权重</th></tr>
           </thead>
           <tbody>
-            <tr><td>物品</td><td>62</td></tr>
-            <tr><td>纪念品</td><td>15</td></tr>
+            <tr><td>物品</td><td>63</td></tr>
+            <tr><td>纪念品</td><td>13</td></tr>
             <tr><td>升级工具</td><td>5</td></tr>
-            <tr><td>净化工具</td><td>3</td></tr>
+            <tr><td>净化工具</td><td>5</td></tr>
             <tr><td>碎片</td><td>15</td></tr>
           </tbody>
         </table>
@@ -188,7 +191,7 @@
 
     <div class="callout" data-reveal>
       <span class="callout-icon">📦</span>
-      <p>数据口径：数值来自本机 Dota2 7024 / build 27298066 的解包与反汇编；最终强化档位受候选池权重影响。</p>
+      <p>数据口径：数值来自本机 Dota2 7041 / build 27492200 的解包与反汇编；最终强化档位受候选池权重影响。</p>
     </div>
   </section>
 
