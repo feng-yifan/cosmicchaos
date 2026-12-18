@@ -4,7 +4,7 @@
 <!--cache-bust-start-->
 <meta http-equiv="Cache-Control" content="no-store">
 <meta http-equiv="Pragma" content="no-cache">
-<script>window.__BUILD__="0efee3f488";(function(){try{if(location.search.indexOf('cb=')>=0)return;}catch(e){};try{fetch('build_version.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(v&&v!==window.__BUILD__){var u=location.pathname+location.search;location.replace(u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now()+location.hash);}}).catch(function(){});}catch(e){}})();</script>
+<script>window.__BUILD__="8a16ecedda";(function(){try{if(location.search.indexOf('cb=')>=0)return;}catch(e){};try{fetch('build_version.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(v&&v!==window.__BUILD__){var u=location.pathname+location.search;location.replace(u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now()+location.hash);}}).catch(function(){});}catch(e){}})();</script>
 <!--cache-bust-end-->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -93,7 +93,7 @@
     <div class="section-head" data-reveal>
       <span class="kicker">03 · 商店机制</span>
       <h2>商店机制：刷新规则与运气加成</h2>
-      <p class="section-sub">商店按英雄候选池加权随机刷新，运气以百分比倍率放大结果品质与折扣的出现概率。</p>
+      <p class="section-sub">商店每次刷新时，会从你所用英雄的候选池里按<b>权重</b>随机挑选物品：可以把权重想成抽签的份数，某件物品的权重越高，它被抽中的机会就越大。下面先讲固定规则，再讲哪些情况会改变权重。运气以百分比倍率放大结果品质与折扣的出现概率。</p>
     </div>
 
     <div class="two-col" data-reveal>
@@ -101,23 +101,24 @@
         <h3>🛒 商店刷新规则</h3>
         <ul class="ticks">
           <li>每轮商店固定 3 个物品格；局外祝福「额外商店栏位」+1 格（→ 4 格）</li>
-          <li>常规物品来自物品池：11–20 件；古董 11–16 件（31 位英雄候选数的最小–最大；全量候选参与抽选，不是开局再抽子集）</li>
-          <li>古董出现权重为普通物品的 0.1 倍（普通物品基准权重记 1；数据只提供相对倍率）</li>
-          <li>可花费金币刷新：费用 = 该轮基础价 + 15×已付费刷新次数 + 5×已付费刷新次数²；基础价 1–4 轮 50、5–9 轮 125、10–14 轮 200（本局累计）</li>
+          <li>候选池按英雄固定：常规物品 11–20 件、古董 11–16 件——这是 31 位英雄各自候选数的范围；每位英雄的候选是一整份名单，全量参与抽选，不是开局只抽一部分。</li>
+          <li>古董的基础权重只有普通物品的 0.1 倍（普通物品基准权重记为 1，这里比较的只是相对倍率），所以更难被抽到。</li>
+          <li>刷新要花金币：本局第 n 次刷新（n 从 0 起）的花费 = 该轮基础价 + 15×n + 5×n²；基础价 1–4 轮 50、5–9 轮 125、10–14 轮 200。比如第 1–4 轮连刷 5 次依次 50→70→100→140→190。</li>
           <li>可锁定物品，避免被下一次刷新替换</li>
         </ul>
       </article>
       <article class="panel">
         <h3>🎲 商店候选的状态权重</h3>
+        <p class="muted">下面这些倍率会根据你当前的游戏状态，乘在候选物品的基础权重上（同时满足多条就相乘）：</p>
         <ul class="ticks">
-          <li>升级物品/组件候选 ×12</li>
-          <li>已看过未购买 ×0.5</li>
-          <li>跳过且买得起 ×0.05</li>
-          <li>买不起 ×0.04（手动刷新商店时 ×0.2）</li>
-          <li>低价且已升级 ×0.02（低价阈值 20%）</li>
-          <li>可完成配方 ×0（ExcludeInCraftables 的可完成配方 ×8）</li>
-          <li>古董的升级物品加权 75% 生效</li>
-          <li>普通物品基准权重记 1，上述乘数叠乘</li>
+          <li>属于「升级物品/组件」的候选：×12——能拿来把已有装备往上合成的组件，更容易出现</li>
+          <li>之前刷到过、但你没买也没锁定：×0.5</li>
+          <li>之前刷到过、当时买得起却跳过的：×0.05</li>
+          <li>你现在买不起：×0.04；如果这一次是你手动花金币刷新，改为 ×0.2</li>
+          <li>该组件最终升级成品的价格低于你当前金币的 20%：×0.02（例：手上有 1000 金时，终态价不到 200 金的组件）</li>
+          <li>你已经凑齐材料、马上就能合成的配方：×0（不会出现）；但若配方里的物品被标记为 ExcludeInCraftables（这种物品本就不作为可购买的合成材料上架），这类可完成配方反而 ×8</li>
+          <li>「升级物品/组件」的 ×12 对古董只按 75% 生效：不是 12 倍，而是 1+(12−1)×0.75＝9.25 倍</li>
+          <li>普通物品的基准权重记为 1；上面这些倍率相乘后，按权重占比抽选</li>
         </ul>
       </article>
     </div>
