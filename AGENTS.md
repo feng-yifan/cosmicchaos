@@ -27,11 +27,11 @@
 | `docs/` | 机制与运维文档：`游戏版本与同步记录.md`（**当前版本块**、md5 指纹表、同步历史）、`缓存与部署.md`（缓存失效与 `stamp_cache.py`）、`机制模型与数据字典.md`、`机制对抗复核.md`、`难度解锁分析.md`、`审计-*.md`。 |
 | `raw/` | 解包原文（唯一数据源）：`raw/npc/` 插件 KV（`npc_items_relics.txt`、`npc_items_affixes.txt`、`npc_items_souvenir_affixes.txt`、`npc_items_custom.txt`、`npc_abilities_custom.txt`、`npc_abilities_override.txt`、`npc_units_custom.txt`、`npc_heroes_custom.txt`、`herolist.txt` 等）、`raw/localization/`（`dark_carnival_game_mode_*.txt/.vdata`、`addon_*.txt`、`abilities_*.txt`）、`raw/datafeed/`（官方 datafeed）、`raw/derived/`（派生清单）、`raw/vscripts/`（Lua）、`raw/version/changelog.json`。 |
 | `site/` | GitHub Pages 站点源：`index.html`、`app.js`、`style.css`、`data*.js`、`build_version.txt`、`asset_hashes.js`、`assets/`、`README.md`。 |
-| `tools/` | `build_*.py` 共 7 个构建脚本、`stamp_cache.py`、`extract_vpk.py`、`extract_images.py`、`extract_hero_assets.py`、`self_zh.py`（自译兜底词典）、`deploy.sh`。 |
+| `tools/` | `build_*.py` 共 6 个构建脚本、`stamp_cache.py`、`extract_vpk.py`、`extract_images.py`、`extract_hero_assets.py`、`self_zh.py`（自译兜底词典）、`deploy.sh`。 |
 | `.github/workflows/deploy-pages.yml` | push `main`（或 `workflow_dispatch`）触发：checkout → configure-pages → upload-pages-artifact（`path: site`）→ deploy-pages。 |
 | `AGENTS.md` | 本手册。 |
 
-**生成物（勿手改）**：`site/data.js`、`site/data_augments.js`、`site/data_heroes.js`、`site/data_items.js`、`site/data_item_pools.js`、`site/data_enemies.js`、`site/data_tarot.js`、`site/data_changelog.js`、`site/assets/_ability_manifest.tsv`、`site/assets/_item_icon_manifest.tsv` 由 `tools/build_*.py` 生成（文件头有「自动生成/请勿手改」）；`site/asset_hashes.js`、`site/build_version.txt` 与 `site/index.html` 的 cache-bust 块和 `?v=` 由 `tools/stamp_cache.py` 生成/重写。`site/app.js`、`site/style.css`、`site/index.html` 正文、`site/data_hero_order.js` 为手工维护。
+**生成物（勿手改）**：`site/data.js`、`site/data_augments.js`、`site/data_heroes.js`、`site/data_items.js`、`site/data_item_pools.js`、`site/data_enemies.js`、`site/data_changelog.js`、`site/assets/_ability_manifest.tsv`、`site/assets/_item_icon_manifest.tsv` 由 `tools/build_*.py` 生成（文件头有「自动生成/请勿手改」）；`site/asset_hashes.js`、`site/build_version.txt` 与 `site/index.html` 的 cache-bust 块和 `?v=` 由 `tools/stamp_cache.py` 生成/重写。`site/app.js`、`site/style.css`、`site/index.html` 正文、`site/data_hero_order.js` 为手工维护。
 
 ## 3. 数据流与重建
 
@@ -49,13 +49,12 @@ raw/（解包原文）
 | `tools/build_hero_data.py` | `site/data_heroes.js`（`window.HERO_DATA`）、`site/assets/_ability_manifest.tsv` |
 | `tools/build_item_data.py` | `site/data_items.js`（`window.ITEM_DATA`）、`site/data_item_pools.js`（`window.ITEM_POOLS`）、`site/assets/_item_icon_manifest.tsv` |
 | `tools/build_enemy_data.py` | `site/data_enemies.js`（`window.ENEMY_DATA`） |
-| `tools/build_tarot_data.py` | `site/data_tarot.js`（`window.TAROT_DATA`） |
 | `tools/build_changelog.py` | `site/data_changelog.js`（`window.CHANGELOG`，来源 `raw/version/changelog.json`） |
 | `tools/stamp_cache.py` | `site/asset_hashes.js`、`site/build_version.txt`，并重写 `site/index.html` 的 cache-bust 块与 `?v=` |
 | `tools/extract_vpk.py` | 从主 pak 抽本地化字符串到 `raw/localization/`（需 vpk） |
 | `tools/extract_images.py`、`tools/extract_hero_assets.py` | 解码图标 PNG 到 `site/assets/`（需 vpk + VRF） |
 
-**重建顺序（在仓库根执行）**：先跑 7 个 build 脚本，最后跑 `stamp_cache.py`：
+**重建顺序（在仓库根执行）**：先跑 6 个 build 脚本，最后跑 `stamp_cache.py`：
 
 ```bash
 python3 tools/build_site_data.py
@@ -63,7 +62,6 @@ python3 tools/build_augment_data.py
 python3 tools/build_hero_data.py
 python3 tools/build_item_data.py
 python3 tools/build_enemy_data.py
-python3 tools/build_tarot_data.py
 python3 tools/build_changelog.py
 python3 tools/stamp_cache.py
 ```
@@ -92,7 +90,7 @@ python3 tools/stamp_cache.py
 4. **更新文档与 changelog**
    - `docs/游戏版本与同步记录.md`：改顶部「## 当前版本（截至 YYYY-MM-DD HH:MM）」块的 ClientVersion/ServerVersion、buildid、SourceRevision、VersionDate、pak01_dir.vpk mtime；「## 源文件指纹（md5 前8）」表按同步后 raw 用 `md5sum` 现算前 8 更新；「## 同步历史」末尾追加 `### YYYY-MM-DD（第 N 次同步，旧→新 / build <buildid>，pak HH:MM）`，逐文件写清精确数值变化并用本地化正式中文名。
    - `raw/version/changelog.json` 顶部插入新记录：`version`、`build`、`time`（`YYYY-MM-DD HH:MM`）、`label`、`changes`（玩家视角中文数组）。原条目不动，按时间倒序。
-5. **重建并打缓存戳**：按第 3 节的 8 条命令（7 个 build + `python3 tools/stamp_cache.py`）。
+5. **重建并打缓存戳**：按第 3 节的 7 条命令（6 个 build + `python3 tools/stamp_cache.py`）。
 6. **自检**：核对各脚本输出计数与上次一致（`build_site_data.py` 的 relics、`build_hero_data.py` 的英雄/技能项、`build_item_data.py` 的图鉴总数/英雄池、`build_enemy_data.py` 的输出单位、限时特惠条数等）；`git diff --stat origin/main...HEAD` 只含预期文件；`node --check` 校验 site JS、`python3 -m json.tool raw/version/changelog.json`、`git diff --check`、`git status --porcelain` 干净。
 7. **提交**：本地签名提交，提交信息惯例 `同步 Dota2 <ClientVersion> 数据`（例：`同步 Dota2 7041 数据`），如 `git add -A && git commit -S -m "同步 Dota2 7041 数据"`。可先做多个工作性提交；不要 AI 署名/尾注。
 8. **推送与线上确认**（先过门禁）：获明确确认后 `git push origin HEAD:main`（ff 直推）或按确认的分支+PR；`gh run list -R feng-yifan/cosmicchaos --limit 3` 看 `Deploy to GitHub Pages` run 完成（`gh run watch <id> -R feng-yifan/cosmicchaos`）；`curl -s https://feng-yifan.github.io/cosmicchaos/build_version.txt` 应等于 `cat site/build_version.txt`。成功后主检出 `git pull --ff-only`，移除工作树、删分支。
@@ -114,13 +112,12 @@ python3 tools/stamp_cache.py
 # 隔离工作树（不要直接改主检出）
 git worktree add /tmp/cosmicchaos-<task> -b <branch> origin/main
 
-# 重建（7 个 build + 打板）
+# 重建（6 个 build + 打板）
 python3 tools/build_site_data.py
 python3 tools/build_augment_data.py
 python3 tools/build_hero_data.py
 python3 tools/build_item_data.py
 python3 tools/build_enemy_data.py
-python3 tools/build_tarot_data.py
 python3 tools/build_changelog.py
 python3 tools/stamp_cache.py
 

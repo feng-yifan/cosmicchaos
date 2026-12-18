@@ -84,16 +84,6 @@
     ["杜奇 Doozy","各种强化奖励。"],
     ["蛋蛋 Eggmund","任务型 NPC。"],
     ["自动机刚背","商店老板。"],
-    ["占卜师 Oracle","塔罗牌事件（22 张大阿卡纳）。"]
-  ];
-
-  var TAROT = [
-    ["愚者","The Fool"],["魔术师","The Magician"],["女祭司","High Priestess"],["女皇","The Empress"],
-    ["皇帝","The Emperor"],["教皇","The Hierophant"],["恋人","The Lovers"],["战车","The Chariot"],
-    ["力量","Strength"],["隐者","The Hermit"],["命运之轮","Wheel of Fortune"],["正义","Justice"],
-    ["倒吊人","The Hanged Man"],["死神","Death"],["节制","Temperance"],["恶魔","The Devil"],
-    ["高塔","The Tower"],["星星","The Star"],["月亮","The Moon"],["太阳","The Sun"],
-    ["审判","Judgement"],["世界","The World"]
   ];
 
   /* ---------- 工具 ---------- */
@@ -269,25 +259,6 @@
           '</div>';
       }).join("");
     }
-  }
-
-  /* ---------- 渲染塔罗 ---------- */
-  function renderTarot(){
-    var wrap=document.getElementById("tarotGrid"); if(!wrap) return;
-    var data=(typeof window!=="undefined"&&window.TAROT_DATA)?window.TAROT_DATA:null;
-    if(data&&data.length){
-      wrap.innerHTML=data.map(function(t){
-        var eff=(t.hasEffect&&t.effect)
-          ? '<div class="t-eff"'+(/X/.test(t.effect)?' title="X = 运行时/场景按实际结算的取值（非固定数值）"':'')+'>'+esc(t.effect)+'</div>'
-          : '<div class="t-eff t-eff-missing">效果数据缺失（游戏文本未提供）</div>';
-        return '<div class="tarot"><div class="tn">'+esc(t.zh)+'</div><div class="te">'+esc(t.en)+'</div>'+eff+'</div>';
-      }).join("");
-      return;
-    }
-    /* 回退：无 TAROT_DATA 时用内置名称列表 */
-    wrap.innerHTML=TAROT.map(function(t){
-      return '<div class="tarot"><div class="tn">'+esc(t[0])+'</div><div class="te">'+esc(t[1])+'</div></div>';
-    }).join("");
   }
 
   /* ---------- 敌人图鉴（可筛选 · 详情弹窗） ---------- */
@@ -1432,7 +1403,7 @@
   }
 
   function init(){
-    renderHeroes(); renderBosses(); renderLadder(); renderEventNpcs(); renderTarot(); renderChangelog(); setupChangelogLinks();
+    renderHeroes(); renderBosses(); renderLadder(); renderEventNpcs(); renderChangelog(); setupChangelogLinks();
     setupPointsCalc();
     renderAugments();
     renderTagFilters(window.RELIC_DATA||[]);

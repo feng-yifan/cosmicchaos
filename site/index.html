@@ -4,14 +4,14 @@
 <!--cache-bust-start-->
 <meta http-equiv="Cache-Control" content="no-store">
 <meta http-equiv="Pragma" content="no-cache">
-<script>window.__BUILD__="6a39e2a0b3";(function(){try{if(location.search.indexOf('cb=')>=0)return;}catch(e){};try{fetch('build_version.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(v&&v!==window.__BUILD__){var u=location.pathname+location.search;location.replace(u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now()+location.hash);}}).catch(function(){});}catch(e){}})();</script>
+<script>window.__BUILD__="0efee3f488";(function(){try{if(location.search.indexOf('cb=')>=0)return;}catch(e){};try{fetch('build_version.txt?_='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(v){v=(v||'').trim();if(v&&v!==window.__BUILD__){var u=location.pathname+location.search;location.replace(u+(u.indexOf('?')<0?'?':'&')+'cb='+Date.now()+location.hash);}}).catch(function(){});}catch(e){}})();</script>
 <!--cache-bust-end-->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>迷乱奇境 · Midway of Madness｜机制手册</title>
 <link rel="icon" href="data:," />
 <meta name="description" content="Dota 2 暗黑狂欢最终幕「混乱寰宇」新四人合作 PvE 肉鸽「迷乱奇境 / Midway of Madness」玩法机制解包解析。" />
-<link rel="stylesheet" href="style.css?v=98623a37" />
+<link rel="stylesheet" href="style.css?v=bfc5b909" />
 </head>
 <body>
 <div class="bg-decor" aria-hidden="true">
@@ -100,8 +100,8 @@
       <article class="panel">
         <h3>🛒 商店刷新规则</h3>
         <ul class="ticks">
-          <li>每轮商店固定 3 个物品格；局外祝福「额外商店栏位」+1 格（→ 4 格）；塔罗牌「节制」令下一家商店 +2 格</li>
-          <li>常规物品来自该英雄的商店候选池：11–20 件；古董 11–16 件（31 位英雄候选数的最小–最大；全量候选参与抽选，不是开局再抽子集）</li>
+          <li>每轮商店固定 3 个物品格；局外祝福「额外商店栏位」+1 格（→ 4 格）</li>
+          <li>常规物品来自物品池：11–20 件；古董 11–16 件（31 位英雄候选数的最小–最大；全量候选参与抽选，不是开局再抽子集）</li>
           <li>古董出现权重为普通物品的 0.1 倍（普通物品基准权重记 1；数据只提供相对倍率）</li>
           <li>可花费金币刷新：费用 = 该轮基础价 + 15×已付费刷新次数 + 5×已付费刷新次数²；基础价 1–4 轮 50、5–9 轮 125、10–14 轮 200（本局累计）</li>
           <li>可锁定物品，避免被下一次刷新替换</li>
@@ -374,11 +374,6 @@
 
     <h3 class="sub-h" data-reveal>🎟️ 欢乐屋事件 NPC</h3>
     <div class="npc-grid" data-reveal id="eventNpcGrid"></div>
-
-    <h3 class="sub-h" data-reveal>🔮 塔罗牌（22 张大阿卡纳）</h3>
-    <p class="section-sub" data-reveal>22 张大阿卡纳中，15 张游戏文本提供了效果说明（多数为「增益＋代价」，部分作用于下一关或即时结算），7 张游戏文本未提供效果，标注为「效果数据缺失」。</p>
-    <p class="tarot-legend" data-reveal>效果中的 <b>X</b> 表示运行时 / 场景按实际结算的取值（游戏文本以占位符给出，<b>非固定数值</b>）。</p>
-    <div class="tarot-grid" data-reveal id="tarotGrid"></div>
   </section>
 
   <!-- ============ META ============ -->
@@ -463,15 +458,14 @@
 <div id="heroModal" class="modal" hidden></div>
 
 <script src="data.js?v=49ccfc8e"></script>
-<script src="data_enemies.js?v=f5d7c935"></script>
+<script src="data_enemies.js?v=a93ffc20"></script>
 <script src="data_augments.js?v=9b6e48ae"></script>
-<script src="data_tarot.js?v=c7abccd7"></script>
 <script src="data_items.js?v=cb8bcecf"></script>
 <script src="data_item_pools.js?v=da700b68"></script>
 <script src="data_heroes.js?v=e35d3a97"></script>
 <script src="data_hero_order.js?v=02a9b856"></script>
 <script src="data_changelog.js?v=79b699a7"></script>
 <script src="asset_hashes.js?v=b9f78d4a"></script>
-<script src="app.js?v=81e7e3ae"></script>
+<script src="app.js?v=e1691cd6"></script>
 </body>
 </html>

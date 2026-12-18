@@ -33,7 +33,7 @@
 ## 1. 数据基线与实现定位（实测）
 
 ### 1.1 数据规模
-`site/data_enemies.js` 由 `tools/build_enemy_data.py` 自动生成，当前含 **128 个去重单位**（KV 顶层块 129 个，`npc_dota_dark_carnival_funhouse_event_npc_oracle_tarot` 重复 2 块已合并）。
+`site/data_enemies.js` 由 `tools/build_enemy_data.py` 自动生成，当前含 **128 个去重单位**。
 
 | 分类 | 单位数 | 有技能单位 | 技能行数 | 技能未命名 | 技能无描述 | 技能无图标 |
 |---|---:|---:|---:|---:|---:|---:|

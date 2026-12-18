@@ -261,6 +261,7 @@ FILTERED_UNITS = {
     "npc_dota_dark_carnival_zealot_mound": "狂热者土堆（任务目标物）",
     "npc_dota_building_airlock_indicator": "空气闸指示器（无 HP）",
     "npc_dota_creature_bonus_chicken": "奖励金鸡（掉落金袋，非战斗单位）",
+    "npc_dota_dark_carnival_funhouse_event_npc_oracle_tarot": "算命先生（事件 NPC，已按站点清理决定移除）",
 }
 # 内部体命名兜底（防新增单位漏网）：护盾子体 / 公告员
 INTERNAL_KEY_PATTERNS = [
